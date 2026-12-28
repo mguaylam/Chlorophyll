@@ -68,6 +68,36 @@ Connectors, on the bottom edge from left to right: M68, M67, M113.
   "connector chassis ground") is probably the shell.
 - **M113**: three visible leads, pitch about 2 mm `[TO MEASURE]`.
 
+## Replacement connectors
+
+**M67: strong candidate, TE `1318384-2`.** New right-angle, 40-position (2 × 20),
+0.64 mm header, 2.2 mm pitch, 3.0 mm row spacing, natural colour. The mating face
+in the TE MULTILOCK .025 catalogue (p. 5-55) matches a front photo of M67: same
+five upper ribs with the same widths and gaps, same two rows of 20, same comb of
+slots on the lower edge `[VERIFIED: visual comparison]`. The formed leads at about
+1.10 mm also fit two interleaved rows at 2.2 mm. Actual mating with the harness is
+`[TO MEASURE: test fit]`.
+
+Differences from the original to design around:
+
+- **Through-hole**, not surface-mount: different footprint, stronger joint.
+- The housing is 15.5 mm tall overall, and its opening may sit higher above the
+  board than the original's: check against the case cut-out `[TO MEASURE]`.
+- Rated -30 to 150 °C `[VERIFIED: TE datasheet]`: marginal for a Canadian winter.
+
+The harness side is probably of the Nissan `TH40FW-NH` type (Sumitomo 6098-5291,
+natural colour) `[TO CONFIRM]`. TE `1376113` is the vertical version: do not order.
+
+Pinouts published for second-generation Leafs also call this connector M67 but
+assign the pins differently. Use only [pinout.md](pinout.md).
+
+**M68**: 2 × 8 pins with shield springs on one side `[VERIFIED: photo]`; part
+unknown. Only needed for Phase 2.
+
+**M113**: single coaxial contact in a rectangular shroud `[VERIFIED: photo]`,
+consistent with the Hirose GT16 family `[TO CONFIRM]`. Not needed if a separate
+LTE antenna is used.
+
 ## Design implications (proposals)
 
 - **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
