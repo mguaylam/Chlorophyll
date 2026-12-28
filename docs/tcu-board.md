@@ -28,6 +28,21 @@ to request EV system activation (see [pinout.md](pinout.md)). It also fits the
 firmware's `HSD1_S12_STATUS`. It does **not** prove that the output reaches M67
 terminal 11. `[TO MEASURE: continuity from M67-11 to each VN800PS leg]`
 
+Close-up photos give a precise probe point. With the `VN800PS` text reading
+bottom to top, the second leg from the top on the left side runs to a nearby via.
+By package orientation this is pin 6, expected to be OUTPUT
+`[TO CONFIRM: datasheet pin table]`. On the opposite side, the leg expected to be
+INPUT is driven by a small logic gate marked `VLU`, which fits that reading.
+The trace then leaves the visible layer, so photos cannot show where it ends.
+
+## What photos can and cannot establish
+
+- **Can**: part markings, block-level functions, surface traces, footprints.
+- **Cannot**: routing on inner layers or under parts, values of unmarked passives
+  (including any CAN termination), contents of the shields, S12 firmware.
+- Large areas are **unpopulated**, including two BGA footprints. The PCB looks
+  shared between variants, so empty circuits need not be reproduced.
+
 ## Mechanical
 
 Outline: **149.9 × 84.7 mm** `[VERIFIED: caliper in photo]`, chamfered corners.
@@ -48,7 +63,9 @@ Connectors, on the bottom edge from left to right: M68, M67, M113.
 
 - **M67**: 40 leads formed into a single surface-mount row, pitch about
   **1.10 mm** `[TO MEASURE]`, plus through-hole retention tabs at each end.
-- **M68**: one surface-mount row, pitch about 1 mm `[TO MEASURE]`, metal shell.
+- **M68**: **16** surface-mount leads `[VERIFIED: photo]`, pitch about 1 mm
+  `[TO MEASURE]`, metal shell. The 17th terminal of the service manual (57,
+  "connector chassis ground") is probably the shell.
 - **M113**: three visible leads, pitch about 2 mm `[TO MEASURE]`.
 
 ## Design implications (proposals)
@@ -64,7 +81,8 @@ Connectors, on the bottom edge from left to right: M68, M67, M113.
 - [ ] Resistance between CANH and CANL (TJA1041AT pins 13 and 12): bus terminated
   here or not
 - [ ] Continuity from those two legs to M67-9 / M67-10
-- [ ] Continuity from M67-11 to each VN800PS leg
+- [ ] Continuity from M67-11 to the expected VN800PS output leg, then to the other
+  legs if it does not match
 - [ ] M67 lead pitch, lead width, retention-tab positions and drill size
 - [ ] Board thickness, hole diameters, clearance under the case lid
 - [ ] Moulded part numbers on M67, M68 and M113
