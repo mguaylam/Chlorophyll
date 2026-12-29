@@ -96,7 +96,6 @@ car's identity to see telemetry appear in its UI.
   setuptools; `pip install pytest` in the venv and `PYTHONPATH=. python -m
   pytest` from `tools/` works.
 
-
 ## Possible later additions
 
 - EV-CAN log decoder (candump → telemetry).
