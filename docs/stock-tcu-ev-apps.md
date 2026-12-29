@@ -208,7 +208,7 @@ Wire: `body[8]` = block length byte (runtime field; 13 data bytes follow —
 | body[10] | 7-0 | ChargeTime200v bits 10..3 | +0x5A (0x08) | minutes to full, 200 V; 0x7FF = n/a |
 | body[11] | 7-5 | ChargeTime200v bits 2..0 | +0x5A (0x08) | continuation |
 | body[11] | 4-0 | ChargeTime100v bits 10..6 | +0x58 (0x09) | minutes to full, 100 V; 0x7FF = n/a |
-| body[12] | 6-2 | ChargeTime100v bits 4..0 | +0x58 (0x09) | continuation |
+| body[12] | 7-2 | ChargeTime100v bits 5..0 | +0x58 (0x09) | continuation |
 | body[12] | 1-0 | LbFullcap bits 9..8 | **constant 0** | full-capacity field hard-coded to 0 in the copy step |
 | body[13] | 7-0 | LbFullcap bits 7..0 | **constant 0** | — |
 | body[14] | 7-0 | LbCapr bits 9..2 | +0x64 (0x0B) | GIDs remaining (× 80 Wh); 0x3FF = n/a |
@@ -231,8 +231,10 @@ Wire: `body[8]` = block length byte (runtime field; 13 data bytes follow —
 | body[21] | 0 | — (0) | | unused |
 
 Two 10-bit fields span bytes: LbCapr = `body[14]<<2 | body[15]>>6`, LbSoc =
-`body[16]<<3 | body[17]>>5`. The charge times are 11-bit values split as
-high 8 bits (`v>>3`) in one byte and low 3 bits in the next byte's top.
+`body[16]<<3 | body[17]>>5`. The charge times are 11-bit values. The two
+200 V ones are split 8 + 3 (high 8 bits in one byte, low 3 bits at the top of the
+next); the 100 V one is split 5 + 6 (`body[11] b4-0`, then `body[12] b7-2`)
+`[VERIFIED: disasm @0xA02D19B4, @0xA02D19EC]`, as OpenCARWINGS reads it.
 The consumption signals `ave ele cmp ac ON/OFF` (IPC 0x15/0x14) do **not**
 appear in this block — they feed the mileage block (§2); `heatingExist`
 (IPC 0x1A) is not reported at all `[VERIFIED: decomp @0xA02F4814 — copy set
@@ -348,7 +350,7 @@ poll opcode in the type-2 channel; only 0x82/0x83/0x18 senders]`.
 | 0xA02D15EC / 0xA02F4668 | mileage block packer / value selection |
 | 0xA02F2AC0 | "print message" dumper (field names in traces) |
 | 0xA0270048 | EvApp: type-2 response parse + bit-7 command gate |
-| 0xA02C964C / 0xA02C97A8 / 0xA040CE40 | IPC senders 0x82 / 0x83 / generic |
+| 0xA02C964C / 0xA02C97A8 / 0xA040CE40 | IPC senders 0x82 / 0x83 / acknowledgement ("send ack for IL msg") |
 | 0xA04327F8 | IPC 0x18 ev_heat_start_stop sender |
 | 0xA02F502C / 0xA02CC214 / 0xA0270B08 | requestCanAction active / inactive |
 | 0xA02F2A90 / 0xA02C96B8 | all-signals-received / all-signals-valid |

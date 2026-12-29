@@ -100,7 +100,7 @@ All rows `[TO MEASURE: sniff]`.
 | `acvoljudg` | **0x390** (EV) | `(d[3]>>3)&3` — `OBC_Status_AC_Voltage` (0 none, 1 = 100 V, 2 = 200 V, 3 abnormal) | OVMS: value × 110 V | `[TO CONFIRM: OVMS + DBC]` |
 | `heatingExist` | **0x5C0** (EV) | `d[4]&1` — `LB_HEATEXIST` | 1 = heater present | `[TO CONFIRM: OVMS + DBC]` |
 | `heatingStartStopExist` | **0x5C0** (EV) | only heater "mail" request bits (`LB_Heating_Start/Stop_Send_Request`, `Batt_Heater_Mail_Send_Request`) and the heater's own request `d[1]&1`; "granted" bit is 0x50A `d[6]&0x20` per OVMS but 0x50B per the DBC | — | `[TBD]` (bit conflict OVMS vs DBC) |
-| `vcmStatus` | **0x50B** (EV) / **0x50A** (CAR, "identical on EV CAN and CAR CAN" per the DBC) | `VcmActivation` (DBC `17\|2@0`: byte 2, bits 1–2, little-endian) — `0 "NON"`, `2 "READY"` | matches the firmware's {0, 2} exactly | `[TO CONFIRM: DBC]` |
+| `vcmStatus` | **0x50B** (EV) / **0x50A** (CAR, "identical on EV CAN and CAR CAN" per the DBC) | `VcmActivation` (big-endian in the DBC: 0x50B `17\|2@0` = `d[2]&3`; 0x50A `7\|2@0` = `d[0]>>6`) — `0 "NON"`, `2 "READY"` | matches the firmware's {0, 2} exactly | `[TO CONFIRM: DBC]` |
 | `vcmShift` | **0x421** (CAR) | `(d[0]>>3)&7` — `DashShifterPosition` (0/1 park, 2 reverse, 3 neutral, 4 drive) | park encoding differs between the sources (OVMS 0/1, DBC 1) | `[TO CONFIRM: OVMS + DBC]` |
 | `evsest2` | `[TBD]` — candidate **0x390** `d[3]&0x20` (AC relay → pilot) | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
 | `priAcDcm` | `[TBD]` — candidate **0x54B** (EV) `d[0]==0x10` climate on (2013–2015), `d[1]` 0x4B heating / 0x71 cooling for remote | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
@@ -136,15 +136,16 @@ charging); 0x5C5 odometer (24-bit); 0x54C ambient temperature (× 0.5 − 40 °C
 
 All remote commands go to **CAN ID 0x56E**, which the AZE0 EV DBC assigns to
 the **TCU** ("TCU (100ms) RemoteCommand message … See OVMS implementation")
-`[TO CONFIRM: DBC + OVMS]`. Payloads as sent by OVMS:
+`[TO CONFIRM: DBC + OVMS]`. Payloads as sent by OVMS (the DBC names
+the commands but gives no payload, it refers to OVMS):
 
 | Command | Payload | Source |
 |---|---|---|
-| Remote climate ON | `4E 08 12 00` | `[TO CONFIRM: OVMS + DBC]` |
-| Remote climate OFF | `56 00 01 00` | `[TO CONFIRM: OVMS + DBC]` |
-| Start charging | `66 08 12 00` | `[TO CONFIRM: OVMS + DBC]` |
-| Auto-disable climate (sent 1 s after climate ON) | `46 08 32 00` | `[TO CONFIRM: OVMS]` |
-| Lock / unlock doors | `60 80 00 00` / `11 00 00 00` | `[TO CONFIRM: OVMS + DBC]` |
+| Remote climate ON | `4E 08 12 00` | `[TO CONFIRM: OVMS]` |
+| Remote climate OFF | `56 00 01 00` | `[TO CONFIRM: OVMS]` |
+| Start charging | `66 08 12 00` | `[TO CONFIRM: OVMS]` |
+| Auto-disable climate (sent once, 1 s after the repeated climate ON frames end) | `46 08 32 00` | `[TO CONFIRM: OVMS]` |
+| Lock / unlock doors | `60 80 00 00` / `11 00 00 00` | `[TO CONFIRM: OVMS]` |
 
 - Bus and length by model year `[TO CONFIRM: OVMS]`: **1 byte on EV-CAN before
   MY2016; 4 bytes on CAR-CAN from 2016**.
