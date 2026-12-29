@@ -74,8 +74,8 @@ stored in NVM/coding, partly via an SMS "second message"
 at connect time (`ConnSrv::getPortNumber`, `get server port number`)
 `[VERIFIED: firmware strings]`. The port is read from configuration, not from
 a code constant — but the **factory default of that configuration is 55230**
-(`BE D7` in the factory template; update 2026-12) `[VERIFIED: bytes — see
-stock-tcu-coding.md](stock-tcu-coding.md)`. The replacement can hardcode its
+(`BE D7` in the factory template; update 2026-12) `[VERIFIED: bytes]`, see
+[stock-tcu-coding.md](stock-tcu-coding.md). The replacement can hardcode its
 own server instead.
 
 ### Other confirmations
@@ -170,8 +170,8 @@ The **default numeric values** come from a compile-time factory template in
 the application (0xA04F5CD0) that also matches the `eep_cod` record of the
 dump (update 2026-12): 0x14A = 65535, 0x186 = 4, 0x193 = 300, 0x188 = 28 —
 i.e. a 5-minute tick, a send every 4th tick, and a parked window that
-effectively never expires `[VERIFIED: bytes — see
-stock-tcu-coding.md](stock-tcu-coding.md)].
+effectively never expires `[VERIFIED: bytes]`, see
+[stock-tcu-coding.md](stock-tcu-coding.md).
 
 ### The S12 firmware is not in this dump, and the host can't flash it
 

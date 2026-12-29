@@ -18,7 +18,7 @@ every interface the car and the navigation unit see is defined here.
 
 Related pages: [stock-tcu-coding.md](stock-tcu-coding.md) (configuration and
 provisioning) · [stock-tcu-power-wake.md](stock-tcu-power-wake.md) ·
-[stock-tcu-session.md](stock-tcu-session.md) · [stock-tcu-session.md](stock-tcu-session.md) ·
+[stock-tcu-session.md](stock-tcu-session.md) · [stock-tcu-sms.md](stock-tcu-sms.md) ·
 [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md) · [protocol-navi-usb.md](protocol-navi-usb.md) ·
 [evcan-telemetry.md](evcan-telemetry.md).
 

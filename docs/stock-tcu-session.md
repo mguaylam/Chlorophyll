@@ -59,7 +59,7 @@ Trigger sources observed in the image:
 |---|---|---|
 | Periodic report tick | reporter's own timer (see Reporting logic below) | `[VERIFIED: decomp @0xA02953D4]` |
 | Ignition-off | reporter switches to its polled state; ignition transitions logged as `curIgnState=%d; newIgnState=%d` | `[VERIFIED: decomp @0xA02C5C20, @0xA02953D4]` |
-| Remote command (wake SMS → connect) | wake SMS handling → activation client → priority request (SMS side: [stock-tcu-sms.md](stock-tcu-sms.md)) | `[TO CONFIRM: inference — SMS content filtering not in this module]` |
+| Remote command (wake SMS → connect) | wake SMS handling → activation client → priority request (SMS side: [stock-tcu-sms.md](stock-tcu-sms.md)) | the SMS is matched on its content `[VERIFIED: disasm @0xA02B3A68]`; chain from there to the connect `[TO CONFIRM: inference]` |
 | Periodic wake from off mode | power manager budget (`POW_PERIODIC_WAKUP_TIME`, `POW_MAX_NAD_ACTIVATIONS`); it also defers to the connection service: `isNADAlwaysOnOK … false because of ConnSrv hold time` | `[VERIFIED: firmware strings]` — details in [stock-tcu-power-wake.md](stock-tcu-power-wake.md) |
 | `TCU_ACTIVATED` coding gate | activation service writes coding 0x1F1 (`setTcuActivated: activated=%d`); whether 0x1F1 also gates ordinary connects is `[TBD]` | `[VERIFIED: decomp @0xA02B3644, @0xA0311018 — strings]` |
 
@@ -120,10 +120,9 @@ That application is the EV command dispatcher; its parser, in the "online" state
 
 Conclusion: **on the wire, bit 7 means "authenticated / command valid"**; OpenCARWINGS'
 parameter name (`failure`) is misleading — its code path is nonetheless correct. The
-Chlorophyll wire contract remains OpenCARWINGS unchanged; note that this repo's
-`tools/carwings/protocol.py` `parse_response` names the flag the same misleading way
-(`failure = bit`, `success = not bit`) and is being fixed separately
-`[TO CONFIRM: flagged for tools/carwings cleanup]`.
+Chlorophyll wire contract remains OpenCARWINGS unchanged. This repo's
+`tools/carwings/protocol.py` used the same misleading name until 2026-12; it now
+exposes the bit as `ServerResponse.accepted`.
 
 Command dispatch after the gate `[VERIFIED: decomp @0xA02CAE08]`:
 
@@ -197,8 +196,9 @@ Coding inputs, read on startup and on every coding change
 
 1. log `periodic tick timer = %d; report interval factor = %d` (elapsed tick, 0x186);
 2. factor 0 → `no - report interval factor <= 0`;
-3. `tick / factor != 0` → `no - report interval factor not reached` — i.e. it sends only on
-   every factor-th tick window;
+3. `tick % factor != 0` → `no - report interval factor not reached` — i.e. it sends only on
+   every factor-th tick (the test is on the division's remainder, in r1)
+   `[VERIFIED: disasm @0xA0294608]`;
 4. if either the current or the last-ignition-off timestamp is invalid →
    `yes - even if at least one date is invalid` → send;
 5. else send only while `now − lastIgnOffTime ≤ perWakeupTime × repTimeoutFact` seconds
@@ -244,7 +244,7 @@ mileage, application info and the EV block `[VERIFIED: decomp @0xA02A6054]`.
 | Navi position | `[len][flags][lat deg][lat min][lat sec×100 BE u16][lon …]` (10 bytes) | GPS: internal modem GPS or navi feed — see [firmware-findings.md](firmware-findings.md) | `[VERIFIED: decomp @0xA02D10BC]` |
 | Authentication | `[0x20][len][0x50][PIN 16][0x50][PWD 16]` | user id / password codings (see Authentication) | `[VERIFIED: decomp @0xA02D1394 — traces "PIN data: %s", "PWD data: %s"]` |
 | Application info | `[body type][flags][length][payload]` — body type = OpenCARWINGS byte 100 (0x27 logon, 0x28 charge status, 0x29 charge reminder, 0x2A remote stop, 0x2B charge result, 0x2C A/C result, 0x2E config read, 0x2F battery heat) | message builder | `[VERIFIED: decomp @0xA02D1794 — traces "1/2/3: 0x%02x"]` |
-| EV block | `[0x0D][13 bytes]` bit-packed telemetry (SOC, GIDs, SOH, plug/charge/A/C/ignition, ranges, heater) | EV-CAN signal store via the EV apps | `[VERIFIED: decomp @0xA02D1900]` — bit layout in [firmware-findings.md](firmware-findings.md); divergence note below |
+| EV block | `[0x0D][13 bytes]` bit-packed telemetry (SOC, GIDs, SOH, plug/charge/A/C/ignition, ranges, heater) | EV-CAN signal store via the EV apps | `[VERIFIED: decomp @0xA02D1900]` — bit layout in [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md) §4; divergence note below |
 
 Reconciling the logon layout with the one real upstream capture
 (`nissan-leaf-tcu`, `communication/GDC-response-captures.md`, type-1 logon from a **06.27
@@ -292,11 +292,13 @@ Two layers exist; only the first is required.
    **Password transform:** OpenCARWINGS verifies `CRC-32(password + b"evtelematics")`
    rendered as 8 uppercase hex characters (reflected polynomial 0xEDB88320, init
    0xFFFFFFFF, final XOR) `[VERIFIED: opencarwings code + test]`. The string
-   `evtelematics` is **absent** from the TCU firmware, and the polynomial constant appears
-   only inside a 16-byte data blob `[VERIFIED: bytes @0xA0539698]` — so the TCU most
-   likely transmits the provisioned password field verbatim, and for OpenCARWINGS
-   interop the provisioned value must already *be* the 8-hex hash
-   `[TO CONFIRM: inference — no CRC-32 consumer found in the application code]`.
+   `evtelematics` is **absent** from the TCU firmware. The firmware does hold a standard
+   CRC-32 table `[VERIFIED: bytes @0xA0539498, 256 entries]`, but the only direct call
+   chain found to it starts in the e-call message builder `[VERIFIED: disasm @0xA036CAD0 ←
+   0xA036CB30 ← ECALL::assembleEcallData @0xA031D16C]`, not in the login path. So the TCU
+   most likely transmits the provisioned password field verbatim, and for OpenCARWINGS
+   interop the provisioned value must already *be* the 8-hex hash `[TO CONFIRM: inference]`.
+   Upstream says the same: the navi head unit hashes, the TCU stores the result.
 2. **Optional per-message HMAC** (`isAuthOK`): stage 1 derives a 32-byte session key from a
    20-byte auth key and a 14-byte server/client nonce block (constant 0x7DA mixed in);
    stage 2 compares the first 8 bytes of a keyed hash over the message. It is feature
@@ -313,9 +315,9 @@ Two layers exist; only the first is required.
 | 1 | Response bit 7 | 1 = command valid; 0 → NG, ignored `[VERIFIED: disasm @0xA0270048]` | parameter *named* "failure" but code always sends bit 7 = 1 for real commands `[TO CONFIRM: opencarwings code]` | none on the wire; naming trap only — see the three-source note above |
 | 2 | Auth block framing | sends the `20 22 50 … 50 …` tag bytes `[VERIFIED: decomp @0xA02D1394]` | parser skips them; server *emits* zeros there | none |
 | 3 | Logon byte 100 | decomp shows no application-info fill in the logon serializer `[VERIFIED: decomp @0xA02A5ED4]` | expects body type at byte 100; the 06.27 capture shows `27 00 04` there `[TO CONFIRM: upstream capture 06.27]` | `[TBD: capture from a 06.42R unit]` |
-| 4 | EV block packing | 13 data bytes, two 10-bit fields, SOC spanning three bytes `[VERIFIED: decomp @0xA02D1900 — layout in firmware-findings.md]` | reads GID as one 10-bit field and SOC as 11 bits | medium — needs a capture to pin exact bit positions |
+| 4 | EV block packing | 13 data bytes; GIDs and SOC are 10-bit fields spanning two bytes each `[VERIFIED: disasm @0xA02D1900 — layout in stock-tcu-ev-apps.md §4]` | same GID field; reads SOC as 11 bits, the last one being an A/C-voltage bit | low — bit positions known, see stock-tcu-ev-apps.md §5 |
 | 5 | Keepalive | dedicated keepalive request/reply with vehicle-descriptor check `[VERIFIED: decomp @0xA027C8BC]` | no keepalive endpoint; plain TCP | replacement should poll (logon) instead |
-| 6 | Password field | transmits provisioned coding verbatim (suffix string absent) `[VERIFIED: bytes @0xA0539698 + firmware strings]` | verifies CRC-32 of password + suffix | provision the hash, not the plaintext |
+| 6 | Password field | transmits provisioned coding verbatim (suffix string absent; CRC-32 only reached from e-call code) `[VERIFIED: bytes + disasm @0xA036CAD0]` | verifies CRC-32 of password + suffix | provision the hash, not the plaintext |
 
 ## What the replacement must implement
 
@@ -330,7 +332,7 @@ Two layers exist; only the first is required.
       (0x28,0x01), (0x2B,0x02), (0x2C,0x03), (0x2C,0x04); treat dest 0x27 as logon OK
       `[VERIFIED: decomp @0xA0270048]`.
 - [ ] Reply with type-3 data packets, body type per command (0x28/0x29/0x2A/0x2B/0x2C/0x2F),
-      EV bitfield per [firmware-findings.md](firmware-findings.md) §EV block
+      EV bitfield per [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md) §4
       `[VERIFIED: decomp @0xA02A6054, @0xA02D1900]`.
 - [ ] Handle type-4/6 configuration messages (501-byte change, target 3; 8-byte confirm and
       notification) `[VERIFIED: decomp @0xA0270048]`.
@@ -351,15 +353,18 @@ Two layers exist; only the first is required.
 
 - Keepalive request/reply wire bytes `[TBD]`.
 - The logon byte-100 question on a 06.42R unit (deviation 3) `[TBD]`.
-- Exact EV-block bit positions vs the OpenCARWINGS parser (deviation 4) `[TBD]`.
+- EV-block bit positions (deviation 4): resolved (update 2026-12), see
+  [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md) §4.
 - CONFIG packet record-by-record field map, 597-byte total layout, send trigger `[TBD]`.
 - Identity-block writer: which EEP field feeds VIN / TCU ID / MSN / unit ID / ICCID / SW
   version, and their padding `[TBD]` (EEP layout: [stock-tcu-coding.md](stock-tcu-coding.md)).
 - Time-stamp block: meaning of the six packed source bytes; RTC vs navi clock `[TBD]`.
 - "RFC" command-result wait duration `[TBD]`.
-- Whether the wake SMS is filtered by content `[TBD]` — see [stock-tcu-sms.md](stock-tcu-sms.md).
+- Whether the wake SMS is filtered by content: resolved (update 2026-12), yes, by an exact
+  29-byte prefix — see [stock-tcu-sms.md](stock-tcu-sms.md).
 - Priority-manager result codes beyond 7 = granted `[TBD]`.
-- Whether the 0xEDB88320 constant blob feeds any CRC-32 in the application code `[TBD]`.
+- Whether the 0xEDB88320 table feeds any CRC-32 in the application code: resolved (update
+  2026-12), yes, for the e-call message; no use found in the login path.
 
 ## Evidence index (function → role)
 
@@ -367,7 +372,7 @@ Two layers exist; only the first is required.
 |---|---|
 | 0xA0251F94 | reporter init: registers with the priority manager (priority 0x11) |
 | 0xA0294540 | `isReadyToSend`: GPRS-available flag + priority request gate |
-| 0xA02945CC | `isTimeToSend`: tick/factor rule, ignition-off window |
+| 0xA02945CC | `isTimeToSend`: tick % factor rule, ignition-off window |
 | 0xA02947E0 | reads report codings 0x14A/0x186/0x193/0x188, unit conversions |
 | 0xA02953D4 | reporter state handler: arms tick timer (0x193 × 1000 ms), ignition events |
 | 0xA02C5D3C | send oldest event-history record, arm result wait |

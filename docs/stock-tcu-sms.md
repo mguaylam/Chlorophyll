@@ -111,7 +111,7 @@ in §4 applies to the AcpSmsClient provisioning channel, not to this path.)
 
 | Item | Coding id | Facts |
 |---|---|---|
-| `WAITING_TIME_FOR_SMS` | 0x14C | u8 at EEP offset 0x9F7. Reader accepts values 1…120 (0x78); on read failure or out-of-range value it **falls back to 0x78** and traces `"CODING_ID_WAITING_TIME_FOR_SMS: Read failed (%d)."` `[VERIFIED: decomp @0xA02E6A50]`. Unit `[TBD]` (minutes most likely — a 120-unit post-ignition-off window). Consumed via a power-coding holder object. |
+| `WAITING_TIME_FOR_SMS` | 0x14C | u8 at EEP offset 0x9F7. Reader accepts values 1…120 (0x78); on read failure or out-of-range value it **falls back to 0x78** and traces `"CODING_ID_WAITING_TIME_FOR_SMS: Read failed (%d)."` `[VERIFIED: decomp @0xA02E6A50]`. Unit: minutes (stored × 60 s, see [stock-tcu-power-wake.md](stock-tcu-power-wake.md)). Consumed via a power-coding holder object. |
 | SMS timer state machine | — | States 7/8/9 with a one-shot timer: start → `"SMS timer started."`; expiry → state 9, flag set, `"SMS timer expired."`; ignition-on events stop it → `"IGN ON, Running, stop SMS timer"` / `"IGN ON, expired, stop SMS timer"`, `"SMS timer inactive."`. Timeout value taken from the holder object `[VERIFIED: decomp @0xA025D924]`; wiring of the 0x14C value into that object `[TBD]`. This is the "modem stays SMS-reachable after ignition-off" window — see [stock-tcu-power-wake.md](stock-tcu-power-wake.md). |
 | `SMS_SENDING_TIMEOUT` | 0x20D | u8; read by the SVT app block (traces `"SVTApp: Read of SMS sending timeout failed (%d)!"`) and by FOTA-region code `[VERIFIED: decomp @0xA02F0D4C]`; unit/usage per consumer `[TBD]` |
 | `MAX_SMS_RETRIES` | 0x211 | u8; same SVT block (`"maximum SMS retry times"`) `[VERIFIED: decomp @0xA02F0D4C]` |
@@ -248,9 +248,7 @@ Checklist for the ESP32-S3 + LTE replacement:
       [protocol-server.md](protocol-server.md) /
       [stock-tcu-session.md](stock-tcu-session.md).
 - [ ] An ignition-off "SMS reachability window" analogous to
-      `WAITING_TIME_FOR_SMS` (stock range 1…120, fallback 120, unit minutes — see
-[stock-tcu-power-wake.md](stock-tcu-power-wake.md))
-      if SMS wake is kept — coordinate with the power budget in
+      `WAITING_TIME_FOR_SMS` (stock range 1…120, fallback 120, unit minutes) if SMS wake is kept — coordinate with the power budget in
       [stock-tcu-power-wake.md](stock-tcu-power-wake.md) /
       [hardware.md](hardware.md).
 - [ ] Nothing else from this page: VDE headers, fragmentation, provisioning,
