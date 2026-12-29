@@ -1,5 +1,9 @@
 # Chlorophyll — Open-source TCU for the Nissan Leaf AZE0 (2015)
 
+![3D view of the draft circuit board: vehicle connectors at the front, LTE modem card and ESP32-S3 at the back](docs/images/board-3d.png)
+
+*Computer rendering of the draft board (rev A). It has not been built yet. The modem card is drawn as a simple shape.*
+
 **Status: very early / WIP — nothing works yet. Documentation under verification.**
 
 Replacement TCU (Telematics Control Unit) for the Nissan Leaf AZE0, based on an
