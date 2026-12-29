@@ -11,7 +11,7 @@ services take a separate path: [radio-gateway.md](radio-gateway.md).
 ## Why
 
 - Readable messages, and a design we control on both ends.
-- Standard brokers (Mosquitto) and Home Assistant work without a custom server.
+- Any standard broker and any MQTT client work, without a custom server.
 - Encryption with TLS; the original protocol is raw TCP.
 - No dependency on SMS, which the stock TCU needs to be woken.
 - The whole chain can be tested on a desk, with a simulated car replaying the public
@@ -78,7 +78,7 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
   clock is not set.
 - `not_before` (optional) plans a command, for example preheating at 06:45. The TCU
   sets its own wake-up for that time, so it works even without network at that moment.
-  Repeating timers belong to Home Assistant, which sends each command in advance.
+  Repeating timers belong to the client, which sends each command in advance.
 - `id` is unique. The TCU remembers the latest ones and runs each only once, because
   QoS 1 may deliver a message twice.
 - There is no `charge_stop`: the factory TCU has no such request
@@ -162,8 +162,8 @@ Signing each command in the app, so that a compromised broker could not invent o
 
 ## Server side
 
-- Mosquitto and Home Assistant are enough. A dedicated web app can come later, on the
-  same topics.
+- **The broker is independent.** Any standard one will do, and the TCU knows nothing
+  about the clients behind it: apps, home automation or scripts all use the same topics.
 - OpenCARWINGS serves the navigation unit only ([radio-gateway.md](radio-gateway.md)).
 
 ## Next steps

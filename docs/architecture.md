@@ -34,13 +34,13 @@ flowchart LR
     NAV["Navigation unit<br/>(USB)"]
     TCU["Chlorophyll<br/>ESP32-S3 + LTE"]
     MQ["MQTT broker"]
-    HA["Home Assistant<br/>and other apps"]
+    APP["Any MQTT client"]
     OCW["OpenCARWINGS<br/>and other sites"]
 
     CAN <--> TCU
     NAV <-->|"AT, HTTP"| TCU
     TCU <-->|"MQTT + TLS"| MQ
-    MQ <--> HA
+    MQ <--> APP
     TCU <-->|"HTTPS"| OCW
 ```
 
@@ -49,7 +49,7 @@ flowchart LR
 | MQTT over TLS | Battery, charging, climate, timers, alerts, position | [mqtt.md](mqtt.md) |
 | HTTP turned into HTTPS | CARWINGS and new Clarion software | [radio-gateway.md](radio-gateway.md) |
 
-The two are independent: the car works in Home Assistant without the navigation unit,
+The two are independent: the car works over MQTT without the navigation unit,
 and the unit never gets access to the CAN bus or to MQTT.
 
 ## The four interfaces of the replacement

@@ -23,7 +23,7 @@ flowchart TB
         ECU["Vehicle computers<br/>VCM, HVBAT, OBC"]
         TCU["Chlorophyll<br/>ESP32-S3 + LTE modem"]
     end
-    SRV["MQTT broker<br/>Home Assistant"]
+    SRV["MQTT broker"]
     OCW["OpenCARWINGS<br/>and other sites"]
 
     BAT -->|"12 V (M67)"| TCU
@@ -41,7 +41,7 @@ Details: [docs/architecture.md](docs/architecture.md)
 ## Roadmap
 
 - **Phase 0** — Simulated car in Python: replays public 2015 captures and speaks the
-  MQTT messages to a local broker and Home Assistant. Zero hardware. (The earlier
+  MQTT messages to a local broker. Zero hardware. (The earlier
   client for the original protocol stays in `tools/carwings`.)
 - **Phase 1** — ESP32-S3 + LTE hardware: remote A/C, charge control,
   telemetry (SOC, range) over EV-CAN. The bare minimum to get the app

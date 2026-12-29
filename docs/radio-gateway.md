@@ -71,7 +71,7 @@ implemented by OpenCARWINGS `[VERIFIED: opencarwings@0307653, tculink/carwings_p
 | `PI` | Driving data: trips, energy, charges, fault codes | from the car |
 
 - **Custom channels** show up to two slides from a web address chosen by the owner:
-  an easy way to show Home Assistant data on the original screen, on request only.
+  an easy way to show the owner's own data on the original screen, on request only.
 - No road-traffic layer for the map was found. A channel can still read out a summary.
 
 ## What goes where
@@ -82,7 +82,7 @@ implemented by OpenCARWINGS `[VERIFIED: opencarwings@0307653, tculink/carwings_p
 | Channels, routes, search, stations, driving history | HTTPS gateway |
 | Identity, position and time, plug-in reminder setting | AT commands, handled by the ESP32 |
 
-What Home Assistant does not get from MQTT is mainly the unit's own driving history and
+What MQTT does not carry is mainly the unit's own driving history and
 fault codes. OpenCARWINGS exposes them through its API.
 
 **OpenCARWINGS features that expect the original TCU will not work** without a small
@@ -93,8 +93,8 @@ the ABRP channel, which needs the state of charge.
 
 A small HTTP API on the ESP32, for software running on the Clarion:
 
-- read the car state, and receive notifications published over MQTT by Home Assistant;
-- no Home Assistant password or MQTT account stored in the unit;
+- read the car state, and receive notifications published over MQTT;
+- no MQTT account or other password stored in the unit;
 - **read-only at first**.
 
 It is the way to get real alerts on the screen, which CARWINGS cannot do. Its format is
