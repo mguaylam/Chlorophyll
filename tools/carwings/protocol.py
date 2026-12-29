@@ -248,7 +248,11 @@ class ServerResponse:
     message_type: int
     destination: int
     command: int
-    success: bool
+    # Bit 7 of the command byte as the TCU sees it: 1 = authenticated, execute
+    # the command; 0 = "NG", nothing to execute. OpenCARWINGS' generic builder
+    # names this bit "failure" but its wrappers invert it and its server sets
+    # it for real commands (docs/protocol-server.md, "Command byte").
+    accepted: bool
 
     COMMANDS = {
         (0x28, 0x01): "charge_status",
@@ -269,12 +273,12 @@ def parse_response(data: bytes) -> ServerResponse:
     message_type = data[0]
     destination = data[4]
     command_byte = data[7]
-    failure = bool((command_byte >> 7) & 1)
+    accepted = bool((command_byte >> 7) & 1)
     command = (command_byte >> 4) & 0b111
     return ServerResponse(
         raw=data,
         message_type=message_type,
         destination=destination,
         command=command,
-        success=not failure,
+        accepted=accepted,
     )

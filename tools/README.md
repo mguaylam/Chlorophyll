@@ -2,6 +2,17 @@
 
 Host-side tooling. Python ≥ 3.11, code and comments in English.
 
+## `tcu_re_scripts/` — original firmware-analysis scripts
+
+The dependency-free scripts behind `docs/stock-tcu-*.md`: image forensics,
+Zword pipeline (ELF wrapper, function discovery, sweep export, naming from
+trace strings, navigable index), navigation helpers, the targeted decoders
+(coding parameters, diagnostic write/read paths, factory defaults, DBC
+cross-check) and the privacy gate run before anything is published. They read
+the public firmware dump, which is not in this repository, and write to an
+analysis directory outside it. Pipeline and usage: 
+[tcu_re_scripts/README.md](tcu_re_scripts/README.md).
+
 ## `carwings/` — CARWINGS protocol client (Phase 0)
 
 An original Python implementation of the **TCU side** of the CARWINGS
@@ -77,6 +88,14 @@ car's identity to see telemetry appear in its UI.
   estimates and battery-heater bits are left zeroed until checked against a
   real capture `[TBD]`.
 - No remote-command execution (no modem/SMS) — that is Phase 1.
+- `ServerResponse.accepted` (bit 7 of the command byte) means "authenticated,
+  execute" — the meaning the stock TCU implements. It was called `success`
+  with the opposite sense until 2026-12; see "Command byte" in
+  [docs/protocol-server.md](../docs/protocol-server.md).
+- `pip install -e '.[dev]'` currently fails on package discovery with recent
+  setuptools; `pip install pytest` in the venv and `PYTHONPATH=. python -m
+  pytest` from `tools/` works.
+
 
 ## Possible later additions
 

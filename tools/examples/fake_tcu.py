@@ -43,7 +43,7 @@ def main() -> None:
         if resp is None:
             print("INIT: no response from server")
         else:
-            print(f"INIT response: {resp.name} success={resp.success} "
+            print(f"INIT response: {resp.name} accepted={resp.accepted} "
                   f"raw={resp.raw.hex().upper()}")
 
         ev = EvInfo(soc=82.5, gids=240, plugged_in=True, charging=True)
