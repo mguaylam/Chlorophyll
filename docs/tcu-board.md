@@ -73,12 +73,6 @@ where both exist.** Hole centres are computed from edge-to-edge readings.
 | Board thickness | **1.0 mm** |
 | Corner and centre holes, diameter | 4.3 mm |
 | Small hole, bottom edge, diameter | 3.8 mm |
-| Top-left hole centre | X 4.45, Y 5.75 |
-| Top-right hole centre | X 144.95 |
-| Bottom-left hole centre | Y 67.15 |
-| Bottom-left to left centre hole, centre to centre | 54.7 mm |
-| Between centre holes, centre to centre | 40.6 mm |
-| Right centre hole to bottom-right, centre to centre | 45.4 mm |
 | M68 shell: width / depth / height above the board | 22.6 / 12.2 / 13.3 mm |
 | M68 lead row | 15.4 mm; suggests a 1.0 mm pitch if read over the outer edges of the leads `[TO CONFIRM: drawing]` |
 | Left board edge to the right side of M68, clips included | 26.9 mm |
@@ -86,8 +80,22 @@ where both exist.** Hole centres are computed from edge-to-edge readings.
 | Right board edge to the left side of M113, clips included | 17.6 mm |
 | Overhang past the bottom edge: M68 / M67 / M113 | 2.1 / 2.2 / 2.9 mm |
 
-The hole chain closes within about 0.5 mm (bottom-right centre at X 144.5, against
-144.95 for the top-right one). Check a 1:1 print on the original board before ordering.
+Hole centres, from a least-squares fit of the edge-to-edge caliper readings. All readings
+agree within 0.02 mm, but the fit still leans on the photo where no reading exists:
+
+| Hole | X (mm) | Y (mm) | Diameter (mm) |
+|---|---|---|---|
+| **Locating, right edge** | 146.6 | 12.3 | 3.6 |
+| **Locating, bottom edge** | 40.0 | 81.4 | 3.8 |
+| Top left | 4.5 | 5.8 | 4.3 |
+| Top right | 145.0 | 6.1 (photo) | 4.3 |
+| Bottom left | 5.0 | 67.2 | 4.3 |
+| Bottom right | 145.0 | 66.3 (photo) | 4.3 |
+| Centre left | 59.4 | 61.4 | 4.3 |
+| Centre right | 99.9 | 61.2 (photo) | 4.3 |
+
+Estimated uncertainty: 0.15 to 0.4 mm, about 0.7 mm for values marked (photo).
+`[TO MEASURE: 1:1 print on the two pins of the case]` before ordering.
 
 Connectors, on the bottom edge from left to right: M68, M67, M113.
 
@@ -226,7 +234,8 @@ fits a differential pair on an unpowered transceiver, without proving it.
 - [x] M67-9 and M67-10 to ground: both open
 - [x] M67-7 to M67-2: terminals 7 and 8 are grounded
 - [x] Case: locating pins, 3.0 mm, in the two small holes
-- [ ] Caliper position of the two small holes, and diameter of the right one
+- [x] Caliper position of the two small holes, and diameter of the right one
+- [ ] 1:1 paper template on the two locating pins
 - [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
