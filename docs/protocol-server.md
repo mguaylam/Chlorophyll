@@ -10,6 +10,20 @@ OpenCARWINGS source on 2026-06-11 (commit `3927dad`):
 agreement with the real TCU firmware is upstream's claim, to be exercised in
 Phase 0 against `scripts/test_server.py` from nissan-leaf-tcu@1372ec9.
 
+> **Reference only (update 2026-12).** Chlorophyll now targets MQTT
+> ([mqtt.md](mqtt.md)). This page describes the original protocol.
+
+> **This protocol is ACP 245** (update 2026-12), as pointed out by the OpenCARWINGS
+> author ([issue #1](https://github.com/mguaylam/Chlorophyll/issues/1)). The ACP 245
+> decoder of OpenCARWINGS (`tculink/gdc_proto/acp245/`, commit `0307653`) reads the
+> header and vehicle descriptor of all 7 published captures of a 06.27 unit, with
+> matching lengths `[VERIFIED: decoder run on nissan-leaf-tcu
+> GDC-response-captures.md]`. In particular, bytes 4–7 (`20 5E B1 70`), called "vehicle
+> codes" below, are the descriptor's length (94) and the list of fields present, and
+> each text field is preceded by a type and length byte. `tools/carwings` writes
+> neither these bytes nor the packet length. The AZE0's second byte, `0x92`, is
+> refused by that decoder: its version bits remain `[TBD]`.
+
 ## Transport
 
 - TCP, port **55230** `[VERIFIED: opencarwings@3927dad, tcuserver.py:516 +
