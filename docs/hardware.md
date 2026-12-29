@@ -24,7 +24,8 @@ redesigning the board.
 
 Nothing has been bought. **Order of work**: test-fit the connector, validate
 network and standby current on the bench with bought modules, then order the PCB.
-How the TCU talks to the outside is **under review** ([mqtt.md](mqtt.md)); the board
+The TCU uses MQTT for the car and HTTPS for the navigation unit
+([architecture.md](architecture.md)); the board
 must not depend on that choice.
 
 ### One board, three functions, split assembly
@@ -124,6 +125,9 @@ Builders elsewhere: substitute the regional variant.
   VoLTE-certified on its network; whether a modem registers is `[TO MEASURE: bench test]`.
 - The SIM7600NA-H-PCIE is listed with IC and PTCRB certification
   `[TO CONFIRM: ISED and PTCRB databases]`.
+- **GNSS antenna**: keep room for one connected to the modem card, so that the position
+  does not depend on the navigation unit ([mqtt.md](mqtt.md), `location`)
+  `[TO CONFIRM: GNSS connector on the exact card]`.
 - **SMS is optional** with the check-in design (update 2026-12). It could serve as a
   doorbell ("check the broker now"), so a plan with inbound SMS stays preferable.
 - A connection kept open while asleep is another option: the SIM7600 can receive
@@ -140,7 +144,7 @@ forum]`.
 **Target for this TCU: < 5 mA average in standby.**
 
 While parked, the TCU sleeps and checks in with the broker at an interval
-([mqtt.md](mqtt.md), under review). Wake sources, all on ESP32-S3 RTC pins (GPIO 0 to
+([mqtt.md](mqtt.md)). Wake sources, all on ESP32-S3 RTC pins (GPIO 0 to
 21, the only ones usable in deep sleep):
 
 - **Timer**: the next check-in or a planned command. A check-in never touches the CAN bus.

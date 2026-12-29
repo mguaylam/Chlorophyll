@@ -24,6 +24,34 @@ A full reference of the original unit — platform, configuration, power and
 wake-up, server session, EV applications, SMS — is in the `docs/stock-tcu-*.md`
 pages; entry point [stock-tcu-platform.md](stock-tcu-platform.md).
 
+## Chosen architecture (update 2026-12-29)
+
+**MQTT for the car, HTTPS for the navigation unit.** The old protocols stop at the ESP32.
+
+```mermaid
+flowchart LR
+    CAN["Vehicle<br/>(EV-CAN)"]
+    NAV["Navigation unit<br/>(USB)"]
+    TCU["Chlorophyll<br/>ESP32-S3 + LTE"]
+    MQ["MQTT broker"]
+    HA["Home Assistant<br/>and other apps"]
+    OCW["OpenCARWINGS<br/>and other sites"]
+
+    CAN <--> TCU
+    NAV <-->|"AT, HTTP"| TCU
+    TCU <-->|"MQTT + TLS"| MQ
+    MQ <--> HA
+    TCU <-->|"HTTPS"| OCW
+```
+
+| Path | Carries | Page |
+|---|---|---|
+| MQTT over TLS | Battery, charging, climate, timers, alerts, position | [mqtt.md](mqtt.md) |
+| HTTP turned into HTTPS | CARWINGS and new Clarion software | [radio-gateway.md](radio-gateway.md) |
+
+The two are independent: the car works in Home Assistant without the navigation unit,
+and the unit never gets access to the CAN bus or to MQTT.
+
 ## The four interfaces of the replacement
 
 ### 1. Power (M67 connector)
@@ -48,8 +76,8 @@ wake sequence for a 2015 car are listed there too. A capture at M67 is useful bu
 ### 3. Cellular (LTE)
 
 The 2G modem is replaced by an LTE modem on a plug-in mini PCIe card (see [hardware.md](hardware.md)).
-Current idea, **under review**: outbound MQTT over TLS to a self-hosted broker, with
-periodic check-ins while parked: [mqtt.md](mqtt.md) (update 2026-12). The original protocol used port 55230
+It carries MQTT over TLS, with periodic check-ins while parked ([mqtt.md](mqtt.md)), and
+the navigation unit's HTTPS ([radio-gateway.md](radio-gateway.md)). The original protocol used port 55230
 `[TO CONFIRM: opencarwings code]`. Protocol: [protocol-server.md](protocol-server.md).
 The first version uses a new LTE antenna; whether the original one (M113) is
 reusable is `[TO MEASURE]`.
@@ -61,8 +89,9 @@ USB 1.0 link between the TCU and the AV unit, driven by AT `+XNAD_*` commands
 The command layer (`+XNAD` grammar, indications, the navi's info message) was
 recovered from the firmware in 2026-12; what remains open is physical (USB
 descriptors, which CDC port) plus one design consequence: the original unit
-also acts as the navi's **dial-up data bearer**, which the replacement would
-have to emulate. Phase 2 only; phases 0–1 do not depend on it.
+also acts as the navi's **dial-up data bearer**, which the replacement has
+to emulate ([radio-gateway.md](radio-gateway.md)). Phase 2 only; phases 0–1 do not
+depend on it.
 
 ## Phase breakdown
 
@@ -70,7 +99,7 @@ have to emulate. Phase 2 only; phases 0–1 do not depend on it.
 |---|---|---|
 | 0 | None (simulated car ↔ MQTT broker) | None |
 | 1 | Power + EV-CAN + LTE | ESP32-S3, CAN transceiver, LTE modem |
-| 2 | + navi USB | + USB OTG (native on ESP32-S3) |
+| 2 | + navi USB, HTTPS gateway | + USB OTG (native on ESP32-S3) |
 
 ## Design principle
 

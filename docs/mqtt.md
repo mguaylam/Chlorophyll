@@ -1,11 +1,12 @@
 # MQTT design
 
-**Status: idea under review (2026-12-29). The overall architecture will be rethought
-before anything here is settled.** Nothing is implemented or measured. The idea is that
-Chlorophyll talks **MQTT directly** instead of the original CARWINGS protocol on
+**Status: chosen design (2026-12-29). Nothing is implemented or measured yet**, so the
+messages may still change. Chlorophyll talks **MQTT directly** for everything about the
+car, instead of the original CARWINGS protocol on
 port 55230. The car is hidden entirely behind MQTT topics: the server and the apps
 never see a CAN frame. The original protocol stays documented in
-[protocol-server.md](protocol-server.md) as a reference.
+[protocol-server.md](protocol-server.md) as a reference. The navigation unit's online
+services take a separate path: [radio-gateway.md](radio-gateway.md).
 
 ## Why
 
@@ -53,6 +54,8 @@ Prefix: `chlorophyll/<car_id>/`. `car_id` is a random identifier, **never the VI
 | `result` | from the car | 1 | no | Progress of a command |
 | `state` | from the car | 1 | yes | Last known state of the car, with its time |
 | `link` | from the car | 1 | yes | Whether the TCU can be reached, and when |
+| `alert` | from the car | 1 | no | Something worth a notification |
+| `location` | from the car | 1 | yes | Last known position, with its time |
 
 Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored, and
 `v` is the version of the format.
@@ -74,7 +77,8 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
   start the heater hours later. The TCU also refuses every command while its own
   clock is not set.
 - `not_before` (optional) plans a command, for example preheating at 06:45. The TCU
-  sets its own wake-up for that time.
+  sets its own wake-up for that time, so it works even without network at that moment.
+  Repeating timers belong to Home Assistant, which sends each command in advance.
 - `id` is unique. The TCU remembers the latest ones and runs each only once, because
   QoS 1 may deliver a message twice.
 - There is no `charge_stop`: the factory TCU has no such request
@@ -99,7 +103,8 @@ not only that the command was sent.
 
 `at` is when the values were **read from the car**, not when they were published. A
 missing field means unknown. The bus sources are in
-[evcan-telemetry.md](evcan-telemetry.md); location is not included for now.
+[evcan-telemetry.md](evcan-telemetry.md). Range, outside temperature and odometer can be
+added once confirmed on the car.
 
 ### `link`
 
@@ -110,6 +115,26 @@ missing field means unknown. The bus sources are in
 `online`, `sleeping` (published before each planned disconnection) or `lost` (the
 MQTT last will). Apps should show the next check-in, so that a normal wait does not
 look like a failure.
+
+### `alert`
+
+```json
+{"v": 1, "type": "charge_finished", "at": "2026-12-29T23:05:10Z"}
+```
+
+`charge_finished`, `charge_interrupted`, `not_plugged_in` (the reminder of the original
+TCU) or `battery_12v_low`.
+
+### `location`
+
+```json
+{"v": 1, "at": "2026-12-29T19:12:41Z", "lat": 45.5, "lon": -73.6, "source": "radio"}
+```
+
+Kept on its own topic because it is the most private data: it can be turned off, or
+hidden from some accounts. `source` is `radio` (the navigation unit's
+`+XNAD_NAVI_Info_sent`, how often is `[TO MEASURE]`) or `gnss` (the modem's receiver,
+which needs its own antenna).
 
 ## Broker requirements
 
@@ -130,17 +155,19 @@ They hold even if the server is wrong or compromised:
 2. Limit how often commands and wake-ups can happen.
 3. Refuse commands when the 12 V battery is too low (threshold `[TBD]`).
 4. Accept only the actions listed above.
+5. Firmware updates must be signed, and keys stored encrypted.
+
+Signing each command in the app, so that a compromised broker could not invent one, is
+`[TBD]`.
 
 ## Server side
 
-- Mosquitto and Home Assistant are enough to try the idea.
-- What the server becomes is part of the architecture review `[TBD]`.
-- The navigation unit's own online services are separate: it expects an internet
-  connection through the TCU ([protocol-navi-usb.md](protocol-navi-usb.md)).
+- Mosquitto and Home Assistant are enough. A dedicated web app can come later, on the
+  same topics.
+- OpenCARWINGS serves the navigation unit only ([radio-gateway.md](radio-gateway.md)).
 
 ## Next steps
 
-1. Review the overall architecture.
-2. Write a simulated car in Python that replays the 2015 captures.
-3. Measure a real check-in: duration, current, and data used `[TO MEASURE]`.
-4. Write the ESP32-S3 firmware against the same messages.
+1. Write a simulated car in Python that replays the 2015 captures.
+2. Measure a real check-in: duration, current, and data used `[TO MEASURE]`.
+3. Write the ESP32-S3 firmware against the same messages.
