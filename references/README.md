@@ -49,6 +49,8 @@ the links below. Back the folder up separately.
 | File in `references/pdf/` | Source | Used for |
 |---|---|---|
 | `hirose-gt25h2-40dp-2.2h-10-drawing.pdf` | https://www.hirose.com/en/product/p/CL0775-0090-3-10 (browser only) | M67 replacement: dimensions, PCB pattern, lead order |
+| `hirose-gt25h2-40dp-2.2h-10-spec.pdf` | same page | Ratings, vibration, lock strength |
+| `hirose-gt25h2-40dp-2.2h-10.stp` | same page, STEP download | 3D fit check in the case |
 | `hirose-gt25-catalog.pdf` | same page, series catalogue, Dec. 2026 | GT25 family, ratings |
 | `te-multilock-025-catalog.pdf` | https://www.corsa-technic.com/item_docs/MLC025-CAT.pdf | M67 alternative, p. 5-55 |
 | `te-1318384-2-product.pdf` | https://datasheet.octopart.com/1318384-2-TE-Connectivity-datasheet-179938884.pdf | M67 alternative |
