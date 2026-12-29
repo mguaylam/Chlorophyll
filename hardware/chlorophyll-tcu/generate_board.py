@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Build chlorophyll-tcu.kicad_pcb: outline, holes, zones to avoid and part placement. No tracks.
+
+WARNING: it overwrites the board. Do not run it any more once routing has started in KiCad.
+Needs KiCad's pcbnew module and kicad-cli. Origin: top-left corner of the board, component side,
+connectors at the bottom. Positions come from docs/tcu-board.md.
+"""
+import json, math, os, re, subprocess, sys, tempfile
+from pathlib import Path
+import pcbnew
+
+HERE = Path(__file__).resolve().parent
+PROJ = "chlorophyll-tcu"
+W, H, CHAMFER = 149.9, 84.7, 3.0
+OX, OY = 50, 50                                          # board origin on the KiCad sheet
+HOLES = [("TL", 4.5, 5.8, 4.3), ("TR", 145.0, 6.1, 4.3), ("BL", 5.0, 67.2, 4.3), ("BR", 145.0, 66.3, 4.3),
+         ("CL", 59.4, 61.4, 4.3), ("CR", 99.9, 61.2, 4.3), ("PIN_R", 146.6, 12.3, 3.6), ("PIN_B", 40.0, 81.4, 3.8)]
+KEEP = 9.2                                               # no copper, no part: case posts (ring seen on the original)
+
+# ref: x, y, rotation (degrees, counter-clockwise)
+PLACE = {
+    # connectors: x from the caliper readings, y so that the front overhangs like the original
+    "J1": (79.15, 68.2, 0), "J2": (15.6, 72.85, 0),
+    # modem card lies towards +x, SIM holder under the original door
+    "J3": (78.0, 20.6, 270), "J5": (39.5, 35.5, 270),
+    # 12 V input
+    "F1": (69.4, 61.8, 90), "D1": (75.2, 60.3, 90), "D2": (81.0, 61.6, 90), "C2": (88.0, 59.6, 90),
+    "R1": (71.0, 54.0, 0), "R2": (74.5, 54.0, 0), "C1": (71.0, 52.2, 0),
+    # 3.3 V buck
+    "C3": (84.4, 50.4, 90), "C4": (81.4, 50.4, 90), "C5": (86.7, 50.4, 90),
+    "U1": (92.0, 49.0, 0), "C6": (92.0, 45.2, 0), "D3": (98.3, 45.6, 90), "L1": (105.2, 46.4, 0),
+    "R3": (88.0, 45.2, 0), "R4": (95.4, 54.3, 90), "R5": (93.6, 54.3, 90),
+    "R8": (98.2, 54.6, 0), "C10": (101.6, 54.6, 0), "C11": (101.6, 52.8, 0), "R6": (98.2, 51.0, 0), "R7": (98.2, 52.8, 0),
+    "C7": (112.0, 46.4, 90), "C8": (114.8, 46.4, 90), "C9": (117.6, 46.4, 90),
+    # modem switch and bulk capacitors
+    "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "R9": (100.9, 40.8, 0), "R10": (104.2, 39.0, 0),
+    "Q3": (108.2, 39.8, 0), "R11": (104.2, 40.8, 0),
+    "C23": (74.8, 39.4, 90), "C24": (77.8, 39.4, 90), "C25": (80.8, 39.4, 90), "C26": (83.8, 39.4, 90),
+    "C27": (86.4, 32.0, 90), "C28": (86.4, 9.2, 90), "C29": (88.4, 32.0, 90),
+    # 5 V and CAN
+    "U2": (75.4, 46.8, 0), "C12": (68.8, 45.0, 90), "C13": (68.8, 49.4, 90),
+    "D10": (65.3, 57.6, 90), "R16": (62.6, 54.6, 90), "R17": (64.4, 53.6, 90),
+    "U4": (62.0, 46.8, 0), "C18": (56.4, 42.6, 90), "C19": (56.4, 46.0, 90), "C20": (56.4, 49.4, 90), "R15": (62.0, 40.9, 0),
+    "R18": (66.4, 53.6, 90), "JP1": (65.8, 40.6, 0),
+    # ACC and IGN
+    "R19": (52.6, 63.8, 90), "R20": (50.8, 63.8, 90), "C21": (49.0, 63.8, 90), "Q4": (50.6, 60.2, 90), "R21": (47.0, 60.2, 90),
+    "R22": (52.6, 56.0, 90), "R23": (50.8, 56.0, 90), "C22": (49.0, 56.0, 90), "Q5": (50.6, 52.4, 90), "R24": (47.0, 52.4, 90),
+    # navi USB
+    "U5": (12.4, 66.4, 90), "R25": (15.6, 66.0, 90), "R26": (17.4, 66.0, 90), "R27": (19.2, 66.0, 90), "R28": (21.0, 66.0, 90), "R29": (28.9, 80.0, 90),
+    # controller, antenna end at the right edge
+    "U3": (136.6, 46.6, 270), "C15": (131.2, 34.4, 90), "C16": (133.6, 34.8, 90), "R12": (137.2, 34.8, 90), "C17": (135.4, 34.8, 90), "R13": (121.6, 58.4, 90),
+    "J4": (117.0, 63.4, 90), "R14": (134.0, 58.4, 0), "D4": (137.4, 58.4, 0),
+    # modem signals
+    "U7": (67.6, 14.6, 0), "U8": (67.6, 23.2, 0), "U9": (62.9, 18.8, 0),
+    "C30": (62.9, 15.2, 0), "C31": (67.6, 12.4, 0), "C32": (67.6, 21.0, 0), "C33": (67.6, 16.8, 0), "C34": (67.6, 25.4, 0),
+    "R32": (62.9, 12.4, 0), "R33": (62.9, 10.6, 0), "R34": (62.9, 23.2, 0), "R35": (62.9, 25.0, 0),
+    "Q6": (90.4, 20.4, 0), "R36": (93.8, 19.4, 90), "C35": (90.4, 17.6, 0),
+    # SIM lines
+    "D11": (53.4, 34.8, 90), "R37": (57.0, 33.0, 0), "R38": (57.0, 34.8, 0), "R39": (57.0, 36.6, 0), "C36": (53.4, 38.4, 0),
+    # not fitted: 12 V output for 2011-2012 cars, antenna link
+    "U6": (110.8, 62.0, 90), "R30": (107.0, 60.0, 90), "R31": (107.0, 63.4, 90), "J6": (133.6, 68.4, 0),
+    # test points
+    "TP1": (69.9, 56.6, 0), "TP2": (112.0, 51.4, 0), "TP3": (81.6, 46.6, 0), "TP4": (88.0, 37.2, 0), "TP5": (115.4, 51.4, 0),
+    "TP6": (88.6, 25.6, 0), "TP7": (91.4, 25.6, 0),
+}
+# part heights above the board, mm: maximum values from datasheets or body codes
+HEIGHT = {"CP_Elec_8x10.5": 10.5, "D_SMC": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, "SOT-223-3_TabPin2": 1.8,
+          "SOIC-14_3.9x8.7mm_P1.27mm": 1.75, "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "C_0805_2012Metric": 1.45,
+          "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "VSSOP-8_2.3x2mm_P0.5mm": 0.9, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
+          "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
+# name, x1, y1, x2, y2, highest part allowed (estimates from the case photos and the modem drawing)
+LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2)]
+
+mm = pcbnew.FromMM
+P = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+
+
+def netlist():
+    with tempfile.TemporaryDirectory() as t:
+        out = f"{t}/n.net"
+        subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", out, f"{PROJ}.kicad_sch"], cwd=HERE, check=True, capture_output=True)
+        s = Path(out).read_text()
+    comps, nets = {}, {}
+    for b in re.split(r"\(comp\s+\(ref ", s[:s.index("(libparts")])[1:]:
+        g = lambda k: (re.search(k, b) or [None, ""])[1]
+        comps[re.match(r'"([^"]*)"', b)[1]] = dict(value=g(r'\(value "([^"]*)"\)'), fp=g(r'\(footprint "([^"]*)"\)'), lcsc=g(r'\(name "LCSC"\)\s+\(value "([^"]*)"'),
+            path=g(r'\(tstamps "(/[^"]+/)"\)') + re.findall(r'\(tstamps "([^/"]+)"\)', b)[0], dnp='(name "dnp")' in b)
+    for b in re.split(r"\(net\s+\(code", s)[1:]:
+        nets[re.search(r'\(name "([^"]*)"', b)[1]] = re.findall(r'\(node\s+\(ref "([^"]*)"\)\s+\(pin "([^"]*)"', b)
+    return comps, nets
+
+
+def main():
+    comps, nets = netlist()
+    out = HERE / f"{PROJ}.kicad_pcb"
+    b = pcbnew.BOARD()
+    ds = b.GetDesignSettings(); ds.SetBoardThickness(mm(1.0)); b.SetCopperLayerCount(4)
+    netof = {}
+    for n, pins in nets.items():
+        ni = pcbnew.NETINFO_ITEM(b, n); b.Add(ni)
+        for p in pins: netof[p] = ni
+
+    def line(a, c, layer=pcbnew.Edge_Cuts, w=0.1):
+        s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetStart(P(*a)); s.SetEnd(P(*c)); s.SetLayer(layer); s.SetWidth(mm(w)); b.Add(s)
+
+    def text(x, y, t, layer, size=1.2):
+        s = pcbnew.PCB_TEXT(b); s.SetText(t); s.SetPosition(P(x, y)); s.SetLayer(layer); s.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); s.SetTextThickness(mm(size * .15)); b.Add(s)
+
+    k = CHAMFER; o = [(k, 0), (W - k, 0), (W, k), (W, H - k), (W - k, H), (k, H), (0, H - k), (0, k)]
+    for i in range(8): line(o[i], o[(i + 1) % 8])
+
+    for name, x, y, d in HOLES:
+        f = pcbnew.FOOTPRINT(b); f.SetReference(f"H_{name}"); f.SetValue(f"hole {d} mm"); f.Reference().SetVisible(False); f.Value().SetVisible(False)
+        f.SetAttributes(pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+        p = pcbnew.PAD(f); p.SetAttribute(pcbnew.PAD_ATTRIB_NPTH); p.SetShape(pcbnew.PAD_SHAPE_CIRCLE); v = pcbnew.VECTOR2I(mm(d), mm(d)); p.SetSize(v); p.SetDrillSize(v)
+        p.SetLayerSet(p.UnplatedHoleMask()); f.Add(p); f.SetPosition(P(x, y)); b.Add(f)
+        r = KEEP / 2 if d == 4.3 else d / 2 + 0.6
+        z = pcbnew.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName(f"post {name}"); z.SetLayerSet(pcbnew.LSET.AllCuMask(4))
+        z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+        ol = z.Outline(); ol.NewOutline()
+        for i in range(48): q = P(x + r * math.cos(i * math.pi / 24), y + r * math.sin(i * math.pi / 24)); ol.Append(q.x, q.y)
+        b.Add(z)
+
+    missing = []
+    for ref, c in comps.items():
+        if not c["fp"]: missing.append(ref); continue
+        lib, name = c["fp"].split(":"); d = HERE / "Chlorophyll.pretty" if lib == "Chlorophyll" else Path(f"/usr/share/kicad/footprints/{lib}.pretty")
+        f = pcbnew.FootprintLoad(str(d), name); f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(c["value"]); f.SetPath(pcbnew.KIID_PATH(c["path"]))
+        f.SetDNP(c["dnp"]); f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(.8), mm(.8))); f.Reference().SetTextThickness(mm(.12))
+        if c["lcsc"]: f.SetField("LCSC", c["lcsc"]); f.GetField("LCSC").SetVisible(False)
+        b.Add(f); x, y, r = PLACE[ref]; f.SetPosition(P(x, y)); f.SetOrientationDegrees(r)
+        if ref == "U3":                                      # thermal vias: 0.2 mm in KiCad's footprint, 0.3 mm is the standard drill
+            for p in f.Pads():
+                if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH: p.SetDrillSize(pcbnew.VECTOR2I(mm(.3), mm(.3))); p.SetSize(pcbnew.VECTOR2I(mm(.6), mm(.6)))
+        for p in f.Pads():
+            if (ref, p.GetNumber()) in netof: p.SetNet(netof[ref, p.GetNumber()])
+    extra = set(PLACE) - set(comps); assert not extra, extra
+    for x1, y1, x2, y2, t in [(132.3, 75.6, 145.5, 87.6, "M113 (not fitted)")] + [(a[1], a[2], a[3], a[4], f"max {a[5]} mm") for a in LIMITS]:
+        for a, c in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))): line(a, c, pcbnew.Cmts_User, .15)
+        text((x1 + x2) / 2, y2 - 1.2, t, pcbnew.Cmts_User, 1)
+    text(30, 4, "Chlorophyll TCU rev A - DRAFT", pcbnew.F_SilkS)
+    pcbnew.SaveBoard(str(out), b)
+    pro = HERE / f"{PROJ}.kicad_pro"; j = json.loads(pro.read_text())      # rules: within JLCPCB's standard 4-layer process
+    d = j.setdefault("board", {}).setdefault("design_settings", {})
+    d.setdefault("rules", {}).update(min_clearance=0.127, min_track_width=0.127, min_through_hole_diameter=0.3, min_via_diameter=0.5, min_via_annular_width=0.1, min_copper_edge_clearance=0.3)
+    d.setdefault("rule_severities", {}).update(npth_inside_courtyard="warning")    # corner hole inside the antenna clearance of U3
+    j["net_settings"] = {"classes": [{"name": "Default", "clearance": 0.15, "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+        "diff_pair_gap": 0.2, "diff_pair_width": 0.2, "priority": 2147483647}], "meta": {"version": 4}}
+    pro.write_text(json.dumps(j, indent=2, sort_keys=True) + "\n")
+    check(b, comps, missing)
+
+
+def check(b, comps, missing):
+    bad = 0; box = {}
+    hyp = math.hypot
+    for f in b.GetFootprints():
+        ref = f.GetReference()
+        if ref.startswith("H_"): continue
+        f.BuildCourtyardCaches(); c = f.GetCourtyard(pcbnew.F_CrtYd).BBox(); m = pcbnew.ToMM
+        bx = [m(c.GetLeft()) - OX, m(c.GetTop()) - OY, m(c.GetRight()) - OX, m(c.GetBottom()) - OY]
+        if ref == "U3":                                  # courtyard of the module includes the antenna clearance: use the body
+            x, y, _ = PLACE["U3"]; bx = [x - 13.5, y - 9.75, x + 12.75, y + 9.75]
+        box[ref] = bx
+    for ref, (x1, y1, x2, y2) in box.items():
+        fp = comps[ref]["fp"].split(":")[1]; h = HEIGHT.get(fp)
+        for n, hx, hy, d in HOLES:
+            r = KEEP / 2 if d == 4.3 else d / 2
+            for p in b.FindFootprintByReference(ref).Pads():
+                q = p.GetBoundingBox(); dx = max(pcbnew.ToMM(q.GetLeft()) - OX - hx, 0, hx - pcbnew.ToMM(q.GetRight()) + OX); dy = max(pcbnew.ToMM(q.GetTop()) - OY - hy, 0, hy - pcbnew.ToMM(q.GetBottom()) + OY)
+                if hyp(dx, dy) < r: bad += 1; print("PAD ON POST", ref, p.GetNumber(), n, round(hyp(dx, dy), 2)); break
+            if ref not in ("J1", "J2", "J3") and hyp(max(x1 - hx, 0, hx - x2), max(y1 - hy, 0, hy - y2)) < r - .3: bad += 1; print("PART ON POST", ref, n)
+        if ref not in ("J1", "J2") and (x1 < .3 or y1 < .3 or x2 > W + .1 or y2 > H - .3): bad += 1; print("OUTSIDE", ref, [round(v, 1) for v in box[ref]])
+        for n, a1, c1, a2, c2, lim in LIMITS:
+            if ref not in ("J1", "J2", "J3") and x1 < a2 and x2 > a1 and y1 < c2 and y2 > c1 and not ref.startswith(("TP", "JP")) and (h or 99) > lim: bad += 1; print("TOO HIGH", ref, h, n)
+    r = sorted(box)
+    for i, a in enumerate(r):
+        for c in r[i + 1:]:
+            A, B = box[a], box[c]
+            if "J3" in (a, c):                            # only the socket itself blocks other parts, the card is above them
+                A, B = [([72.35, 4.3, 84.3, 36.95] if n == "J3" else box[n]) for n in (a, c)]
+            if A[0] < B[2] - .01 and A[2] > B[0] + .01 and A[1] < B[3] - .01 and A[3] > B[1] + .01: bad += 1; print("OVERLAP", a, c)
+    print(len(box), "parts placed,", bad, "problems; no footprint:", missing)
+
+
+if __name__ == "__main__":
+    os.chdir(HERE); main()
