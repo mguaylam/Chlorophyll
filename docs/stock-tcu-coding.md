@@ -246,7 +246,7 @@ ipc_read_trace.py]`.
 | 0x065 | `SERVER_PORT` | **55230** (`BE D7`) | u16; endianness of the consumer `[TO CONFIRM: inference]` | `[VERIFIED: bytes — eep_cod content 0x292]` |
 | 0x064 / 0x061 / 0x062 / 0x063 / 0x19A / 0x19B | host name / APN / user id / password / DNS 1 / DNS 2 | **empty** | written by dealer coding or the provisioning SMS | `[VERIFIED: bytes]` |
 | 0x200 / 0x201 / 0x202 | e-call / breakdown / SMS numbers | empty | strings | `[VERIFIED: bytes]` |
-| 0x146 | `POW_NAD_ALWAYS_ON_MAX_TIME` | 65535 (0xFFFF) | minutes; "always-on" window effectively unbounded | `[VERIFIED: bytes; decomp @0xA02E6A50 — value × 60000 ms, cap 0xFFFF]` |
+| 0x146 | `POW_NAD_ALWAYS_ON_MAX_TIME` | 65535 (0xFFFF) | minutes; 0xFFFF is **not** unlimited: it selects the `POWER_MODE` table, i.e. **14 days** with the default mode 0 (update 2026-12, see [stock-tcu-power-wake.md](stock-tcu-power-wake.md)) | `[VERIFIED: bytes; disasm @0xA02E6BE0]` |
 | 0x147 | `POW_MAX_NAD_ACTIVATIONS` | 120 | activations; values > 120 are clamped to 120 | `[VERIFIED: bytes; decomp @0xA02E6A50]` |
 | 0x14A | `POW_PERIODIC_WAKUP_TIME` | 65535 (0xFFFF) | minutes; periodic wake-up effectively **off** | `[VERIFIED: bytes; decomp @0xA02E6A50]` |
 | 0x14B | `PERIODIC_WAKEUP_FROM_OFF_MODE` | 1 | enabled (fallback on read failure also 1) | `[VERIFIED: bytes; decomp @0xA02E6A50]` |
