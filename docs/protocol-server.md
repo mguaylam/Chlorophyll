@@ -10,8 +10,9 @@ OpenCARWINGS source on 2026-06-11 (commit `3927dad`):
 agreement with the real TCU firmware is upstream's claim, to be exercised in
 Phase 0 against `scripts/test_server.py` from nissan-leaf-tcu@1372ec9.
 
-> **Reference only (update 2026-12).** Chlorophyll now targets MQTT
-> ([mqtt.md](mqtt.md)). This page describes the original protocol.
+> **Probably reference only (update 2026-12).** The current idea is to use MQTT
+> ([mqtt.md](mqtt.md)); the architecture is under review. This page describes the
+> original protocol.
 
 > **This protocol is ACP 245** (update 2026-12), as pointed out by the OpenCARWINGS
 > author ([issue #1](https://github.com/mguaylam/Chlorophyll/issues/1)). The ACP 245
