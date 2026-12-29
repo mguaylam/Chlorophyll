@@ -40,6 +40,25 @@ repository.
 | SIMCom A7670 | `[TBD: exact variant first — see docs/hardware.md]` | LTE Cat-1 modem |
 | SN65HVD230 | https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf | CAN transceiver |
 
+## Local PDF copies
+
+Third-party PDFs are copyrighted, so they are kept in `references/pdf/`, which is
+**ignored by git**: a fresh clone does not contain them. Download them again from
+the links below. Back the folder up separately.
+
+| File in `references/pdf/` | Source | Used for |
+|---|---|---|
+| `hirose-gt25h2-40dp-2.2h-10-drawing.pdf` | https://www.hirose.com/en/product/p/CL0775-0090-3-10 (browser only) | M67 replacement: dimensions, PCB pattern, lead order |
+| `hirose-gt25-catalog.pdf` | same page, series catalogue, Dec. 2026 | GT25 family, ratings |
+| `te-multilock-025-catalog.pdf` | https://www.corsa-technic.com/item_docs/MLC025-CAT.pdf | M67 alternative, p. 5-55 |
+| `te-1318384-2-product.pdf` | https://datasheet.octopart.com/1318384-2-TE-Connectivity-datasheet-179938884.pdf | M67 alternative |
+| `sumitomo-nh-series.pdf` | https://prd.sws.co.jp/components/series/pdf/en/nh.pdf | Probable harness-side connector |
+| `sumitomo-nh-series-octopart.pdf` | https://datasheet.octopart.com/8240-0180-Sumitomo-Electric-datasheet-181251224.pdf | Same series, other edition |
+| `simcom-sim7600-pcie-hardware-design-v1.03.pdf` | https://files.waveshare.com/upload/6/69/SIM7600_Series_PCIE_Hardware_Design_V1.03.pdf | Candidate mini PCIe LTE modem |
+| `espressif-esp32-s3-wroom-1-datasheet.pdf` | https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf | MCU module |
+| `ti-tcan1043a-q1-datasheet.pdf` | https://www.ti.com/lit/ds/symlink/tcan1043a-q1.pdf | Candidate CAN transceiver |
+| `st-vn800ps-datasheet.pdf` | https://www.st.com/resource/en/datasheet/vn800ps-e.pdf | High-side driver on the original board |
+
 ## Citation rule
 
 Every fact imported into `docs/` must cite its source here (or inline) and
