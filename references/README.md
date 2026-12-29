@@ -37,8 +37,8 @@ repository.
 | Resource | Link | Notes |
 |---|---|---|
 | ESP32-S3-WROOM-1 | https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf | MCU module |
-| SIMCom A7670 | `[TBD: exact variant first — see docs/hardware.md]` | LTE Cat-1 modem |
-| SN65HVD230 | https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf | CAN transceiver |
+| SIMCom SIM7600 mini PCIe | https://files.waveshare.com/upload/6/69/SIM7600_Series_PCIE_Hardware_Design_V1.03.pdf | LTE modem |
+| TCAN1043A-Q1 | https://www.ti.com/lit/ds/symlink/tcan1043a-q1.pdf | CAN transceiver |
 
 ## Local PDF copies
 

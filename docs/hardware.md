@@ -3,39 +3,70 @@
 > **Status: proposal, not final.** This BOM is a starting point for
 > discussion; nothing has been bought, assembled, or validated.
 
-## Proposed reference design
+## Architecture: carrier board plus plug-in modem
+
+A simple custom board carries what touches the car. The LTE modem is a bought
+**mini PCIe card**, socketed and screwed down, so it can be replaced without
+redesigning the board.
 
 | Function | Part | Rationale | Status |
 |---|---|---|---|
-| MCU | ESP32-S3-WROOM-1 N16R8 | Native USB OTG (Phase 2), native TWAI/CAN controller, deep sleep, 16MB flash / 8MB PSRAM | Proposal |
-| LTE modem (reference) | **SIMCom A7670G** (LTE Cat-1, global) | Cheaper + lower power than Cat-4 (helps the <5 mA goal); **same LTE-FDD bands as SIM7600G-H** incl. the Canadian set (B4/B7/B12/B13/B66); 10/5 Mbps is ample for telemetry | **FIXED for the first prototype** `[VERIFIED: SIMCom band list]`. Must be the **`-G` (global)** variant — `-E` (Europe) lacks NA bands |
-| LTE modem (alt.) | SIM7600G-H (LTE Cat-4, global) | Best community/AT documentation, integrated GNSS; higher cost/power | Fallback if A7670G support/GNSS is needed |
-| CAN transceiver | SN65HVD230 | 3.3V, standard with ESP32 | Proposal |
-| Power supply | `[TBD]` | 12V automotive → 3.3V/4V; must survive automotive transients (load dump) | `[TBD: automotive-rated buck, TVS]` |
+| Vehicle connector | Hirose `GT25H2-40DP-2.2H(10)` | Current equivalent of the original M67, see [tcu-board.md](tcu-board.md) | Proposal, test fit first |
+| MCU | ESP32-S3-WROOM-1 **N8** or N16, soldered | Native USB OTG (Phase 2), TWAI/CAN, deep sleep. Without PSRAM it is rated to 85 °C, against 65 °C for the N16R8 `[VERIFIED: Espressif datasheet]` | Proposal |
+| LTE modem | **SIM7600G-H mini PCIe**, or SIM7600NA-H for B71 | 50.8 × 31 mm card with UART on the edge connector, so the MCU's USB stays free for the navi | Proposal, bench test first |
+| SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
+| CAN transceiver | TCAN1043A-Q1 | Sleep, bus wake and INH, like the original TJA1041AT | Proposal |
+| 12 V output | Protected high-side driver, off by default | Pin 11 activation hypothesis | Proposal |
+| Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump | `[TBD: automotive-rated buck, TVS]` |
+
+Nothing has been bought. **Order of work**: test-fit the connector, validate
+network and standby current on the bench with bought modules, then order the PCB.
+
+### Modem electrical notes
+
+From the SIMCom SIM7600 PCIE hardware design V1.03. The exact variant bought may
+differ `[TO CONFIRM: datasheet of that variant]`.
+
+- Supply 3.0 to 3.6 V, 2 A capability. It starts when 3.3 V appears: the MCU must be
+  able to cut that rail.
+- UART on edge pins 11 CTS, 13 RTS, 17 RXD, 19 TXD, 44 RI, 46 DTR. Levels are
+  **1.8 V**: a level shifter is needed.
+- SIM signals on pins 8, 10, 12, 14 and 16 (detect).
+- **LTE sleep: 4.6 mA typical at 3.3 V**, GNSS off and no USB connection, while still
+  receiving SMS. Idle without sleep: 17.5 mA.
+- Normal operation -30 to +80 °C, extended -40 to +85 °C.
+
+### Placement
+
+Board coordinates as in [tcu-board.md](tcu-board.md), about ±1 mm.
+
+- Modem and socket: X 73 to 133, Y 5 to 36 mm, under the label. About 10 mm tall
+  `[TO CONFIRM: socket height]` for about 19 mm free.
+- SIM holder: under the door, X 31 to 48, Y 21 to 50 mm.
+- ESP32: away from the end-wall inserts, or the WROOM-1**U** version with an external
+  antenna.
+
+### Rejected options
+
+- **LilyGO ESP32 + modem board on headers**: about 28 mm tall by extrapolation from
+  the older model (111 × 33 × 20 mm), too high for the case. Fine on the bench.
+- **A7670G**: the previous reference, cheaper and Cat-1. Dropped because the
+  swappable format matters more; still valid if found as a mini PCIe card.
 
 ### Modem choice: international design, regional part
 
-Chlorophyll is meant to be **international**, so the design treats the modem as a
-**swappable module behind a standard AT + PPP/data interface** (UART or USB-CDC);
-nothing in the protocol or firmware logic is modem-specific. Each builder then
-picks a part whose LTE bands match their region. The reference build uses the
-**A7670G** (global Cat-1): it carries the same global LTE-FDD bands as the
-SIM7600G-H but is cheaper and lower-power, which suits telematics and the standby
-budget. The SIM7600G-H (Cat-4, integrated GNSS, best documentation) is the
-fallback if more support or on-module GPS is wanted.
+Chlorophyll is meant to be **international**: nothing in the protocol or firmware
+logic is modem-specific, and each builder picks a card whose LTE bands match
+their region.
 
 **Why LTE, not 5G or 2G/3G:**
 
 - The original TCU was **2G-only**, and 2G/3G are shutting down (Telus 3G off
   since **March 2025**; Rogers/Bell phased to **2027**) `[VERIFIED: carrier
   announcements — see sources]`. So LTE is mandatory now.
-- **5G is the wrong tool**: modules cost ~$80-200 (vs ~$25-35 for SIM7600), draw
-  far more power, and a CARWINGS packet is only a few hundred bytes — no bandwidth
-  benefit. 5G networks keep an LTE fallback, so an LTE modem stays connected under
-  5G coverage anyway. Carriers will keep LTE for IoT long after 3G.
-- **LTE Cat-1** is the natural fit for telematics (low data, lower power than
-  Cat-4) — hence the A7670G reference; Cat-4 (SIM7600) is the fallback only for
-  extra support/GNSS.
+- **5G brings nothing here**: a CARWINGS packet is a few hundred bytes. RedCap M.2
+  modules were listed at about US$95 to 170 in Dec. 2026, and they mainly use USB,
+  which would compete with the navi link. 5G networks keep an LTE fallback.
 
 ### Regional LTE band reference
 
@@ -47,34 +78,24 @@ The modem must cover the operator's LTE bands. Canada (the maintainer's unit):
 
 Module fit for Canada `[VERIFIED: SIMCom band lists]`:
 
-- **A7670G (global Cat-1)** — same LTE-FDD bands as SIM7600G-H
-  (B1/2/3/4/5/7/8/12/13/18/19/20/25/26/28/66). Covers B4/B7/B12/B13/B66 →
-  **fine for urban/suburban Canada**, but **no B71** (600 MHz) → weaker in some
-  rural areas. Use the **`-G`** variant — `-E`/`-SA` are Europe/LATAM band sets.
-- **SIM7600G-H (global Cat-4)** — same bands as above + TDD 34/38/39/40/41, plus
-  integrated GNSS; the fallback if more documentation/GPS is wanted. No B71 either.
-- **SIM7600NA-H (North America)** — adds **B71** and B14 if rural-Canada / US
-  coverage matters.
+- **SIM7600G-H (global Cat-4)**: B1/2/3/4/5/7/8/12/13/18/19/20/25/26/28/66 plus TDD
+  34/38/39/40/41, integrated GNSS. **No B71** (600 MHz), weaker in some rural areas.
+- **SIM7600NA-H (North America)**: adds **B71** and B14.
+- **A7670G (global Cat-1)**: same LTE-FDD bands as the SIM7600G-H, no B71. Use the
+  **`-G`** variant; `-E`/`-SA` are Europe/LATAM band sets.
 
-Builders elsewhere: substitute the regional variant (e.g. A7670E for Europe).
-B71 (rural) is the only Canadian gap in the reference part — a coverage
-trade-off, not a blocker.
+Builders elsewhere: substitute the regional variant.
 
 ### Open questions on the modem
 
-- For **rural Canada**, B71 is missing from the A7670G/SIM7600G-H; SIM7600NA-H
-  covers it `[decision — coverage-dependent]`.
-- Modem standby/PSM consumption — dominates the power budget `[TO CONFIRM:
-  datasheet, then [TO MEASURE]]`. As a Cat-1 part the A7670G already draws less
-  than Cat-4; for reference the SIM7600G-H in **sleep mode (`AT+CSCLK`) measures
-  ~1-5 mA while still reachable via DRX paging** (community LilyGO-board figures,
-  board overhead included), so even Cat-4 is in range — Cat-1 should be better
-  `[TO CONFIRM: SIMCom datasheet; TO MEASURE on the real build]`. With the ESP32-S3
-  in deep sleep (~tens of µA), the **<5 mA standby target is plausible**. PSM
-  reaches ~µA but deregisters (wake latency). The swappable modem design means
-  switching parts costs no protocol/firmware rework.
-- Confirm Bell/Telus/Rogers **provision Cat-1/Cat-1 bis** data SIMs (they do for
-  IoT, but verify the chosen plan) `[TO CONFIRM: carrier IoT plan]`.
+- **B71**: SIM7600G-H or SIM7600NA-H `[decision: coverage, availability as a mini
+  PCIe card]`.
+- **Standby**: the datasheet's 4.6 mA at 3.3 V is about **1.6 mA from the 12 V
+  battery**, assuming an 80 % efficient converter at that load. The < 5 mA target is
+  plausible `[TO MEASURE on the real build]`. PSM draws less but the modem can no
+  longer be reached by SMS.
+- Confirm that Bell/Telus/Rogers **accept this modem** on the chosen plan
+  `[TO CONFIRM: carrier]`.
 - Remote wake-up is **SMS-based** in OpenCARWINGS (the server texts the SIM,
   the TCU then phones home) `[VERIFIED: opencarwings@3927dad — see
   protocol-server.md]`. Consequence: the modem must receive SMS while the
@@ -108,16 +129,16 @@ a prototype exists.
 
 ## Antenna
 
-Reuse of the original TEL antenna (M113): `[TBD — original antenna designed
+Reuse of the original TEL antenna (M113, Hirose GT16C): `[TBD — original antenna designed
 for 2G (850/1900 MHz?); LTE bands partially overlap. To characterize or
 replace with a standalone LTE antenna]`.
 
 ## To verify
 
-- [x] Canadian LTE bands + reference modem chosen (**A7670G** global Cat-1;
-  SIM7600G-H fallback; NA-H for rural B71) `[VERIFIED: carrier band lists + SIMCom]`
-- [ ] Rural-Canada B71 call (A7670G/G-H lack it; NA-H has it) `[decision]`
-- [ ] Bell/Telus/Rogers IoT data plan provisions Cat-1/inbound-SMS `[TO CONFIRM]`
+- [x] Canadian LTE bands identified `[VERIFIED: carrier band lists + SIMCom]`
+- [ ] SIM7600G-H or SIM7600NA-H (B71) `[decision]`
+- [ ] Bell/Telus/Rogers plan accepts the modem and inbound SMS `[TO CONFIRM]`
+- [ ] M67 connector test fit in the harness and in the case `[TO MEASURE]`
 - [ ] Real standby consumption of the chosen modem `[TO MEASURE]`
 - [ ] 12V battery spec and acceptable drain `[TO CONFIRM]`
 - [ ] Automotive-grade power supply design `[TBD]`
