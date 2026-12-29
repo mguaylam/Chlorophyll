@@ -24,12 +24,12 @@ PLACE = {
     # modem card lies towards +x, SIM holder under the original door
     "J3": (78.0, 20.6, 270), "J5": (39.5, 35.5, 270),
     # 12 V input
-    "F1": (69.4, 61.8, 90), "D1": (75.2, 60.3, 90), "D2": (81.0, 61.6, 90), "C2": (88.0, 59.6, 90),
+    "F1": (69.4, 61.8, 90), "D1": (75.2, 60.3, 90), "D2": (81.0, 61.6, 90), "C2": (88.0, 59.7, 90),
     "R1": (71.0, 54.0, 0), "R2": (74.5, 54.0, 0), "C1": (71.0, 52.2, 0),
     # 3.3 V buck
     "C3": (84.4, 50.4, 90), "C4": (81.4, 50.4, 90), "C5": (86.7, 50.4, 90),
     "U1": (92.0, 49.0, 0), "C6": (92.0, 45.2, 0), "D3": (98.3, 45.6, 90), "L1": (105.2, 46.4, 0),
-    "R3": (88.0, 45.2, 0), "R4": (95.4, 54.3, 90), "R5": (93.6, 54.3, 90),
+    "R3": (88.0, 45.2, 0), "R4": (88.0, 52.7, 0), "R5": (91.2, 52.7, 180),
     "R8": (98.2, 54.6, 0), "C10": (101.6, 54.6, 0), "C11": (101.6, 52.8, 0), "R6": (98.2, 51.0, 0), "R7": (98.2, 52.8, 0),
     "C7": (112.0, 46.4, 90), "C8": (114.8, 46.4, 90), "C9": (117.6, 46.4, 90),
     # modem switch and bulk capacitors
@@ -127,6 +127,7 @@ def main():
         lib, name = c["fp"].split(":"); d = HERE / "Chlorophyll.pretty" if lib == "Chlorophyll" else Path(f"/usr/share/kicad/footprints/{lib}.pretty")
         f = pcbnew.FootprintLoad(str(d), name); f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(c["value"]); f.SetPath(pcbnew.KIID_PATH(c["path"]))
         f.SetDNP(c["dnp"]); f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(.8), mm(.8))); f.Reference().SetTextThickness(mm(.12))
+        if re.match(r"[RC]\d|TP", ref) and "Elec" not in name: f.Reference().SetLayer(pcbnew.F_Fab)      # keeps the silkscreen readable
         if c["lcsc"]: f.SetField("LCSC", c["lcsc"]); f.GetField("LCSC").SetVisible(False)
         b.Add(f); x, y, r = PLACE[ref]; f.SetPosition(P(x, y)); f.SetOrientationDegrees(r)
         if ref == "U3":                                      # thermal vias: 0.2 mm in KiCad's footprint, 0.3 mm is the standard drill

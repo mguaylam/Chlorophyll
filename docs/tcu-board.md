@@ -138,7 +138,7 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
 
 | Connector | Marking | Available equivalent |
 |---|---|---|
-| M67 | `GT25-40DP-2.2H` | `GT25H2-40DP-2.2H(10)`: in the Dec. 2026 catalogue |
+| M67 | `GT25-40DP-2.2H` | `GT25H2-40DP-2.2H(10)`: 80 at JLCPCB on 2026-12-29 |
 | M68 | `GT17HN-16DP` | `GT17HN-16DP-2H`: (56) 200 at JLCPCB, (58) 40 at DigiKey on 2026-12-29. **Not (55)**: it has a screw tab on top, the original has none |
 | M113 | `GT16C-1P-H` | No stock at authorized distributors on 2026-12-29. (A) and (B) variants exist `[TO CONFIRM: difference]` |
 
