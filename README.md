@@ -46,7 +46,7 @@ Details: [docs/architecture.md](docs/architecture.md)
 - **Phase 2 (research)** — Navi screen services by emulating the original USB
   link (AT `+XNAD_*` commands). The command layer is fully recovered from the
   firmware ([docs/protocol-navi-usb.md](docs/protocol-navi-usb.md)); the open
-  points are physical — USB descriptors, which CDC port the AV unit drives —
+  points are physical — USB interface map, which CDC port the AV unit drives —
   and the fact that the original unit also acts as the navi's dial-up data
   bearer. Feasibility not yet demonstrated on hardware.
 

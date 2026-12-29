@@ -369,8 +369,8 @@ binary**:
   against two public Leaf CAN sources (update 2026-12, see
   [evcan-telemetry.md](evcan-telemetry.md)) — still `[TO MEASURE: sniff]`
   before anything is wired to a frame.
-- **USB physical layer + numeric descriptors (VID/PID)** — built by the Rhapsody
-  C++ stack / need a capture (see [protocol-navi-usb.md](protocol-navi-usb.md)).
+- **USB interface and endpoint map** — VID/PID are resolved (update 2026-12),
+  the full map needs a capture (see [protocol-navi-usb.md](protocol-navi-usb.md) §10).
 - **Coding/NVM default values** — resolved from the factory template (update
   2026-12, see [stock-tcu-coding.md](stock-tcu-coding.md) §6).
 - The **EV telemetry data path** — fully mapped (update 2026-12): signal
