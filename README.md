@@ -9,9 +9,9 @@ the factory telematics are dead either way. This project replaces the modem
 with LTE and the backend with self-hosted, open software.
 
 Goal: a home-built TCU with remote climate, charging and battery status over LTE, while
-remaining compatible with the original navigation unit. The current idea is to put the
-car behind **MQTT** ([docs/mqtt.md](docs/mqtt.md)); the overall architecture is
-**under review** (update 2026-12).
+remaining compatible with the original navigation unit. The car is
+reached through **MQTT** ([docs/mqtt.md](docs/mqtt.md)), and the navigation unit's online
+services through an **HTTPS gateway** ([docs/radio-gateway.md](docs/radio-gateway.md)).
 
 ## Target architecture
 
@@ -23,12 +23,14 @@ flowchart TB
         ECU["Vehicle computers<br/>VCM, HVBAT, OBC"]
         TCU["Chlorophyll<br/>ESP32-S3 + LTE modem"]
     end
-    SRV["MQTT broker, self-hosted<br/>(under review)"]
+    SRV["MQTT broker<br/>Home Assistant"]
+    OCW["OpenCARWINGS<br/>and other sites"]
 
     BAT -->|"12 V (M67)"| TCU
     ECU <-->|"EV-CAN (M67)"| TCU
     NAV <-.->|"USB (M68), phase 2"| TCU
     TCU <-->|"LTE, MQTT + TLS"| SRV
+    TCU <-.->|"LTE, HTTPS, phase 2"| OCW
 
     style CAR fill:transparent,stroke:#2da44e,stroke-width:2px
     style TCU stroke:#2da44e,stroke-width:3px
@@ -44,7 +46,7 @@ Details: [docs/architecture.md](docs/architecture.md)
 - **Phase 1** — ESP32-S3 + LTE hardware: remote A/C, charge control,
   telemetry (SOC, range) over EV-CAN. The bare minimum to get the app
   features back.
-- **Phase 2 (research)** — Navi screen services by emulating the original USB
+- **Phase 2 (research)** — Navi screen services through the HTTPS gateway, by emulating the original USB
   link (AT `+XNAD_*` commands). The command layer is fully recovered from the
   firmware ([docs/protocol-navi-usb.md](docs/protocol-navi-usb.md)); the open
   points are physical — USB interface map, which CDC port the AV unit drives —
@@ -63,6 +65,7 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 |---|---|
 | [architecture.md](docs/architecture.md) | System overview |
 | [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, check-ins |
+| [radio-gateway.md](docs/radio-gateway.md) | Navigation unit online: CARWINGS and new software over HTTPS |
 | [protocol-server.md](docs/protocol-server.md) | Original TCU ↔ server protocol (port 55230), reference |
 | [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |
 | [leaf-2015.md](docs/leaf-2015.md) | **Start here for the car**: what is certain, probable and unknown on a 2015 Leaf |
