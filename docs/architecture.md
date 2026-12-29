@@ -47,12 +47,12 @@ wake sequence for a 2015 car are listed there too. A capture at M67 is useful bu
 
 ### 3. Cellular (LTE)
 
-The 2G modem is replaced by an LTE Cat-1 modem (see [hardware.md](hardware.md)).
+The 2G modem is replaced by an LTE modem on a plug-in mini PCIe card (see [hardware.md](hardware.md)).
 Current idea, **under review**: outbound MQTT over TLS to a self-hosted broker, with
 periodic check-ins while parked: [mqtt.md](mqtt.md) (update 2026-12). The original protocol used port 55230
 `[TO CONFIRM: opencarwings code]`. Protocol: [protocol-server.md](protocol-server.md).
-Whether the original antenna (M113 connector) is reusable: `[TBD — 2G vs LTE
-bands]`.
+The first version uses a new LTE antenna; whether the original one (M113) is
+reusable is `[TO MEASURE]`.
 
 ### 4. Navigation unit (USB, M68 connector)
 

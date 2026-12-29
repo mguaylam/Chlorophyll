@@ -18,11 +18,14 @@ redesigning the board.
 | CAN transceiver | TJA1043T (SO-14), or TCAN1043A-Q1 | Sleep and bus wake, like the original TJA1041AT. The TCAN1043A-Q1 was pre-order only at JLCPCB on 2026-12-29 | Proposal `[TO CONFIRM: JLCPCB stock]` |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(55)` or `(56)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal `[TO CONFIRM: drawing against the original]` |
 | Cellular antenna | New LTE antenna on the modem card; M113 footprint kept, unpopulated | `GT16C-1P-H` had no stock at authorized distributors on 2026-12-29 | Proposal |
-| 12 V output | Protected high-side driver, off by default | Pin 11 activation hypothesis | Proposal |
-| Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump | `[TBD: automotive-rated buck, TVS]` |
+| 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
+| Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump, with a very low no-load current | `[TBD: automotive-rated buck, TVS]` |
+| 5 V rail | Small supply for the CAN transceiver, off in standby | Its VCC needs 4.5 to 5.5 V; its I/O side runs at 3.3 V `[VERIFIED: TI TCAN1043A-Q1 datasheet]` `[TO CONFIRM: TJA1043T]` | `[TBD: part]` |
 
 Nothing has been bought. **Order of work**: test-fit the connector, validate
 network and standby current on the bench with bought modules, then order the PCB.
+How the TCU talks to the outside is **under review** ([mqtt.md](mqtt.md)); the board
+must not depend on that choice.
 
 ### One board, three functions, split assembly
 
@@ -39,8 +42,8 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
   height, contacts exposed to vibration, and a regulator, USB bridge and LED that draw
   standby current.
 - All factory parts go on the top side: two-sided assembly needs the dearer Standard tier.
-- Test points and series jumpers on 3.3 V, modem supply, CAN, USB and the 12 V output,
-  so each block can be brought up separately.
+- Test points and series jumpers on 3.3 V, 5 V, modem supply, CAN and USB, so each
+  block can be brought up separately.
 - USB VBUS direction must be measured before the schematic is frozen, see
   [pinout.md](pinout.md). Never feed VBUS from this board by default.
 
@@ -86,7 +89,7 @@ their region.
 - The original TCU was **2G-only**, and 2G/3G are shutting down (Telus 3G off
   since **March 2025**; Rogers/Bell phased to **2027**) `[VERIFIED: carrier
   announcements — see sources]`. So LTE is mandatory now.
-- **5G brings nothing here**: a CARWINGS packet is a few hundred bytes. RedCap M.2
+- **5G brings nothing here**: a check-in exchanges small JSON messages. RedCap M.2
   modules were listed at about US$95 to 170 in Dec. 2026, and they mainly use USB,
   which would compete with the navi link. 5G networks keep an LTE fallback.
 
@@ -115,26 +118,16 @@ Builders elsewhere: substitute the regional variant.
 - **B71 or B7**: SIM7600NA-H has B71 but not B7, SIM7600G-H the reverse
   `[decision: coverage, availability as a mini
   PCIe card]`.
-- **Standby**: the datasheet's 4.6 mA at 3.3 V is about **1.6 mA from the 12 V
-  battery**, assuming an 80 % efficient converter at that load. The < 5 mA target is
-  plausible `[TO MEASURE on the real build]`. PSM draws less but the modem can no
-  longer be reached by SMS.
 - Confirm that the carrier **accepts this modem** on the chosen plan
   `[TO CONFIRM: carrier]`. Candidate: Fizz (Quebec), about CA$20/month for 2 GB with
   unlimited texts and Canada-wide coverage on 2026-12-29. Fizz requires phones to be
-  VoLTE-certified on its network; whether a modem registers and receives SMS is
-  `[TO MEASURE: bench test]`.
+  VoLTE-certified on its network; whether a modem registers is `[TO MEASURE: bench test]`.
 - The SIM7600NA-H-PCIE is listed with IC and PTCRB certification
   `[TO CONFIRM: ISED and PTCRB databases]`.
-- **Without SMS**, a connection kept open to the server could carry the wake-up: the
-  SIM7600 can receive TCP/UDP in sleep mode `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`.
-  It needs server-side support and costs standby current `[TO MEASURE]`.
-- Remote wake-up is **SMS-based** in OpenCARWINGS (the server texts the SIM,
-  the TCU then phones home) `[VERIFIED: opencarwings@3927dad — see
-  protocol-server.md]`. Consequence: the modem must receive SMS while the
-  system sleeps (modem registered, ESP32 in deep sleep, wake on modem RI/URC
-  pin), **and the SIM plan must include inbound SMS** `[TO CONFIRM: plan]`.
-  Registered-idle modem consumption is therefore the critical figure
+- **SMS is optional** with the check-in design (update 2026-12). It could serve as a
+  doorbell ("check the broker now"), so a plan with inbound SMS stays preferable.
+- A connection kept open while asleep is another option: the SIM7600 can receive
+  TCP/UDP in sleep mode `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`. Its standby cost is
   `[TO MEASURE]`.
 
 ## Power budget
@@ -146,36 +139,58 @@ forum]`.
 
 **Target for this TCU: < 5 mA average in standby.**
 
-Tracks to get there `[TBD — to validate by measurement]`, mirroring how the
-original TCU does it: it keeps the baseband asleep and uses a small
-always-on controller (update 2026-12: the full state machine, wake budget and
-factory defaults were read from the firmware — see
-[stock-tcu-power-wake.md](stock-tcu-power-wake.md); with factory settings the
-periodic wake-up is effectively **off**, 65535 min, and the modem-on time is
-bounded by a persisted counter of at most 120 activations):
+While parked, the TCU sleeps and checks in with the broker at an interval
+([mqtt.md](mqtt.md), under review). Wake sources, all on ESP32-S3 RTC pins (GPIO 0 to
+21, the only ones usable in deep sleep):
 
-- ESP32-S3 deep sleep (a few tens of µA) + periodic wake-up.
-- Modem in PSM/eDRX if remote wake-up allows it, otherwise full modem
-  power-off and acceptance of command latency.
-- Wake on vehicle activity: ACC line (M67 pin 3), CAN activity, and modem RI
-  on inbound SMS.
+- **Timer**: the next check-in or a planned command. A check-in never touches the CAN bus.
+- **CAN transceiver**: the car woke its bus. The TCU then follows the bus rules of
+  [leaf-2015.md](leaf-2015.md), including silence once `0x50B` asks for sleep.
+- **ACC / IGN** (M67 pins 3 and 4).
+- **Modem RI**, only if the SMS doorbell is used.
+
+The 12 V battery voltage goes to an ADC1 pin through a divider that draws little
+current, so that commands and check-ins can be cut back when the battery is low. The
+low-power coprocessor (ULP) can sample it in deep sleep: 18 µA in its periodic pattern
+`[VERIFIED: Espressif datasheet]`. It is not required for a first version.
+
+### Modem asleep or off between check-ins
+
+Average at 12 V, computed with the assumptions of [mqtt.md](mqtt.md) (200 mA at 3.3 V
+while active, 80 % converter, 10 s per check-in when the modem stays registered).
+Everything else on the board comes on top. All `[TO MEASURE]`.
+
+| Interval | Modem asleep (4.6 mA), 10 s | Modem off, 25 s in total | Modem off, 45 s in total |
+|---|---|---|---|
+| 5 min | 3.9 mA | 5.7 mA | 10.3 mA |
+| 10 min | 2.7 mA | 2.9 mA | 5.2 mA |
+| 60 min | 1.8 mA | 0.5 mA | 0.9 mA |
+
+- **At 10 min, keep the modem asleep**: switching it off only pays if a full cold start
+  and check-in take less than about 24 s.
+- **At 60 min, switch it off**: the limit is then about 93 s.
+- The board therefore needs both: DTR sleep control and a load switch on the modem rail.
+
+For reference, the original TCU keeps its baseband asleep and lets a small always-on
+controller wake it: [stock-tcu-power-wake.md](stock-tcu-power-wake.md).
 
 Every figure in this section is `[TO MEASURE: bench ammeter / µCurrent]` once
 a prototype exists.
 
 ## Antenna
 
-Reuse of the original TEL antenna (M113, Hirose GT16C): `[TBD — original antenna designed
-for 2G (850/1900 MHz?); LTE bands partially overlap. To characterize or
-replace with a standalone LTE antenna]`.
+First version: a **new LTE antenna connected to the modem card**. The original TEL
+antenna (M113) was designed for 2G and its LTE performance is unknown `[TO MEASURE]`.
+The M113 footprint stays on the board so that it can be tried later.
 
 ## To verify
 
 - [x] Canadian LTE bands identified `[VERIFIED: carrier band lists + SIMCom]`
 - [ ] SIM7600G-H (B7) or SIM7600NA-H (B71) `[decision]`
-- [ ] Bell/Telus/Rogers plan accepts the modem and inbound SMS `[TO CONFIRM]`
+- [ ] The chosen plan accepts the modem `[TO CONFIRM]`
 - [ ] M67 connector test fit in the harness and in the case `[TO MEASURE]`
-- [ ] Real standby consumption of the chosen modem `[TO MEASURE]`
+- [ ] Real standby consumption of the chosen modem, and duration of a check-in from
+  sleep and from power-off `[TO MEASURE]`
 - [ ] 12V battery spec and acceptable drain `[TO CONFIRM]`
 - [ ] Automotive-grade power supply design `[TBD]`
 - [ ] Original antenna usability in LTE `[TO MEASURE]`
