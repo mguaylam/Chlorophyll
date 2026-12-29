@@ -117,6 +117,9 @@ number, so these photos are not committed either.
 - **Label side** (board X from about 70 mm): deep, room for a socketed module.
 - **SIM side** (board X about 22 to 69 mm): the ceiling is lower, and the SIM
   door frame comes down close to the board. Only the SIM and very low parts fit.
+- **Board support**: posts at all the holes, in both halves, clamp the board. Two posts
+  have a pin that goes into the hole to locate the board `[VERIFIED: owner]`. Keep parts
+  and exposed copper away from the holes on both sides.
 - **End walls**: brass inserts protrude inwards. Keep tall parts and antennas away.
 
 ## Connectors
@@ -146,9 +149,9 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
   Fit in the car harness is `[TO MEASURE: test fit]`. **Order no PCB before it.**
 - **Assembly**: surface-mount leads plus through-hole retention tabs, reflow at
   250 °C peak, 1.6 mm PCB recommended.
-- **PCB thickness**: the original is 1.0 mm. If the case supports the board from below,
-  1.6 mm would raise the connector by 0.6 mm and use up almost all of the 0.7 mm height
-  clearance. Proposal: 1.0 mm `[TO CONFIRM: which side the case locates the board from]`.
+- **PCB thickness: 1.0 mm**, like the original, although Hirose recommends 1.6 mm. Both
+  case halves clamp the board at its holes, so a 1.6 mm board would hold them 0.6 mm
+  apart. Retention tabs are 1.4 mm long, enough for 1.0 mm.
 
 Lead order from the drawing, component side up, connector edge at the bottom,
 left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. These are **Hirose** numbers.
@@ -209,7 +212,8 @@ coated, so probes make no contact on the solder leads.
 | M67-1 and M67-2 | No continuity | B+ is not shorted to ground |
 | M67-9 and M67-2 | Open (20 kΩ range) | See below |
 | M67-10 and M67-2 | Open (20 kΩ range) | See below |
-| M67-7 and M67-8 | About 0.4 Ω | Joined on the board, purpose unknown; the manual lists both as unused |
+| M67-7 and M67-8 | About 0.4 Ω | Joined on the board |
+| M67-7 and M67-2 | Continuity | Terminals 7 and 8 are grounded on the board; the manual lists both as unused in the car |
 
 Terminals 9 and 10 are linked to each other but not to ground, and behave alike. That
 fits a differential pair on an unpowered transceiver, without proving it.
@@ -218,7 +222,8 @@ fits a differential pair on an unpowered transceiver, without proving it.
 
 - [x] CAN termination at M67-9 / M67-10: none
 - [x] M67-9 and M67-10 to ground: both open
-- [ ] M67-7 to M67-2: are the joined terminals 7 and 8 grounded?
+- [x] M67-7 to M67-2: terminals 7 and 8 are grounded
+- [ ] Case: which two holes take the locating pins, and the pin diameter
 - [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
