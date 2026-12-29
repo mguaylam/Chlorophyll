@@ -117,8 +117,10 @@ number, so these photos are not committed either.
 - **Label side** (board X from about 70 mm): deep, room for a socketed module.
 - **SIM side** (board X about 22 to 69 mm): the ceiling is lower, and the SIM
   door frame comes down close to the board. Only the SIM and very low parts fit.
-- **Board support**: posts at all the holes, in both halves, clamp the board. Two posts
-  have a pin that goes into the hole to locate the board `[VERIFIED: owner]`. Keep parts
+- **Board support**: posts at all the holes, in both halves, clamp the board. Two separate
+  pins, 3.0 mm in diameter, locate it through the **small holes** (bottom edge and right
+  edge) `[VERIFIED: owner, photo]`. The bottom one is 3.8 mm wide, so the position may be
+  off by about 0.4 mm at most. Keep parts
   and exposed copper away from the holes on both sides.
 - **End walls**: brass inserts protrude inwards. Keep tall parts and antennas away.
 
@@ -223,7 +225,8 @@ fits a differential pair on an unpowered transceiver, without proving it.
 - [x] CAN termination at M67-9 / M67-10: none
 - [x] M67-9 and M67-10 to ground: both open
 - [x] M67-7 to M67-2: terminals 7 and 8 are grounded
-- [ ] Case: which two holes take the locating pins, and the pin diameter
+- [x] Case: locating pins, 3.0 mm, in the two small holes
+- [ ] Caliper position of the two small holes, and diameter of the right one
 - [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
