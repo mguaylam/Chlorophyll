@@ -134,47 +134,62 @@ charging); 0x5C5 odometer (24-bit); 0x54C ambient temperature (× 0.5 − 40 °C
 
 ## Command frames (TCU → car), Phase 1 TX
 
-All remote commands go to **CAN ID 0x56E**, which the AZE0 EV DBC assigns to
-the **TCU** ("TCU (100ms) RemoteCommand message … See OVMS implementation")
-`[TO CONFIRM: DBC + OVMS]`. Payloads as sent by OVMS (the DBC names
-the commands but gives no payload, it refers to OVMS):
+**Recipe for a 2015 car (update 2026-12).** All commands go to **CAN ID 0x56E
+on the EV-CAN, one data byte**, 500 kbit/s:
 
-| Command | Payload | Source |
+| Command | Byte | Evidence |
 |---|---|---|
-| Remote climate ON | `4E 08 12 00` | `[TO CONFIRM: OVMS]` |
-| Remote climate OFF | `56 00 01 00` | `[TO CONFIRM: OVMS]` |
-| Start charging | `66 08 12 00` | `[TO CONFIRM: OVMS]` |
-| Auto-disable climate (sent once, 1 s after the repeated climate ON frames end) | `46 08 32 00` | `[TO CONFIRM: OVMS]` |
-| Lock / unlock doors | `60 80 00 00` / `11 00 00 00` | `[TO CONFIRM: OVMS]` |
+| Remote climate ON | `4E` | started climate on a 2015 car `[TO CONFIRM: esp32-obd-dongle field test]`; same value in OVMS and the community sheet |
+| Remote climate OFF | `56` | OVMS + community sheet; "less exercise" on the 2015 car `[TO CONFIRM]` |
+| Start charging | `66` | same as climate OFF `[TO CONFIRM]` |
+| Status, no request | `46` | OVMS + community sheet `[TO CONFIRM]` |
+| Idle, car off | `86` | DBC + community sheet `[TO CONFIRM]` |
 
-- Bus and length by model year `[TO CONFIRM: OVMS]`: **1 byte on EV-CAN before
-  MY2016; 4 bytes on CAR-CAN from 2016**.
-- Sequence OVMS uses `[TO CONFIRM: OVMS]`: wake-up frames first — 2013–2015:
-  `0x679` 1 × `00` and `0x5C0` 8 × `00` on EV-CAN; then the command frame
-  repeated **24 × every 100 ms**. (≤ 2012: `0x68C` on EV-CAN + the activation
-  line; 2016+: `0x68C` then `0x56E` `46 08 00 00` on CAR-CAN.)
-- **Stop charging has no factory CAN command in either source.** OVMS stops a
-  charge by a man-in-the-middle on 0x1DB: for the next 10 frames it rewrites
-  byte 1 to `(d[1]&0xE0)|2` (`LB_Failsafe_Status` = "Charging Mode Stop
-  Request"), increments the 2-bit counter in byte 6 and recomputes the frame
-  CRC (Nissan CRC-8) `[TO CONFIRM: OVMS]`. What the S12 sends instead is unknown
-  `[TBD]` — reading the S12 or a capture with the stock TCU is the only way.
-- **Remote battery-heater start/stop**: not implemented in OVMS, no command in
-  the DBC `[TBD]`. The firmware has the feature (`EvBatteryHeat`, gated by
-  `heatingStartStopExist`) — see [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
-- What the factory TCU does before sending (wake the EV system, the
-  request → confirmation path, supervision delays) is specified in
+1. **Wake the car.** Two sequences are published:
+   - `0x68C`, one byte `00`: what the **factory TCU** sends. The community sheet
+     says 2011–2012 cars also have a logic line from TCU to VCM, while "'13+ just
+     use this message" `[TO CONFIRM: community CAN sheet, row 68c]`.
+   - `0x679` `00`, then `0x5C0` with eight `00`: what OVMS sends to 2013–2015
+     cars, and what the 2015 field test used. These imitate other modules (VCM
+     and battery controller), so prefer `0x68C` and keep this pair as a fallback.
+2. **Send the command byte 24 times, every 100 ms** (OVMS and field test).
+3. For climate ON, send `46` once, 1 s after the 23rd command frame.
+
+**What the field test covers** `[TO CONFIRM: esp32-obd-dongle@7b075ba]`: one 2015
+AZE0, 24 kWh, US market, **original TCU removed**, connected at the OBD port with
+no activation wire. Climate ON worked with the car off, **plugged in** and the bus
+asleep. Not reported: the same test **unplugged**. The wake pair alone does not
+make the car broadcast its state, so a "refresh status" request on a sleeping car
+may have to return the last known values.
+
+**Bit layout.** The byte matches the values the factory application passes to the
+S12 ([stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
+
+| Bits | Meaning | Values |
+|---|---|---|
+| 7–6 | state | 1 = active (`4x`–`6x`), 2 = idle (`86`) |
+| 5 | charge request | 0 = none, 1 = start |
+| 4–3 | `DCM_PRI_ACON` | 0 = no request, 1 = A/C on, 2 = A/C off |
+| 2–0 | unknown | always 6 in the published values |
+
+- **There is no factory stop-charge command.** The application only ever passes 0
+  (no request) or 1 (start) `[VERIFIED: decomp @0xA02C964C, all call sites]`, and
+  no public source has a stop frame. OVMS stops a charge by rewriting the battery
+  controller's 0x1DB frames (failsafe status "Charging Mode Stop Request")
+  `[TO CONFIRM: OVMS]`. That imitates a safety-relevant module: out of scope here.
+- **Do not send the OVMS lock/unlock commands** (`60 80 00 00` / `11 00 00 00`) to
+  a 2015 car. Cut to one byte, `60` has the charge bit set and `11` reads as A/C
+  off in the layout above `[TO CONFIRM: inference]`.
+- **Other model years** `[TO CONFIRM: OVMS]`: up to 2012, `0x68C` plus the 12 V
+  activation line; from 2016, four bytes on the **CAR-CAN** (climate ON
+  `4E 08 12 00`, OFF `56 00 01 00`, charge `66 08 12 00`, end of climate
+  `46 08 32 00`).
+- **Battery-heater start/stop**: the firmware has the feature (`EvBatteryHeat`,
+  gated by `heatingStartStopExist`), but no public source has the frame `[TBD]`.
+- **Remove the original TCU** when the replacement is connected: OVMS reports that
+  it overrides the climate messages `[TO CONFIRM: OVMS docs]`.
+- The request → confirmation path and supervision delays are in
   [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
-
-**Remote A/C needs the EV system awake.** OVMS reports that, without the
-*"EV System Activation Request Signal"*, remote climate "will only work during
-charging" and remote charging "won't work at all" on gen-1 cars
-`[TO CONFIRM: OVMS code comment]`; on 2013–2016 cars OVMS instead asks for the
-stock TCU to be unplugged because it overrides the climate messages. So the
-factory TCU very likely drives a **discrete wake line**
-(M67 pin 11 = +12 V per OVMS for ZE0; the service manual lists M67 11 as "–")
-and sends wake frames before the command — see [pinout.md](pinout.md) for the
-conflict and the measurement to do.
 
 ## What the car may expect from the TCU
 
@@ -207,7 +222,12 @@ Earlier revisions listed community candidates. Status after the cross-check
 | 0x60D | on the AZE0 the **CAR-bus BCM** status (doors, locks, lights, vehicle state) `[TO CONFIRM: OVMS + DBC]` |
 | missing before | 0x56E (TCU commands), 0x50A/0x50B, 0x50D, 0x35D, 0x510, 0x5A9, 0x5C5, 0x284, 0x5B9 |
 
-## How to verify (the actual next step)
+## How to verify
+
+**A capture is not required to start building** (update 2026-12): the recipe above
+and the frame table are enough for a first version. Commands can be checked by
+their effect, and telemetry against the dash. A listen-only capture remains the way
+to settle the open points below, and can wait.
 
 1. **Sniff, listen-only.** ESP32-S3 TWAI (or a USB-CAN + `candump`) on the
    M67 pins after confirming them with a multimeter. Confirm 500 kbit/s by
@@ -224,7 +244,7 @@ Still open for the capture: the `chgSta` 0..3 mapping, `lbFullcap` on the
 AZE0, `ChargeOption`, `acExpectSum`, `ave ele cmp AC ON/OFF`, the exact
 `evsest2` / `priAcDcm` bits, the heater "granted" bit (0x50A vs 0x50B), whether
 a parked 2013–2015 car shows 1-byte 0x56E traffic, the M67 pin audit, bus
-sleep timing, the stop-charge and battery-heater commands.
+sleep timing, the battery-heater command, and whether the wake works unplugged.
 
 ## Reference sources
 
@@ -233,5 +253,10 @@ sleep timing, the stop-charge and battery-heater commands.
   commit `bdad08e7`, MIT licence.
 - `leaf_can_bus_messages`: `EV-can_AZE0.dbc`, `CAR-can_AZE0.dbc`, `README.md`,
   commit `6eca0f8d`, GPL-3.0.
+- `esp32-obd-dongle` (`firmware/leaf-tcu/`), https://github.com/kk6axq/esp32-obd-dongle,
+  commit `7b075ba`, GPL-3.0: ESPHome port of the OVMS code. Its payloads are
+  therefore not independent of OVMS; its field test is.
+- Community CAN sheet, linked from the OVMS source (tab `EVcan`, rows 56e and 68c):
+  https://docs.google.com/spreadsheets/d/1EHa4R85BttuY4JZ-EnssH4YZddpsDVu6rUFm0P7ouwg
 - See [references/](../references/README.md). Only short factual extracts
   (identifiers, masks, scales, frame bytes) are used here.

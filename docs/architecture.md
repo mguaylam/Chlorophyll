@@ -41,9 +41,9 @@ sensing and the vehicle bus all come through the one connector the original
 TCU already uses. Frame IDs to read for telemetry (VCM / HVBAT / OBC), the
 bitrate, and the listen-only verification plan are in
 [evcan-telemetry.md](evcan-telemetry.md); the frames were cross-checked in
-2026-12 against two public Leaf CAN sources, and all of them are still
-`[TO MEASURE: sniff at M67]` before use. The command frames (0x56E) and the
-wake sequence the replacement will have to send are listed there too.
+2026-12 against two public Leaf CAN sources. The command frames (0x56E) and the
+wake sequence for a 2015 car are listed there too. A capture at M67 is useful but
+**not a prerequisite** for a first version (update 2026-12).
 
 ### 3. Cellular (LTE)
 
