@@ -26,12 +26,13 @@ SW 06.42R, HW 95048, Continental `[VERIFIED: owner's unit label]`.
 | others | — | not connected / unlabeled | `[VERIFIED: SM AV-538 — listed as "–"]` |
 
 **EV System Activation Request (candidate — TX path for remote climate)**:
-OVMS reports that on the **2013–2016 Leaf (ZE0-0/1)** it generates the *"EV
-System Activation Request Signal"* by feeding **+12 V to TCU connector pin 11**
-— concretely, it wires its **DA26 pin 18 ("Ext 12V") to the TCU pin 11** with a
+on the **2011–2012 Leaf (ZE0)**, OVMS generates the *"EV System Activation
+Request Signal"* by feeding **+12 V to TCU connector pin 11** (corrected 2026-12:
+this page used to say 2013–2016) — concretely, it wires its **DA26 pin 18
+("Ext 12V") to the TCU pin 11** with a
 single conductor `[TO CONFIRM: OVMS Leaf docs — openvehicles, vehicle_nissanleaf]`.
 This is the discrete line the factory TCU asserts to wake the EV system while the
-car is off, so a replacement TCU likely must drive the same pin to do remote A/C
+car is off on those early cars; a 2015 car most likely does not need it
 (see [evcan-telemetry.md](evcan-telemetry.md), Phase 1 TX).
 
 > **Conflict to resolve — do not treat this as a verified mapping.** The NAM SM
@@ -43,6 +44,12 @@ car is off, so a replacement TCU likely must drive the same pin to do remote A/C
 > factory TCU installed, probe the M67 "–" pins (esp. 11) for +12 V during an
 > EV-system activation, and cross-check the SM wiring diagram for an "EV system
 > activation / main-relay request" line]`.
+
+> **Probably not needed on a 2015 car (update 2026-12).** The OVMS code uses this
+> line only up to model year 2012, its 2013–2016 instructions just say to unplug the
+> TCU, a community CAN sheet says 2013+ cars wake on a
+> CAN message alone, and a 2015 car started its climate with no such wire (car
+> plugged in) `[TO CONFIRM: see evcan-telemetry.md, command frames]`.
 
 > **Second conflict (update 2026-12) — re-check the CAN pins before wiring.**
 > A third-party M67 (NAM) pin table on the
