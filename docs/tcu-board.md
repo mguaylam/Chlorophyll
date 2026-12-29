@@ -63,6 +63,32 @@ Origin: top-left corner, component side with the connectors at the bottom.
 | Small hole, right edge | 146.5 | 12.3 |
 | M67 solder leads, first to last | 57.7 to 100.6 | about 67 |
 
+### Caliper readings
+
+Read by the owner on the bare board, 2026-12-29. **They replace the photo values above
+where both exist.** Hole centres are computed from edge-to-edge readings.
+
+| Item | Value |
+|---|---|
+| Board thickness | **1.0 mm** |
+| Corner and centre holes, diameter | 4.3 mm |
+| Small hole, bottom edge, diameter | 3.8 mm |
+| Top-left hole centre | X 4.45, Y 5.75 |
+| Top-right hole centre | X 144.95 |
+| Bottom-left hole centre | Y 67.15 |
+| Bottom-left to left centre hole, centre to centre | 54.7 mm |
+| Between centre holes, centre to centre | 40.6 mm |
+| Right centre hole to bottom-right, centre to centre | 45.4 mm |
+| M68 shell: width / depth / height above the board | 22.6 / 12.2 / 13.3 mm |
+| M68 lead row | 15.4 mm; suggests a 1.0 mm pitch if read over the outer edges of the leads `[TO CONFIRM: drawing]` |
+| Left board edge to the right side of M68, clips included | 26.9 mm |
+| Left board edge to the right side of M67, clips included | 105.3 mm |
+| Right board edge to the left side of M113, clips included | 17.6 mm |
+| Overhang past the bottom edge: M68 / M67 / M113 | 2.1 / 2.2 / 2.9 mm |
+
+The hole chain closes within about 0.5 mm (bottom-right centre at X 144.5, against
+144.95 for the top-right one). Check a 1:1 print on the original board before ordering.
+
 Connectors, on the bottom edge from left to right: M68, M67, M113.
 
 - **M67**: 40 leads formed into a single surface-mount row, pitch about
@@ -120,6 +146,9 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
   Fit in the car harness is `[TO MEASURE: test fit]`. **Order no PCB before it.**
 - **Assembly**: surface-mount leads plus through-hole retention tabs, reflow at
   250 °C peak, 1.6 mm PCB recommended.
+- **PCB thickness**: the original is 1.0 mm. If the case supports the board from below,
+  1.6 mm would raise the connector by 0.6 mm and use up almost all of the 0.7 mm height
+  clearance. Proposal: 1.0 mm `[TO CONFIRM: which side the case locates the board from]`.
 
 Lead order from the drawing, component side up, connector edge at the bottom,
 left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. These are **Hirose** numbers.
@@ -178,14 +207,22 @@ coated, so probes make no contact on the solder leads.
 | M67-2 and M68-55 | Continuity | Common ground: terminal 2 is where the manual puts it |
 | M67-40 and M68-55 | No continuity | The opposite corner is not ground |
 | M67-1 and M67-2 | No continuity | B+ is not shorted to ground |
+| M67-9 and M67-2 | Open (20 kΩ range) | See below |
+| M67-10 and M67-2 | Open (20 kΩ range) | See below |
+| M67-7 and M67-8 | About 0.4 Ω | Joined on the board, purpose unknown; the manual lists both as unused |
+
+Terminals 9 and 10 are linked to each other but not to ground, and behave alike. That
+fits a differential pair on an unpowered transceiver, without proving it.
 
 ## To measure (board unplugged)
 
 - [x] CAN termination at M67-9 / M67-10: none
-- [ ] M67-9 to ground and M67-10 to ground: similar values expected on a CAN pair
+- [x] M67-9 and M67-10 to ground: both open
+- [ ] M67-7 to M67-2: are the joined terminals 7 and 8 grounded?
 - [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
-- [ ] Board thickness, hole diameters, clearance under the case lid
+- [x] Board thickness and hole diameters
+- [ ] Clearance under the case lid
 - [x] Moulded part numbers on M67, M68 and M113
