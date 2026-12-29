@@ -1,0 +1,3186 @@
+(kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "00de2434-76c6-56c3-9682-56a28d854f69") (paper "A3")
+(title_block (title "Chlorophyll TCU - Power supplies") (date "2026-12-29") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
+(lib_symbols
+(symbol "Device:Polyfuse"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "F"
+			(at -2.54 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Polyfuse"
+			(at 2.54 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 1.27 -5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "*polyfuse* *PTC*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Polyfuse_0_1"
+			(polyline
+				(pts
+					(xy -1.524 2.54) (xy -1.524 1.524) (xy 1.524 -1.524) (xy 1.524 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -0.762 2.54)
+				(end 0.762 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Polyfuse_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Device:D_TVS"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "D_TVS"
+			(at 0 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Bidirectional transient-voltage-suppression diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "diode TVS thyrector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_TVS_0_1"
+			(polyline
+				(pts
+					(xy -2.54 1.27) (xy -2.54 -1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy -2.54 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_TVS_1_1"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "power:GND"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Device:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Device:D_Schottky"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "D_Schottky"
+			(at 0 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Schottky diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "diode Schottky"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_Schottky_0_1"
+			(polyline
+				(pts
+					(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_Schottky_1_1"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Device:C_Polarized"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C_Polarized"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Polarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "CP_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_Polarized_0_1"
+			(rectangle
+				(start -2.286 0.508)
+				(end 2.286 1.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 2.286) (xy -0.762 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 2.794) (xy -1.27 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 2.286 -0.508)
+				(end -2.286 -1.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "C_Polarized_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Regulator_Switching:TPS54360DDA"
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at -7.62 11.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TPS54360DDA"
+			(at -7.62 8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_SO:TI_SO-PowerPAD-8_ThermalVias"
+			(at 1.27 -11.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps54360.pdf"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "3.5A, Step Down DC-DC Converter with Eco-mode, 4.5-60V Input Voltage, PowerSO-8"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "Step-Down DC-DC Switching Regulator High Voltage High Frequency"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "TI*SO*PowerPAD*ThermalVias*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TPS54360DDA_0_1"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "TPS54360DDA_1_1"
+			(pin input line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "BOOT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "VIN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 2.54)
+				(name "EN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 2.54)
+				(name "RT/CLK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "COMP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "SW"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GNDPAD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Device:L"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "L"
+			(at -1.27 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "L"
+			(at 1.905 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Inductor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "inductor choke coil reactor magnetic"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "L_0_1"
+			(arc
+				(start 0 2.54)
+				(mid 0.6323 1.905)
+				(end 0 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 1.27)
+				(mid 0.6323 0.635)
+				(end 0 0)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 0)
+				(mid 0.6323 -0.635)
+				(end 0 -1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 -1.27)
+				(mid 0.6323 -1.905)
+				(end 0 -2.54)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "L_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Chlorophyll:TPS7B6950-Q1" (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "U" (at 0 5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "TPS7B6950-Q1" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "5 V 150 mA automotive LDO, 15 uA quiescent, SOT-223" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "TPS7B6950-Q1_0_1" (rectangle (start -7.62 2.54) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "TPS7B6950-Q1_1_1"
+(pin power_in line (at -10.16 0.00 0) (length 2.54) (name "IN" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin power_in line (at -10.16 -2.54 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+(pin power_out line (at 10.16 0.00 180) (length 2.54) (name "OUT" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+)
+)
+(symbol "Transistor_FET:AO3401A"
+		(pin_names
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "AO3401A"
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 5.08 -1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf"
+			(at 5.08 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "P-Channel MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AO3401A_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "AO3401A_1_1"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Transistor_FET:2N7002"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2N7002"
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 5.08 -1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF"
+			(at 5.08 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "0.115A Id, 60V Vds, N-Channel MOSFET, SOT-23"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "N-Channel Switching MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SOT?23*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+(symbol "2N7002_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.921 0.381) (xy 3.683 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "2N7002_1_1"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Connector:TestPoint"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.762)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "TP"
+			(at 0 6.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "test point tp"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Pin* Test*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TestPoint_0_1"
+			(circle
+				(center 0 3.302)
+				(radius 0.762)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TestPoint_1_1"
+			(pin passive line
+				(at 0 0 90)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "power:PWR_FLAG"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 0 3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	))
+(symbol (lib_id "Device:Polyfuse") (at 30.48 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d006c922-61e1-55a8-aec6-9f1a9739488d")
+(property "Reference" "F1" (at 33.02 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "2A hold 30V" (at 33.02 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Fuse:Fuse_1812_4532Metric" (at 30.48 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 30.48 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 30.48 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C5188720" (at 30.48 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "e2f69d6d-e16e-50f3-bb1e-fd632b7ed6df"))
+(pin "2" (uuid "d803211e-2a5e-59b3-857b-53a5bd4fb432"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "F1") (unit 1)))))
+(wire (pts (xy 30.48 41.91) (xy 30.48 39.37)) (stroke (width 0) (type default)) (uuid "95eea13c-d173-572a-b722-b4f37b2adc20"))
+(global_label "+12V_IN" (shape passive) (at 30.48 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "70a3ac9e-5893-5b80-9912-664e4ec8a5d0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 30.48 49.53) (xy 30.48 52.07)) (stroke (width 0) (type default)) (uuid "fcaa5c15-2592-55ce-91de-aeb93bff59ad"))
+(global_label "+12V_F" (shape passive) (at 30.48 52.07 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ef04b4e6-1c8c-521d-ab38-0dfc6ac6eb40") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:D_TVS") (at 53.34 45.72 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3ad9c595-6772-5c75-8c47-3361cdc37227")
+(property "Reference" "D1" (at 55.88 44.45 90) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "SMCJ24CA" (at 55.88 46.99 90) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Diode_SMD:D_SMC" (at 53.34 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 53.34 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 53.34 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C78430" (at 53.34 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "73429189-a83b-55a3-b63f-54c5f4f2f2f8"))
+(pin "2" (uuid "98befe24-780c-51c9-a621-f8113ddd33ad"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "D1") (unit 1)))))
+(wire (pts (xy 53.34 41.91) (xy 53.34 39.37)) (stroke (width 0) (type default)) (uuid "96c16826-65b7-5826-a329-69dc4fb9e6a1"))
+(global_label "+12V_F" (shape passive) (at 53.34 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f24f4cbc-411a-5149-a5b4-00784296996c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 53.34 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 53.34 49.53) (xy 53.34 52.07)) (stroke (width 0) (type default)) (uuid "07b32821-b885-5961-8a00-91576398b4a0"))
+(symbol (lib_id "power:GND") (at 53.34 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "1cc76160-320b-5767-9bf5-412b13955ad9")
+(property "Reference" "#PWR201" (at 55.88 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 51.84 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 53.34 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 53.34 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 53.34 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "7a6c35ec-fda5-5eed-835c-c07088da976b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR201") (unit 1)))))
+(symbol (lib_id "Device:R") (at 76.20 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6d8f1879-eb7d-578c-bf3c-7eeff6cd46e3")
+(property "Reference" "R1" (at 78.74 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "1M" (at 78.74 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 76.20 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 76.20 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 76.20 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C22935" (at 76.20 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "0fce8e21-f5a0-54f0-bcc5-c81b2aa6cad3"))
+(pin "2" (uuid "1178893f-62cb-51d6-af36-8fabee9a8e1b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R1") (unit 1)))))
+(wire (pts (xy 76.20 41.91) (xy 76.20 39.37)) (stroke (width 0) (type default)) (uuid "2e586f8d-d5e9-5c8a-83fa-e25bce56fb0f"))
+(global_label "+12V_F" (shape passive) (at 76.20 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b6761109-e1b4-57de-89e9-09f4f7176041") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.20 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 76.20 49.53) (xy 76.20 52.07)) (stroke (width 0) (type default)) (uuid "b729b6fb-50c7-58b8-9a60-dccd8f1457fb"))
+(global_label "VBAT_SENSE" (shape passive) (at 76.20 52.07 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0b9d03d9-edc4-54e6-8456-b86bbe60b8ce") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.20 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:R") (at 99.06 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f3c65add-b9de-5189-90cd-5b1ad90a33fd")
+(property "Reference" "R2" (at 101.60 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100k" (at 101.60 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 99.06 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 99.06 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 99.06 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C25803" (at 99.06 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "e10a9588-0003-59c7-84a3-b490276e6bb0"))
+(pin "2" (uuid "9b2b7631-fbbc-5726-b9cf-24dad33b26c1"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R2") (unit 1)))))
+(wire (pts (xy 99.06 41.91) (xy 99.06 39.37)) (stroke (width 0) (type default)) (uuid "945d37f5-11d0-515b-8dfd-f49272d0cff1"))
+(global_label "VBAT_SENSE" (shape passive) (at 99.06 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "01c72834-a5e2-5326-b4ae-c3fada6b5546") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 99.06 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 99.06 49.53) (xy 99.06 52.07)) (stroke (width 0) (type default)) (uuid "0bca4920-4905-5782-ae0f-f9a0baf13cd4"))
+(symbol (lib_id "power:GND") (at 99.06 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "c8b4243c-8108-5d09-af4d-0542307bff3b")
+(property "Reference" "#PWR202" (at 101.60 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 97.56 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 99.06 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 99.06 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 99.06 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "1e51c398-93af-5c2e-b30f-d817851df40a"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR202") (unit 1)))))
+(symbol (lib_id "Device:C") (at 121.92 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c6c3e472-21b6-5a44-bcb8-6658e13d70e4")
+(property "Reference" "C1" (at 124.46 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100n 50V" (at 124.46 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 121.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 121.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 121.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C14663" (at 121.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "21310877-432d-5bb3-a48f-b5e087e273bd"))
+(pin "2" (uuid "6e75eba5-3d3f-515f-a79a-e436bae665b5"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C1") (unit 1)))))
+(wire (pts (xy 121.92 41.91) (xy 121.92 39.37)) (stroke (width 0) (type default)) (uuid "dbd33c51-a78e-5767-9a6d-ebceb174f0f7"))
+(global_label "VBAT_SENSE" (shape passive) (at 121.92 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "fc5c8e93-82fa-57d9-9b01-ccb4a58620c5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 121.92 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 121.92 49.53) (xy 121.92 52.07)) (stroke (width 0) (type default)) (uuid "09a7877c-a046-55b1-8ca8-c5fd75e0971e"))
+(symbol (lib_id "power:GND") (at 121.92 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "1074f44b-cd46-59b6-bda1-bd51cde1e0fb")
+(property "Reference" "#PWR203" (at 124.46 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 120.42 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 121.92 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 121.92 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 121.92 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "83116dcf-3a50-5052-ad38-2175a7939740"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR203") (unit 1)))))
+(symbol (lib_id "Device:D_Schottky") (at 144.78 45.72 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e85e976c-b40a-5447-bed8-a6f0460c89c3")
+(property "Reference" "D2" (at 147.32 44.45 90) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "SS36" (at 147.32 46.99 90) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Diode_SMD:D_SMA" (at 144.78 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 144.78 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 144.78 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C7420367" (at 144.78 45.72 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9fdf8e53-9abb-59e5-a989-d5aac0fdd5d1"))
+(pin "2" (uuid "d409c540-8707-533a-b5bf-57d986717286"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "D2") (unit 1)))))
+(wire (pts (xy 144.78 41.91) (xy 144.78 39.37)) (stroke (width 0) (type default)) (uuid "0c900a6a-c7ca-5032-95ed-e204e4730e0a"))
+(global_label "+12V_P" (shape passive) (at 144.78 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "df6028f8-2dc6-582f-b677-02a80c8742e3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 144.78 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 144.78 49.53) (xy 144.78 52.07)) (stroke (width 0) (type default)) (uuid "b7447a5d-4f32-536d-9611-901ca3ef835a"))
+(global_label "+12V_F" (shape passive) (at 144.78 52.07 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "35b000ee-ac5d-5cd0-9f4b-91bf0c2ddbf1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 144.78 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:C_Polarized") (at 167.64 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ce683b44-4ddf-5958-b803-208b0e06338a")
+(property "Reference" "C2" (at 170.18 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100u 50V" (at 170.18 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:CP_Elec_8x10.5" (at 167.64 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 167.64 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 167.64 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C178548" (at 167.64 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "5bf6a68e-c8e6-57f5-8b87-1c041bcabfb1"))
+(pin "2" (uuid "86fa042c-ffc1-5875-8e9a-fb470cbd1ec7"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C2") (unit 1)))))
+(wire (pts (xy 167.64 41.91) (xy 167.64 39.37)) (stroke (width 0) (type default)) (uuid "306048d3-8329-55ee-b9c7-f094106711c4"))
+(global_label "+12V_P" (shape passive) (at 167.64 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ec1e1e54-97cc-5372-88e0-af83c082ec2e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 167.64 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 167.64 49.53) (xy 167.64 52.07)) (stroke (width 0) (type default)) (uuid "13af7cf5-afc8-54d0-9d64-d91bb7cf5644"))
+(symbol (lib_id "power:GND") (at 167.64 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "b5400e31-cebd-53d1-8e3b-e5e2173a2510")
+(property "Reference" "#PWR204" (at 170.18 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 166.14 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 167.64 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 167.64 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 167.64 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "1d999cfc-1172-584d-ab41-2d5c1ac01ba7"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR204") (unit 1)))))
+(symbol (lib_id "Device:C") (at 190.50 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c0fe703c-6337-5f74-96a0-ceb0e72176dd")
+(property "Reference" "C3" (at 193.04 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "10u 50V" (at 193.04 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 190.50 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 190.50 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 190.50 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C13585" (at 190.50 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "7550e4a7-dc60-5188-b9e5-e2e19bdcbabf"))
+(pin "2" (uuid "a76ae1a0-0b36-5fa3-8e99-5682885d805f"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C3") (unit 1)))))
+(wire (pts (xy 190.50 41.91) (xy 190.50 39.37)) (stroke (width 0) (type default)) (uuid "9e3bcb36-5cbb-5c02-9247-f351959a4921"))
+(global_label "+12V_P" (shape passive) (at 190.50 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "decbf676-abf4-5484-916b-ad776bd1f286") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 190.50 49.53) (xy 190.50 52.07)) (stroke (width 0) (type default)) (uuid "2ec536e1-84f6-55b9-99fa-b710027d1542"))
+(symbol (lib_id "power:GND") (at 190.50 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e8a5fd98-eed9-513a-a2f7-1bffe1a9db9f")
+(property "Reference" "#PWR205" (at 193.04 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 189.00 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 190.50 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 190.50 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 190.50 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "f260ba0a-34b4-5ca8-a819-36e8c1b66ce6"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR205") (unit 1)))))
+(symbol (lib_id "Device:C") (at 213.36 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6d9cbec8-d78d-5648-9a1c-e89ca4953f7b")
+(property "Reference" "C4" (at 215.90 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "10u 50V" (at 215.90 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 213.36 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 213.36 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 213.36 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C13585" (at 213.36 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9b6a3a9d-8c13-55d1-992b-ada6051777ce"))
+(pin "2" (uuid "6719176f-c117-5573-b29e-2001e1f04239"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C4") (unit 1)))))
+(wire (pts (xy 213.36 41.91) (xy 213.36 39.37)) (stroke (width 0) (type default)) (uuid "f1ed137a-930f-5493-9827-0a75e74b2c3a"))
+(global_label "+12V_P" (shape passive) (at 213.36 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e36fdb5f-958b-5425-ba40-43197629c25a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 213.36 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 213.36 49.53) (xy 213.36 52.07)) (stroke (width 0) (type default)) (uuid "52caee81-dcff-5f12-a024-749d907f3956"))
+(symbol (lib_id "power:GND") (at 213.36 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4ae63ca7-7e30-5006-8ba5-182343f99ae3")
+(property "Reference" "#PWR206" (at 215.90 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 211.86 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 213.36 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 213.36 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 213.36 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "8bd2e9f6-7998-57ec-b77e-0cbec3998399"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR206") (unit 1)))))
+(symbol (lib_id "Device:C") (at 236.22 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4e081f8c-fbdb-50af-a07c-a914c5e76996")
+(property "Reference" "C5" (at 238.76 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100n 50V" (at 238.76 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C14663" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "48e311ec-093b-5b52-8609-ae7865e18a9e"))
+(pin "2" (uuid "2e3dcea5-0dec-51b2-9f28-2fa004c5f9f9"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C5") (unit 1)))))
+(wire (pts (xy 236.22 41.91) (xy 236.22 39.37)) (stroke (width 0) (type default)) (uuid "cf6402b3-7661-52e5-b85d-8871bc9e3279"))
+(global_label "+12V_P" (shape passive) (at 236.22 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d46e86ee-6ac0-5d55-97da-ba1fc56957ef") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 236.22 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 236.22 49.53) (xy 236.22 52.07)) (stroke (width 0) (type default)) (uuid "b26ff598-bfc8-5c97-967d-5017a8efdb92"))
+(symbol (lib_id "power:GND") (at 236.22 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "6243c4b3-0816-52f0-a5a2-edb41c9517d8")
+(property "Reference" "#PWR207" (at 238.76 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 234.72 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 236.22 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 236.22 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 236.22 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "91999b4d-1d48-573b-88a7-cd8686ce3b05"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR207") (unit 1)))))
+(symbol (lib_id "Device:R") (at 259.08 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6002c5ce-ad21-52fb-bd8b-cfb787d60a55")
+(property "Reference" "R3" (at 261.62 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "470k" (at 261.62 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 259.08 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 259.08 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 259.08 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C23178" (at 259.08 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "be4bc169-e684-504b-b4c8-ad269e0fac27"))
+(pin "2" (uuid "85f3b9c3-5fb3-5920-82c6-1a7c22ce983c"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R3") (unit 1)))))
+(wire (pts (xy 259.08 41.91) (xy 259.08 39.37)) (stroke (width 0) (type default)) (uuid "e239bf5f-1e9f-5a5e-a98b-ae354ca7ba6f"))
+(global_label "+12V_P" (shape passive) (at 259.08 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "cfa24dda-e237-5e71-b2b0-c0c17ceac781") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 259.08 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 259.08 49.53) (xy 259.08 52.07)) (stroke (width 0) (type default)) (uuid "01ceb7d1-083f-5a92-95e7-06decec5641a"))
+(global_label "BUCK_EN" (shape passive) (at 259.08 52.07 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "47820f31-0677-5f1f-89d6-943ce206c1d6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 259.08 52.07 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:R") (at 281.94 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "7d7ceffb-130f-5154-a618-59c72caedfa5")
+(property "Reference" "R4" (at 284.48 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100k" (at 284.48 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 281.94 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 281.94 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 281.94 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C25803" (at 281.94 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "c69235c4-41df-5a87-addb-92b18238f39a"))
+(pin "2" (uuid "c97f8f08-7415-55ec-9c0f-7e8acddcef3d"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R4") (unit 1)))))
+(wire (pts (xy 281.94 41.91) (xy 281.94 39.37)) (stroke (width 0) (type default)) (uuid "8fb9bea6-f844-502c-a9aa-c29121bbb984"))
+(global_label "BUCK_EN" (shape passive) (at 281.94 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "f7890e79-e8be-580b-b844-15da2c649eb9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 281.94 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 281.94 49.53) (xy 281.94 52.07)) (stroke (width 0) (type default)) (uuid "3874299e-049c-5823-9f09-19db3d943af4"))
+(symbol (lib_id "power:GND") (at 281.94 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "7c2af833-f320-55c0-819c-c8659cec96a7")
+(property "Reference" "#PWR208" (at 284.48 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 280.44 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 281.94 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 281.94 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 281.94 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "b9183d25-6a7e-5480-b2d4-c69961c09406"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR208") (unit 1)))))
+(symbol (lib_id "Device:R") (at 304.80 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "811d36a6-681a-5a58-9a67-5fc8f406111f")
+(property "Reference" "R5" (at 307.34 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "200k" (at 307.34 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 304.80 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 304.80 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 304.80 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C25811" (at 304.80 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "06e5eda0-67ab-5180-a414-43251fc4aedb"))
+(pin "2" (uuid "11dd216a-4721-5d58-a5a8-49640d47897b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R5") (unit 1)))))
+(wire (pts (xy 304.80 41.91) (xy 304.80 39.37)) (stroke (width 0) (type default)) (uuid "f1fde2ea-6dd2-5904-93df-99a78426707b"))
+(global_label "BUCK_RT" (shape passive) (at 304.80 39.37 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "249d19f8-ab61-516e-a864-83fd6fd04b7e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 304.80 39.37 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 304.80 49.53) (xy 304.80 52.07)) (stroke (width 0) (type default)) (uuid "daca4b85-a1a5-594b-986f-afd14c2fa045"))
+(symbol (lib_id "power:GND") (at 304.80 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "3c8597d2-eec3-53f1-8228-cdb4d0a4d0b5")
+(property "Reference" "#PWR209" (at 307.34 50.80 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 303.30 57.07 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 304.80 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 304.80 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 304.80 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "690024af-6be1-5178-b766-d1948ba7797b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR209") (unit 1)))))
+(symbol (lib_id "Regulator_Switching:TPS54360DDA") (at 60.96 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8915afc5-96c3-55ae-aa39-576eaa43f3fc")
+(property "Reference" "U1" (at 53.34 101.60 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TPS54360BDDA" (at 53.34 104.14 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Package_SO:TI_SO-PowerPAD-8" (at 60.96 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 60.96 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 60.96 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C524806" (at 60.96 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "6ba15546-35b3-5559-bbac-e5ec3f093f85"))
+(pin "2" (uuid "8b92bbba-22c7-52a8-9475-75f9e0d18ccc"))
+(pin "3" (uuid "7680e21e-eaf3-55a4-929a-dfb52af3e066"))
+(pin "4" (uuid "44ae6bc0-7d95-50c1-b558-bcaa1ae439fd"))
+(pin "5" (uuid "09992ce0-49a6-5204-b9b7-8a0f47e57824"))
+(pin "6" (uuid "e3796669-5da9-5e4c-a7cf-9f3fb001871d"))
+(pin "7" (uuid "4587dfba-af20-5d2f-b70f-cf67f7b6357e"))
+(pin "8" (uuid "a88f571a-d312-5e6a-9a7c-252b4293b81a"))
+(pin "9" (uuid "aeedb84a-6d73-5643-aa47-64a72690d157"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "U1") (unit 1)))))
+(wire (pts (xy 71.12 109.22) (xy 73.66 109.22)) (stroke (width 0) (type default)) (uuid "75c3a0d5-f61c-54f4-8259-e6208b43a2cd"))
+(global_label "BUCK_BOOT" (shape passive) (at 73.66 109.22 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00938384-5ad0-5bc6-9de6-0e9571037e58") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 109.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 50.80 109.22) (xy 48.26 109.22)) (stroke (width 0) (type default)) (uuid "3d766ae7-4e9c-5f72-bad3-4cf44f517b55"))
+(global_label "+12V_P" (shape passive) (at 48.26 109.22 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "11a55c3c-5a3b-547a-bb72-e925ea4a1c2d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 109.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 50.80 121.92) (xy 48.26 121.92)) (stroke (width 0) (type default)) (uuid "e4ae4d25-875f-50ae-8cec-978693aee7c4"))
+(global_label "BUCK_EN" (shape passive) (at 48.26 121.92 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c23dc4fd-f325-5129-aa24-e94732386251") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 50.80 114.30) (xy 48.26 114.30)) (stroke (width 0) (type default)) (uuid "a6994a55-736c-51bc-8327-f65461e56568"))
+(global_label "BUCK_RT" (shape passive) (at 48.26 114.30 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f6a8d29d-7443-5f68-a166-1bf2bafd8273") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 114.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 71.12 121.92) (xy 73.66 121.92)) (stroke (width 0) (type default)) (uuid "4bb12f31-3db2-5a2a-ba99-ab972bc9b436"))
+(global_label "BUCK_FB" (shape passive) (at 73.66 121.92 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "5aa0ab3b-8fa6-5680-8570-0a40091c0f10") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 121.92 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 71.12 116.84) (xy 73.66 116.84)) (stroke (width 0) (type default)) (uuid "4bada995-30c4-5e6e-8b13-74b0f006735f"))
+(global_label "BUCK_COMP" (shape passive) (at 73.66 116.84 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d7f6e051-f8ca-5e0c-8b03-a8252c11864d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 116.84 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 58.42 127.00) (xy 58.42 129.54)) (stroke (width 0) (type default)) (uuid "31cb2314-9319-5ef3-b861-18e244c0fd28"))
+(symbol (lib_id "power:GND") (at 58.42 129.54 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "ea5cb12d-9898-54bc-aef2-c44a22f7a216")
+(property "Reference" "#PWR210" (at 60.96 128.27 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 56.92 134.54 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 58.42 129.54 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 58.42 129.54 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 58.42 129.54 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "2e588743-eeed-5307-a8c5-4f84423bf1d8"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR210") (unit 1)))))
+(wire (pts (xy 71.12 114.30) (xy 73.66 114.30)) (stroke (width 0) (type default)) (uuid "ffaa58d2-b4a4-5498-8305-8de760e84ef4"))
+(global_label "BUCK_SW" (shape passive) (at 73.66 114.30 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e16d8135-5227-5432-8402-e939fb809893") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 114.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 60.96 127.00) (xy 60.96 129.54)) (stroke (width 0) (type default)) (uuid "769bfe49-31b5-563a-86ab-13ad801f805a"))
+(symbol (lib_id "power:GND") (at 60.96 129.54 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "21662cf1-b3fe-5723-9f44-cf6eaf382895")
+(property "Reference" "#PWR211" (at 63.50 128.27 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 59.46 134.54 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 60.96 129.54 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 60.96 129.54 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 60.96 129.54 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "3aa566ff-c778-5713-a2ac-53e7ac3c7f90"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR211") (unit 1)))))
+(symbol (lib_id "Device:C") (at 116.84 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "55449d44-24dc-560a-a32c-e35c4bcb516f")
+(property "Reference" "C6" (at 119.38 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100n 50V" (at 119.38 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 116.84 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 116.84 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 116.84 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C14663" (at 116.84 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "4033c0d0-d9a8-5023-b94a-996bde0d51de"))
+(pin "2" (uuid "8f4e463e-5297-5cec-9414-fecf2b75994b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C6") (unit 1)))))
+(wire (pts (xy 116.84 110.49) (xy 116.84 107.95)) (stroke (width 0) (type default)) (uuid "6ad2f028-41f6-56f9-9fc8-6c4ded799f27"))
+(global_label "BUCK_BOOT" (shape passive) (at 116.84 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "74c65a8e-945f-593c-b4f3-20fab625920c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 116.84 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 116.84 118.11) (xy 116.84 120.65)) (stroke (width 0) (type default)) (uuid "531d38d8-251a-5aa5-a52b-111c9df15643"))
+(global_label "BUCK_SW" (shape passive) (at 116.84 120.65 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "86e5d20c-9f2c-5310-afcf-b590e0ca15c1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 116.84 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:D_Schottky") (at 139.70 114.30 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "135dab31-b9d9-503a-a5e5-7d452aec8ed1")
+(property "Reference" "D3" (at 142.24 113.03 90) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "SS36" (at 142.24 115.57 90) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Diode_SMD:D_SMA" (at 139.70 114.30 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 139.70 114.30 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 139.70 114.30 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C7420367" (at 139.70 114.30 90) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "1acd1b84-db19-5c94-9121-bb72f0c620fb"))
+(pin "2" (uuid "256bd117-1339-592d-97f5-901c72766242"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "D3") (unit 1)))))
+(wire (pts (xy 139.70 110.49) (xy 139.70 107.95)) (stroke (width 0) (type default)) (uuid "886baac1-54f5-5213-bdd4-da6564783dd3"))
+(global_label "BUCK_SW" (shape passive) (at 139.70 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0ba4a283-dda4-58b9-b014-20602071a342") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 139.70 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 139.70 118.11) (xy 139.70 120.65)) (stroke (width 0) (type default)) (uuid "f7ab1eeb-7c44-5bcd-bdee-eaa7915f534a"))
+(symbol (lib_id "power:GND") (at 139.70 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "1baad062-98ae-5ea6-b78d-f4bf0db54d56")
+(property "Reference" "#PWR212" (at 142.24 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 138.20 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 139.70 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 139.70 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 139.70 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "943d3038-9352-55e7-a624-bb26d809b27d"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR212") (unit 1)))))
+(symbol (lib_id "Device:L") (at 162.56 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "48fc2104-2f9f-5f0c-b241-6c9dc81fc693")
+(property "Reference" "L1" (at 165.10 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "10u 3.3A" (at 165.10 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Inductor_SMD:L_Sunlord_SWPA8040S" (at 162.56 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 162.56 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 162.56 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C37429" (at 162.56 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "6756aeb7-32ac-5e41-9af1-656e4a9b0f0e"))
+(pin "2" (uuid "eddbe9ce-6a63-5487-9713-e91e56869584"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "L1") (unit 1)))))
+(wire (pts (xy 162.56 110.49) (xy 162.56 107.95)) (stroke (width 0) (type default)) (uuid "5e4b55f0-ef68-5fed-8bd2-10bbcbf0914a"))
+(global_label "BUCK_SW" (shape passive) (at 162.56 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9a51853d-ff50-5abb-9bb7-c120d97dfb17") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 162.56 118.11) (xy 162.56 120.65)) (stroke (width 0) (type default)) (uuid "b6c95653-1130-54bc-bf54-c2133cb46be9"))
+(global_label "+3V3" (shape passive) (at 162.56 120.65 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d06cd22e-af97-5ece-83f2-8edfdb5784dc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:C") (at 185.42 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e24fd133-8571-5aba-8022-bb116e37ac2a")
+(property "Reference" "C7" (at 187.96 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "47u 10V" (at 187.96 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 185.42 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 185.42 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 185.42 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C96123" (at 185.42 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "589f2c81-5fb6-5395-b75e-66ee9daad323"))
+(pin "2" (uuid "c3dbd47b-8bca-58d6-8d05-38f01a69042f"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C7") (unit 1)))))
+(wire (pts (xy 185.42 110.49) (xy 185.42 107.95)) (stroke (width 0) (type default)) (uuid "4dba1b85-917d-5ef1-8c13-d28cbf0b9fcc"))
+(global_label "+3V3" (shape passive) (at 185.42 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a50ecd67-6d39-579b-bc8d-6ce29109e845") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 185.42 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 185.42 118.11) (xy 185.42 120.65)) (stroke (width 0) (type default)) (uuid "206285d0-3efa-5eea-b296-b40b8f424f07"))
+(symbol (lib_id "power:GND") (at 185.42 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "67b672e5-c9b4-5a5e-8a79-e07b20868887")
+(property "Reference" "#PWR213" (at 187.96 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 183.92 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 185.42 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 185.42 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 185.42 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "460899db-f577-55a8-b0e6-db19f385886c"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR213") (unit 1)))))
+(symbol (lib_id "Device:C") (at 208.28 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "08deb54c-02ca-52d2-97bf-221270e5aaf9")
+(property "Reference" "C8" (at 210.82 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "47u 10V" (at 210.82 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 208.28 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 208.28 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 208.28 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C96123" (at 208.28 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9182bf16-cc41-5e1a-b484-a58c3da9d568"))
+(pin "2" (uuid "a0bbf547-f046-577c-9ae1-8ec730dd8d7b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C8") (unit 1)))))
+(wire (pts (xy 208.28 110.49) (xy 208.28 107.95)) (stroke (width 0) (type default)) (uuid "86deae92-803c-58ce-a413-00514733816f"))
+(global_label "+3V3" (shape passive) (at 208.28 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c8873277-b3ec-5b38-bef8-4fc45581b857") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 208.28 118.11) (xy 208.28 120.65)) (stroke (width 0) (type default)) (uuid "b465fd05-0258-5272-9cba-ad567f1efb32"))
+(symbol (lib_id "power:GND") (at 208.28 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "27fb649b-1b77-5529-a4a8-44316470ee44")
+(property "Reference" "#PWR214" (at 210.82 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 206.78 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 208.28 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 208.28 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 208.28 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "8939d948-728b-5e54-a0e1-2f4bf4919b03"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR214") (unit 1)))))
+(symbol (lib_id "Device:C") (at 231.14 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e1791d4e-0e2f-5074-b86d-f6a41fc9a8ca")
+(property "Reference" "C9" (at 233.68 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "47u 10V" (at 233.68 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 231.14 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 231.14 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 231.14 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C96123" (at 231.14 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "f495c908-6070-5547-8e9b-64da46d9a33f"))
+(pin "2" (uuid "c8d813fe-a4c4-51cc-9fe7-0febc9191ac9"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C9") (unit 1)))))
+(wire (pts (xy 231.14 110.49) (xy 231.14 107.95)) (stroke (width 0) (type default)) (uuid "f20ff7e2-41d2-57f8-b357-fe917eb4245e"))
+(global_label "+3V3" (shape passive) (at 231.14 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "26737262-e474-5aec-87f1-a7ce2a06643d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 231.14 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 231.14 118.11) (xy 231.14 120.65)) (stroke (width 0) (type default)) (uuid "648e7202-a707-513a-811b-8cf2642f46f6"))
+(symbol (lib_id "power:GND") (at 231.14 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "d624b740-ff9b-5c11-8aac-9dabed7cd3bb")
+(property "Reference" "#PWR215" (at 233.68 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 229.64 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 231.14 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 231.14 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 231.14 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "cd543187-7d9d-567c-80ce-a54ec3e160ad"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR215") (unit 1)))))
+(symbol (lib_id "Device:R") (at 254.00 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e2f713f8-925e-51e5-8598-f6135df0965d")
+(property "Reference" "R6" (at 256.54 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "47k" (at 256.54 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 254.00 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 254.00 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 254.00 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C25819" (at 254.00 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "04eea761-e601-5236-865d-9dbc3dbf0862"))
+(pin "2" (uuid "a75fda62-8ce0-55c5-9fd5-bfaaef93cb2e"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R6") (unit 1)))))
+(wire (pts (xy 254.00 110.49) (xy 254.00 107.95)) (stroke (width 0) (type default)) (uuid "c574d6ca-4c04-5f3b-a1c4-58e2bd8c6852"))
+(global_label "+3V3" (shape passive) (at 254.00 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "6d66ee8d-2f8d-5aa2-854c-5eb2fd5ab022") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 254.00 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 254.00 118.11) (xy 254.00 120.65)) (stroke (width 0) (type default)) (uuid "43b5a661-3f8c-51e0-b6e2-b7ecd694c30e"))
+(global_label "BUCK_FB" (shape passive) (at 254.00 120.65 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "27559e3b-f7b9-5e27-9d8e-c9ece386a55a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 254.00 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:R") (at 276.86 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "8fc0820e-9ab9-5753-b89f-b24d2d38411b")
+(property "Reference" "R7" (at 279.40 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "15k" (at 279.40 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 276.86 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 276.86 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 276.86 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C22809" (at 276.86 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "009e7ead-ca19-5043-8999-2e65a07f50e9"))
+(pin "2" (uuid "ad4bcaee-caa8-5028-83ca-a0bc8d789b04"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R7") (unit 1)))))
+(wire (pts (xy 276.86 110.49) (xy 276.86 107.95)) (stroke (width 0) (type default)) (uuid "ad68d3b7-d427-5858-bc8b-21bab23ecb33"))
+(global_label "BUCK_FB" (shape passive) (at 276.86 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7fa1c0c5-6f49-5ec9-ace6-35d57c6593a3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 276.86 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 276.86 118.11) (xy 276.86 120.65)) (stroke (width 0) (type default)) (uuid "29cf27cc-c560-50e7-909a-037f2bb2993a"))
+(symbol (lib_id "power:GND") (at 276.86 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "9a2a3eb0-ff0d-5622-978b-38ee3619de56")
+(property "Reference" "#PWR216" (at 279.40 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 275.36 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 276.86 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 276.86 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 276.86 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "98d852c9-b9ba-558c-9e08-16160d356217"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR216") (unit 1)))))
+(symbol (lib_id "Device:R") (at 299.72 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "18539279-0b0e-5a5e-a74d-7650e84fba48")
+(property "Reference" "R8" (at 302.26 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "10k" (at 302.26 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 299.72 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 299.72 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 299.72 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C25804" (at 299.72 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "0fa6a1c9-0da7-5a79-94db-6e38747e740a"))
+(pin "2" (uuid "32038ee9-dcf9-5b79-a681-0bb0c26a5bdb"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R8") (unit 1)))))
+(wire (pts (xy 299.72 110.49) (xy 299.72 107.95)) (stroke (width 0) (type default)) (uuid "08a38218-c5c1-5d97-95e4-0956d8fe5ddf"))
+(global_label "BUCK_COMP" (shape passive) (at 299.72 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "84f07c2f-1b9a-50a4-ad0d-63b8c6ac2bb2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 299.72 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 299.72 118.11) (xy 299.72 120.65)) (stroke (width 0) (type default)) (uuid "be0f3670-2ae4-5edd-95f3-54afe8d9ed04"))
+(global_label "BUCK_CZ" (shape passive) (at 299.72 120.65 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "28b9450d-2166-5817-b430-a5692f6fcb73") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 299.72 120.65 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:C") (at 322.58 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f1c9aede-e25a-5c30-86d1-ea373b9190a0")
+(property "Reference" "C10" (at 325.12 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "22n" (at 325.12 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 322.58 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 322.58 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 322.58 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C21122" (at 322.58 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "4163c422-6c9d-55f5-98ee-4cdca8eee50b"))
+(pin "2" (uuid "a1b81bfe-4fa0-5479-a9f7-a2e135116055"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C10") (unit 1)))))
+(wire (pts (xy 322.58 110.49) (xy 322.58 107.95)) (stroke (width 0) (type default)) (uuid "1a4adcd0-baa6-592e-a2d3-377c44bf8b05"))
+(global_label "BUCK_CZ" (shape passive) (at 322.58 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "de9374c9-a9ed-5d11-a293-c7aa2593f380") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 322.58 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 322.58 118.11) (xy 322.58 120.65)) (stroke (width 0) (type default)) (uuid "148297c9-ab99-596f-98d2-ac9065f9bd10"))
+(symbol (lib_id "power:GND") (at 322.58 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "eae75971-284b-57a9-aa25-cf3bc2ae85ff")
+(property "Reference" "#PWR217" (at 325.12 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 321.08 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 322.58 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 322.58 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 322.58 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "669d150e-d512-5c8b-a5d0-3e8cd7cc8e87"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR217") (unit 1)))))
+(symbol (lib_id "Device:C") (at 345.44 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "15f69269-5d1d-5033-92fe-e7cbeebf44ed")
+(property "Reference" "C11" (at 347.98 113.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100p" (at 347.98 115.57 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 345.44 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 345.44 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 345.44 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C14858" (at 345.44 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "94812c18-88d3-5202-a5cb-c8e0aadf4d75"))
+(pin "2" (uuid "fcb5677a-ec41-5cfe-8705-6c4fbdfd0cc6"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C11") (unit 1)))))
+(wire (pts (xy 345.44 110.49) (xy 345.44 107.95)) (stroke (width 0) (type default)) (uuid "f369bb3b-e34a-5e54-9fee-ca7475f546f0"))
+(global_label "BUCK_COMP" (shape passive) (at 345.44 107.95 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "3daf2f9e-c024-5b2a-a137-cadae9e1cfcc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 345.44 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 345.44 118.11) (xy 345.44 120.65)) (stroke (width 0) (type default)) (uuid "41fe5a86-4e3a-56bd-950d-3682c87d252c"))
+(symbol (lib_id "power:GND") (at 345.44 120.65 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4dc28c3b-12a0-5fe4-8732-58edcf0b7e6f")
+(property "Reference" "#PWR218" (at 347.98 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 343.94 125.65 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 345.44 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 345.44 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 345.44 120.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "bac8fe1d-5b7c-5785-a160-95fbd41c5bdf"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR218") (unit 1)))))
+(symbol (lib_id "Chlorophyll:TPS7B6950-Q1") (at 60.96 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6126ae52-1a25-5f25-b029-c968eec3a8e0")
+(property "Reference" "U2" (at 53.34 175.26 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TPS7B6950QDCYRQ1" (at 53.34 177.80 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2" (at 60.96 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 60.96 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 60.96 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C108469" (at 60.96 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "a9dca33f-63bc-5c6e-bda6-9e5dcb9f3560"))
+(pin "2" (uuid "f13bbd61-9c6f-51b0-89a2-9c8a4aafe4ea"))
+(pin "3" (uuid "a665fbc9-4bdc-575d-81de-bb75ba101e19"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "U2") (unit 1)))))
+(wire (pts (xy 50.80 182.88) (xy 48.26 182.88)) (stroke (width 0) (type default)) (uuid "a415f833-2a1a-575d-a066-ee385eed6354"))
+(global_label "+12V_P" (shape passive) (at 48.26 182.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c8b7874e-3b9b-5a08-bee4-8dd2bd3ba6ec") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 182.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 50.80 185.42) (xy 48.26 185.42)) (stroke (width 0) (type default)) (uuid "974f6bdd-5318-5e3a-b124-677d5acfa480"))
+(global_label "GND" (shape passive) (at 48.26 185.42 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a18e0ec0-5ff3-5127-8180-d26457a3bb09") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 48.26 185.42 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 71.12 182.88) (xy 73.66 182.88)) (stroke (width 0) (type default)) (uuid "d76c52d2-3c82-5e2e-804e-27fba1f8c9ac"))
+(global_label "+5V" (shape passive) (at 73.66 182.88 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "bca6c6d4-651b-5539-9648-c3cc954a9078") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 182.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:C") (at 116.84 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "acb27121-5a94-5fd4-b2d5-dda11c7b0d93")
+(property "Reference" "C12" (at 119.38 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "4.7u 50V" (at 119.38 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 116.84 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 116.84 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 116.84 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C29823" (at 116.84 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "f87974f8-7f0d-5ba5-9181-bb6043542a28"))
+(pin "2" (uuid "66d14c5a-d9dc-5bc8-a6c0-f936d3ca7aad"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C12") (unit 1)))))
+(wire (pts (xy 116.84 179.07) (xy 116.84 176.53)) (stroke (width 0) (type default)) (uuid "d066b80c-af59-5ec2-bfa5-c8453908415c"))
+(global_label "+12V_P" (shape passive) (at 116.84 176.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a9fb958d-a12d-5522-a07e-371a2bf82c65") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 116.84 176.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 116.84 186.69) (xy 116.84 189.23)) (stroke (width 0) (type default)) (uuid "b8cf52c5-563c-58a1-8d46-8cad66f9a503"))
+(symbol (lib_id "power:GND") (at 116.84 189.23 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "c2ce80ed-a257-5dff-863d-679ef93447e3")
+(property "Reference" "#PWR219" (at 119.38 187.96 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 115.34 194.23 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 116.84 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 116.84 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 116.84 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "251530b7-7d29-5831-a7c4-5775523dfdf3"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR219") (unit 1)))))
+(symbol (lib_id "Device:C") (at 139.70 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "aef7459c-d703-5cc7-8d78-36c10475df99")
+(property "Reference" "C13" (at 142.24 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "10u 25V" (at 142.24 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 139.70 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 139.70 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 139.70 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C15850" (at 139.70 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "2e11c063-4298-5560-a70a-a47efb0510c8"))
+(pin "2" (uuid "7d4d1fd6-c448-50d6-a4f0-b7781c098aba"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C13") (unit 1)))))
+(wire (pts (xy 139.70 179.07) (xy 139.70 176.53)) (stroke (width 0) (type default)) (uuid "eb9faaa0-478d-532b-8db9-81c1e198a2d8"))
+(global_label "+5V" (shape passive) (at 139.70 176.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1faa8c97-cccc-5dbc-9600-c673d264770f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 139.70 176.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 139.70 186.69) (xy 139.70 189.23)) (stroke (width 0) (type default)) (uuid "e1def570-0a05-5e5a-9bd7-8b03ac72c54d"))
+(symbol (lib_id "power:GND") (at 139.70 189.23 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "85b7ffd2-0ac0-566b-8735-7b899cdc6176")
+(property "Reference" "#PWR220" (at 142.24 187.96 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 138.20 194.23 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 139.70 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 139.70 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 139.70 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "ebccb603-04fb-512a-97f1-401763d67b2a"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR220") (unit 1)))))
+(symbol (lib_id "Device:R") (at 162.56 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "a89221fe-2539-528e-b5dd-2e51d9b876f7")
+(property "Reference" "R9" (at 165.10 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "220k" (at 165.10 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 162.56 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 162.56 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 162.56 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C22961" (at 162.56 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "df86d5d7-f4f9-5f03-b501-33e85ff23684"))
+(pin "2" (uuid "932b38a3-83ba-525a-9106-45a0bd8fa40e"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R9") (unit 1)))))
+(wire (pts (xy 162.56 179.07) (xy 162.56 176.53)) (stroke (width 0) (type default)) (uuid "d7a68c2b-1f79-551c-8ce5-22f7b36a361b"))
+(global_label "+3V3" (shape passive) (at 162.56 176.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a26e7ff9-a3cd-5cf1-9e87-01ca6515ab1e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 176.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 162.56 186.69) (xy 162.56 189.23)) (stroke (width 0) (type default)) (uuid "7240c5ee-3b84-5bca-b997-8a5add9c8922"))
+(global_label "MODEM_G" (shape passive) (at 162.56 189.23 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1a7c0804-b236-561b-9552-72b610e23b07") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 162.56 189.23 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:R") (at 185.42 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "bafe3153-2f9e-5509-a6c6-2cd5cd9658f4")
+(property "Reference" "R10" (at 187.96 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "22k" (at 187.96 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 185.42 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 185.42 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 185.42 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C31850" (at 185.42 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "cbc49f12-6811-5a89-8c4c-7e5976f8c0f3"))
+(pin "2" (uuid "b42ec675-a50b-5a31-98c3-b45c71df5f13"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R10") (unit 1)))))
+(wire (pts (xy 185.42 179.07) (xy 185.42 176.53)) (stroke (width 0) (type default)) (uuid "232fc81c-ad7e-5626-a496-1ce6b9159807"))
+(global_label "MODEM_G" (shape passive) (at 185.42 176.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "afea6243-147c-58b6-b304-edca754e949d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 185.42 176.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 185.42 186.69) (xy 185.42 189.23)) (stroke (width 0) (type default)) (uuid "3cff8f6b-8dec-557a-98f8-4c48feda98e6"))
+(global_label "MODEM_GD" (shape passive) (at 185.42 189.23 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0fb4a897-54df-51bf-9096-80911aa11a24") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 185.42 189.23 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:C") (at 208.28 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3ef766f2-b089-5069-b216-204acb2b663a")
+(property "Reference" "C14" (at 210.82 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100n 50V" (at 210.82 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 208.28 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 208.28 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 208.28 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C14663" (at 208.28 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9be7bdfd-31b7-5590-9fc5-0fdd8d394aa3"))
+(pin "2" (uuid "21f0f09b-155e-5ca3-8010-a9cf95b5f3cb"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "C14") (unit 1)))))
+(wire (pts (xy 208.28 179.07) (xy 208.28 176.53)) (stroke (width 0) (type default)) (uuid "8df8b8ba-c5de-53b0-a9bc-a5ab7bc0d1c9"))
+(global_label "+3V3_MODEM" (shape passive) (at 208.28 176.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "572104a0-4dfa-58cb-b51b-0deb28215385") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 176.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 208.28 186.69) (xy 208.28 189.23)) (stroke (width 0) (type default)) (uuid "e287480d-0b16-5b86-9903-5424ed35233d"))
+(global_label "MODEM_G" (shape passive) (at 208.28 189.23 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "01f94da2-fdfa-548b-b410-72cf7b6c02ba") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 189.23 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Device:R") (at 231.14 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2de0393d-ae38-5a80-b08a-23e31954867b")
+(property "Reference" "R11" (at 233.68 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100k" (at 233.68 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 231.14 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 231.14 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 231.14 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C25803" (at 231.14 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "94f0ec8a-8c4d-5843-abbf-1347dd1258c9"))
+(pin "2" (uuid "a2a6bd58-e4fc-5ccd-ae51-33b099ad14f6"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "R11") (unit 1)))))
+(wire (pts (xy 231.14 179.07) (xy 231.14 176.53)) (stroke (width 0) (type default)) (uuid "b118709c-4d66-558f-823e-cbe748100bb4"))
+(global_label "MODEM_PWR_EN" (shape passive) (at 231.14 176.53 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9c44a7ec-9dba-558a-9e4c-dcbca9572bfe") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 231.14 176.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 231.14 186.69) (xy 231.14 189.23)) (stroke (width 0) (type default)) (uuid "86656be6-c75d-521c-8526-6ccecd16e5a9"))
+(symbol (lib_id "power:GND") (at 231.14 189.23 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "11121cbf-a861-5042-a96a-38bd5b35d4b6")
+(property "Reference" "#PWR221" (at 233.68 187.96 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 229.64 194.23 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 231.14 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 231.14 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 231.14 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "8d56194e-1a0a-5d70-b790-3b53d43b9a87"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR221") (unit 1)))))
+(symbol (lib_id "Transistor_FET:AO3401A") (at 269.24 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "0979c9be-cb45-5f30-aa9b-2d7c57d59b76")
+(property "Reference" "Q1" (at 275.59 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "AO3401A" (at 275.59 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 269.24 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 269.24 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 269.24 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C15127" (at 269.24 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "21b0fdbb-5ba7-59f6-8903-e0d7aaeab0ad"))
+(pin "2" (uuid "af606935-a6c5-5aaa-b417-6c70f8626b6c"))
+(pin "3" (uuid "12cc0dcc-e7c9-59d2-9ef5-6a443240da14"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "Q1") (unit 1)))))
+(wire (pts (xy 264.16 182.88) (xy 261.62 182.88)) (stroke (width 0) (type default)) (uuid "b70fb7db-5f32-5069-a77c-03718c00e056"))
+(global_label "MODEM_G" (shape passive) (at 261.62 182.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5d92f707-8c7a-5dc2-8601-38f5b905bed3") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 261.62 182.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 271.78 187.96) (xy 271.78 190.50)) (stroke (width 0) (type default)) (uuid "3b594ed6-7480-5e42-825d-889c5ec81f9c"))
+(global_label "+3V3" (shape passive) (at 271.78 190.50 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d4c1b641-9ed3-5093-ab76-7753f084d109") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 271.78 177.80) (xy 271.78 175.26)) (stroke (width 0) (type default)) (uuid "4d949b0d-d319-591c-9d38-7f5a0e830b63"))
+(global_label "+3V3_MODEM" (shape passive) (at 271.78 175.26 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "de8c9c20-7573-56b5-bd7f-30e425d40986") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 271.78 175.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Transistor_FET:AO3401A") (at 309.88 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "86939806-9459-54a5-97bd-43f216058f6c")
+(property "Reference" "Q2" (at 316.23 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "AO3401A" (at 316.23 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 309.88 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 309.88 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 309.88 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C15127" (at 309.88 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "75f1a04c-cae6-5ad1-896c-b14c088622e8"))
+(pin "2" (uuid "01f4d5c0-44cb-552b-9b96-dade15f9d5e8"))
+(pin "3" (uuid "ade2b0d5-a979-5f75-9c5f-095d3b94c8b3"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "Q2") (unit 1)))))
+(wire (pts (xy 304.80 182.88) (xy 302.26 182.88)) (stroke (width 0) (type default)) (uuid "e1fb5451-5435-5a12-838f-ce28b1f8e97d"))
+(global_label "MODEM_G" (shape passive) (at 302.26 182.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9c9370a6-31cf-54d3-9241-ce0a5e608bec") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 302.26 182.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 312.42 187.96) (xy 312.42 190.50)) (stroke (width 0) (type default)) (uuid "44fa51ad-a678-5800-93ea-e49baee4ac5a"))
+(global_label "+3V3" (shape passive) (at 312.42 190.50 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3eecf474-4bda-5462-a06a-3e9de513c212") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 312.42 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 312.42 177.80) (xy 312.42 175.26)) (stroke (width 0) (type default)) (uuid "bda92111-3019-5804-aa84-f061ab9ed4d6"))
+(global_label "+3V3_MODEM" (shape passive) (at 312.42 175.26 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ecc154cf-0676-5da3-9b82-3038ee7a4c14") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 312.42 175.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Transistor_FET:2N7002") (at 350.52 182.88 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "58b3dc5d-3f8a-5c98-a38c-d9cc943ac88a")
+(property "Reference" "Q3" (at 356.87 181.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "2N7002" (at 356.87 184.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 350.52 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 350.52 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 350.52 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C8545" (at 350.52 182.88 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "ad2b1554-5919-571b-967f-bbd3854b7027"))
+(pin "2" (uuid "b4538415-7b1f-59c5-a57a-5eeec1308192"))
+(pin "3" (uuid "2857daba-f4e7-595a-a97f-0e686bcd7d6a"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "Q3") (unit 1)))))
+(wire (pts (xy 345.44 182.88) (xy 342.90 182.88)) (stroke (width 0) (type default)) (uuid "510c894a-ac5f-5e0c-bf40-b468cc8793eb"))
+(global_label "MODEM_PWR_EN" (shape passive) (at 342.90 182.88 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "541ea30b-3b47-5a0c-bb37-9b0b909a7e91") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 342.90 182.88 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 353.06 187.96) (xy 353.06 190.50)) (stroke (width 0) (type default)) (uuid "62d45120-317b-5401-b9c0-f907666ba5f0"))
+(symbol (lib_id "power:GND") (at 353.06 190.50 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "bc6d6a41-a8ce-593b-a67e-e8664e364a68")
+(property "Reference" "#PWR222" (at 355.60 189.23 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 351.56 195.50 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 353.06 190.50 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 353.06 190.50 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 353.06 190.50 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "50cc0030-bbbe-56b2-843c-f6120494a397"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR222") (unit 1)))))
+(wire (pts (xy 353.06 177.80) (xy 353.06 175.26)) (stroke (width 0) (type default)) (uuid "00310f54-2dfe-5ab5-b830-95a0346479d4"))
+(global_label "MODEM_GD" (shape passive) (at 353.06 175.26 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ee32ba95-2f18-56e9-8669-0fbb8ad0f9d1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 353.06 175.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 35.56 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "701d5c14-273c-5d4b-becb-c1dbac927e85")
+(property "Reference" "TP1" (at 38.10 237.49 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 38.10 240.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 35.56 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 35.56 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 35.56 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "cc58baaf-30fa-52ba-a6bd-133190e95b1d"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "TP1") (unit 1)))))
+(wire (pts (xy 35.56 238.76) (xy 35.56 241.30)) (stroke (width 0) (type default)) (uuid "1f7775b7-7bdb-55c1-870b-92694614baf7"))
+(global_label "+12V_P" (shape passive) (at 35.56 241.30 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dcc66a46-2974-5b13-834e-f725fa741944") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 35.56 241.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 60.96 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "ce6f8163-c9d6-5244-a15a-3a2879634dc2")
+(property "Reference" "TP2" (at 63.50 237.49 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 63.50 240.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 60.96 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 60.96 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 60.96 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "5e672627-3fd9-5266-ac6b-8da9f5ad9dda"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "TP2") (unit 1)))))
+(wire (pts (xy 60.96 238.76) (xy 60.96 241.30)) (stroke (width 0) (type default)) (uuid "088a9cd3-506b-52ec-95cb-ad2852f760ed"))
+(global_label "+3V3" (shape passive) (at 60.96 241.30 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1754f868-410d-5401-aa23-75c46eab1654") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 60.96 241.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 86.36 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "bb72b6e7-c7c4-5826-a985-b6a88e899673")
+(property "Reference" "TP3" (at 88.90 237.49 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 88.90 240.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 86.36 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 86.36 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 86.36 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "30877ea9-4060-5ebf-a4de-136264175ced"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "TP3") (unit 1)))))
+(wire (pts (xy 86.36 238.76) (xy 86.36 241.30)) (stroke (width 0) (type default)) (uuid "6e80f59b-e250-50d3-87ee-99923011d1ec"))
+(global_label "+5V" (shape passive) (at 86.36 241.30 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9b0e3763-3ad6-5275-a7cc-e42c7544fa75") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 86.36 241.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 111.76 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "981f5ba8-77ce-5b97-8899-f72da81ddc93")
+(property "Reference" "TP4" (at 114.30 237.49 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 114.30 240.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 111.76 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 111.76 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 111.76 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9b7a3180-e14f-54ca-b3a1-fd20fba004d2"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "TP4") (unit 1)))))
+(wire (pts (xy 111.76 238.76) (xy 111.76 241.30)) (stroke (width 0) (type default)) (uuid "0221c686-6481-5145-a9cc-f45bee9ab8f8"))
+(global_label "+3V3_MODEM" (shape passive) (at 111.76 241.30 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "039d58f9-f127-56ef-bfa4-2d2b06f2291a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 111.76 241.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 137.16 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e0dbe98b-1467-55ea-be39-28a9b3701bbd")
+(property "Reference" "TP5" (at 139.70 237.49 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 139.70 240.03 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 137.16 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 137.16 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 137.16 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "b3274a51-a776-5ca2-9ec6-c7a16b1aa005"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "TP5") (unit 1)))))
+(wire (pts (xy 137.16 238.76) (xy 137.16 241.30)) (stroke (width 0) (type default)) (uuid "eedf8962-baba-5e90-bfef-3d7b0c173de6"))
+(symbol (lib_id "power:GND") (at 137.16 241.30 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "3515e2a9-9fc4-5800-b4e2-752e2ab8b92b")
+(property "Reference" "#PWR223" (at 139.70 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "GND" (at 135.66 246.30 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 137.16 241.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 137.16 241.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 137.16 241.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9733af09-74fa-59ac-a7b5-ab5121b61f70"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#PWR223") (unit 1)))))
+(symbol (lib_id "power:PWR_FLAG") (at 177.80 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e5ad7a8c-42d5-569f-b413-64a62e1e587f")
+(property "Reference" "#FLG01" (at 180.34 237.49 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "PWR_FLAG" (at 176.30 243.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Footprint" "" (at 177.80 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 177.80 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 177.80 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "143dbedc-ca08-5781-8b79-dbf144c67f08"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#FLG01") (unit 1)))))
+(global_label "+12V_F" (shape passive) (at 177.80 238.76 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1f154f75-25fc-5299-a1e2-c70e9274ea1c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.80 238.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "power:PWR_FLAG") (at 203.20 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "be8ba3a3-35d1-59c6-a9df-3c515d3fa01d")
+(property "Reference" "#FLG02" (at 205.74 237.49 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "PWR_FLAG" (at 201.70 243.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Footprint" "" (at 203.20 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 203.20 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 203.20 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "5749c9a1-896e-58f0-8daa-04e9f1df6273"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#FLG02") (unit 1)))))
+(global_label "+12V_P" (shape passive) (at 203.20 238.76 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "482fd3f6-00b2-57c8-b2f1-0373a369619a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 203.20 238.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "power:PWR_FLAG") (at 228.60 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "fc5ca05d-7987-5e50-9eb8-2a76dae49449")
+(property "Reference" "#FLG03" (at 231.14 237.49 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "PWR_FLAG" (at 227.10 243.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Footprint" "" (at 228.60 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 228.60 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 228.60 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "fc724ccc-e750-572d-bf5e-6aecb80fe1c3"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#FLG03") (unit 1)))))
+(global_label "GND" (shape passive) (at 228.60 238.76 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "69d1f485-c592-5927-9e5c-999013fef981") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 228.60 238.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "power:PWR_FLAG") (at 254.00 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "b54255bd-250e-55cd-a9c1-b6f9c7dac3d8")
+(property "Reference" "#FLG04" (at 256.54 237.49 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "PWR_FLAG" (at 252.50 243.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Footprint" "" (at 254.00 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 254.00 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 254.00 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "c22b289b-e88f-56f8-9411-b82600a146c7"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#FLG04") (unit 1)))))
+(global_label "+3V3" (shape passive) (at 254.00 238.76 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9a9a84b0-1679-5a11-a68f-acaae585a41b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 254.00 238.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "power:PWR_FLAG") (at 279.40 238.76 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "61c567a8-77e4-50de-9217-b88267f04a9a")
+(property "Reference" "#FLG05" (at 281.94 237.49 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Value" "PWR_FLAG" (at 277.90 243.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Footprint" "" (at 279.40 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 279.40 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 279.40 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "55853a4a-7dbf-5bd9-aed4-5401e020a63b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/30c9cb5a-7fd1-5cfa-b648-0a167f0721e6" (reference "#FLG05") (unit 1)))))
+(global_label "+3V3_MODEM" (shape passive) (at 279.40 238.76 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "3c3dc4d6-202b-5abb-945b-93c0fbe2ffaa") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 279.40 238.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(text "+12V_IN (M67 B+) > PTC > TVS > reverse Schottky > +12V_P. The car fuse is 20 A, so the board has its own." (exclude_from_sim no) (at 12.7 262 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "a8bc513d-9f61-572e-986f-ca8fd4c02a3d"))
+(text "SMCJ24CA clamps at 38.9 V: buck rated 60 V, 5 V LDO survives 45 V transients." (exclude_from_sim no) (at 12.7 266 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "5b89778a-0b98-5fd5-922f-75e63e5d8c8c"))
+(text "Buck 3.31 V, about 485 kHz (RT 200k). Starts at about 6.3 V, stops at about 4.7 V." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "3e3c9bc6-ed94-5c6e-b955-84d60228b72a"))
+(text "Compensation: 10k + 22n, 100p, computed for about 100 uF effective. TO VERIFY on the bench." (exclude_from_sim no) (at 12.7 274 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "0a176fcb-31d0-5090-97f4-a033b278bf69"))
+(text "5 V LDO always on, 15 uA: it only feeds the CAN transceiver." (exclude_from_sim no) (at 12.7 278 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "b917308b-cdac-5555-ba62-bcbed2c963ca"))
+(text "Modem switch: two AO3401A in parallel, off by default, gate slope set by R 22k and C 100n (about 1 V/ms)." (exclude_from_sim no) (at 12.7 282 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "67196127-f94b-5719-b4d9-27acf937947d"))
+)
