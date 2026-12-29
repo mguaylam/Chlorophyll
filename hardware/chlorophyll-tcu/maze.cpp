@@ -2,6 +2,7 @@
 // stdin, in units of 0.1 mm:  W H clearance viaRadius
 //   R x1 y1 x2 y2 layerMask net   pad (net -1: obstacle)        K x y r          no copper within r of a point
 //   S x1 y1 x2 y2 layerMask       slow area (power pour)        P net x1 y1 x2 y2   plane rectangle, X = hole in it
+//   G net net                      pair: keep the two lines side by side
 //   C net width nPads (x1 y1 x2 y2 mask)*       connect the pads       V net width x1 y1 x2 y2 mask   pad to plane, by a via
 // stdout: T conn layer x1 y1 x2 y2 | O conn x y | F conn (failed)
 #include <bits/stdc++.h>
@@ -20,7 +21,7 @@ template<class F> void nearSeg(const Seg& s, double r, F f) {
     for (int y = max(0., ceil(min(s.y1, s.y2) - r)); y <= min(H - 1., floor(max(s.y1, s.y2) + r)); y++) for (int x = max(0., ceil(min(s.x1, s.x2) - r)); x <= min(W - 1., floor(max(s.x1, s.x2) + r)); x++) {
         double vx = s.x2 - s.x1, vy = s.y2 - s.y1, n = vx * vx + vy * vy, t = n ? clamp(((x - s.x1) * vx + (y - s.y1) * vy) / n, 0., 1.) : 0, dx = x - s.x1 - t * vx, dy = y - s.y1 - t * vy;
         if (dx * dx + dy * dy < r * r - 1e-6) f(x, y); } }
-vector<float> hist, histV;
+vector<float> hist, histV; map<int,int> mate;
 bool route(int ci, double pres) {
     Conn& c = cs[ci]; int N = 2 * W * H; double hw = c.w / 2, e = 0.12;
     vector<uint8_t> hard(N), hv(W * H), slo(N); vector<float> occ(N), ov(W * H);
@@ -41,7 +42,8 @@ bool route(int ci, double pres) {
         if (!same) for (auto& s : rt[o].s) {
             nearSeg(s, cs[o].w / 2 + hw + CL + e, [&](int x, int y) { occ[id(s.l, x, y)] = 1; });
             nearSeg(s, cs[o].w / 2 + VR + CL + e, [&](int x, int y) { ov[y * W + x] = max(ov[y * W + x], 1.f); }); } }
-    vector<uint8_t> goalV;
+    vector<uint8_t> goalV, by(N);                          // a pair: cheaper next to the other line
+    if (mate.count(c.net)) for (size_t o = 0; o < cs.size(); o++) if (cs[o].net == mate[c.net]) for (auto& s : rt[o].s) nearSeg(s, 5.5, [&](int x, int y) { by[id(s.l, x, y)] = 1; });
     if (c.plane) { goalV.assign(W * H, 0);
         for (auto& p : planes) if (p.net == c.net) for (int y = max(0., p.b); y <= min(H - 1., p.d); y++) for (int x = max(0., p.a); x <= min(W - 1., p.c); x++) goalV[y * W + x] = 1;
         for (auto& p : holes) if (p.net == c.net) for (int y = max(0., p.b); y <= min(H - 1., p.d); y++) for (int x = max(0., p.a); x <= min(W - 1., p.c); x++) goalV[y * W + x] = 0; }
@@ -60,7 +62,7 @@ bool route(int ci, double pres) {
             int l = u / (W * H), y = u / W % H, x = u % W;
             for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) {
                 int X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; int v = id(l, X, Y); if (hard[v]) continue;
-                double k = (dx && dy ? 14.2 : 10) * (slo[v] ? 4 : 1); if (occ[v] > 0) k += 10 * pres * (1 + hist[v]); int nd = d + (int)k; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; q.push({nd, v}); } }
+                double k = (dx && dy ? 14.2 : 10) * (slo[v] ? 4 : 1) * (by[v] ? 0.4 : 1); if (occ[v] > 0) k += 10 * pres * (1 + hist[v]); int nd = d + (int)k; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; q.push({nd, v}); } }
             int g = y * W + x;
             if (!hv[g]) { double k = 120; if (ov[g] > 0) k += 60 * pres * (1 + histV[g]);
                 bool near = false; for (int s = 0, t = u; s < 8 && prev[t] >= 0; s++, t = prev[t]) near |= t / (W * H) != prev[t] / (W * H);      // two vias too close
@@ -94,6 +96,7 @@ int main() {
     while (cin >> k) { Rc r{}; 
         if (k == "R") { cin >> r.a >> r.b >> r.c >> r.d >> r.m >> r.net; pads.push_back(r); }
         else if (k == "K") { array<double,3> a; cin >> a[0] >> a[1] >> a[2]; keep.push_back(a); }
+        else if (k == "G") { int a, b; cin >> a >> b; mate[a] = b; mate[b] = a; }
         else if (k == "S") { cin >> r.a >> r.b >> r.c >> r.d >> r.m; slow.push_back(r); }
         else if (k == "P" || k == "X") { cin >> r.net >> r.a >> r.b >> r.c >> r.d; (k == "P" ? planes : holes).push_back(r); }
         else { Conn c; c.plane = k == "V"; int n = 1; cin >> c.net >> c.w; if (!c.plane) cin >> n; while (n--) { cin >> r.a >> r.b >> r.c >> r.d >> r.m; c.pads.push_back(r); } cs.push_back(c); } }

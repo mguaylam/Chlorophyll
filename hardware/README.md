@@ -36,6 +36,25 @@ board: stop using it once routing starts in KiCad.
   It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture).
 - The script reports parts that overlap, sit on a post, or are too tall for their zone.
 
+### Routing review, 2026-12-29
+
+Done with KiCad's data and the TI and NXP datasheets, not by an electronics engineer and
+not on a real board.
+
+| Found | Change |
+|---|---|
+| Buck converter: VIN pin and C5 on an island of copper, fed by 2 vias only | C3, C4, C5 turned; one 12 V area up to the VIN pin. The script now reports split power areas |
+| Ground pads of the power parts held by thin spokes | Full contact for the regulators, the input diodes and the large capacitors |
+| R5 (RT) had its far pad towards the pin | Turned: 1.3 mm of track |
+| USB D+ and D− on different layers | Side by side: 120.5 and 122.6 mm, 2 vias each |
+| CAN: jumper JP1 20 mm away from R18, a stub on CAN L | Moved next to R18: CAN H 18.3 mm, CAN L 18.1 mm |
+| C1 (12 V measurement) far from the ESP32 | Moved next to its pin |
+| 12 V input: 3 vias under M67 | 5 vias |
+| SIM holder across the door opening | Turned 90°, same way as the original |
+
+TJA1043 checked against NXP Rev. 7.0: pin numbers, 3.3 V on VIO (2.8 V minimum), WAKE to
+ground. Accepted for now: signals on the back cross the gaps between the In2 power areas.
+
 ## Choices worth a second look
 
 - **1.0 mm board**: like the original. Hirose specifies M67 and M68 for 1.6 mm (M68: ± 0.2).
@@ -53,8 +72,7 @@ board: stop using it once routing starts in KiCad.
 - [x] M67: footprint from the Hirose drawing
 - [x] mini PCIe socket and SIM holder: footprints against the TE and Same Sky drawings
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
-- [ ] Review of the routing by a person: buck converter loop, modem current path, CAN and USB pairs
-      (D+ and D− are routed separately, for 12 Mbit/s only)
+- [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
 - [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation
