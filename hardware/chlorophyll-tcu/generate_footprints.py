@@ -2,7 +2,8 @@
 """Write the project footprints in Chlorophyll.pretty. Dimensions come from the maker drawings.
 
 Connectors: origin = centre of the lead row, vehicle side towards +y, seen from the component side.
-Modem socket: KiCad's own footprint plus the two card screw holes.
+Modem socket: KiCad's own footprint plus the two card screw holes. The card itself is drawn on
+F.Fab but is not a courtyard: low parts may sit under it.
 """
 from pathlib import Path
 
@@ -59,7 +60,7 @@ order = [n for k in range(20, 0, -1) for n in (k, k + 20)]
 x = {n: -21.45 + 1.1 * i for i, n in enumerate(order)}
 write("Hirose_GT25H2-40DP-2.2H", "Hirose GT25H2-40DP-2.2H(10), 40-pin right-angle, drawing EDC-361742-10-00. Hirose recommends a 1.6 mm PCB.",
       [smd(n, x[n], 0, 0.75, 3.6) for n in order]
-      + [p for sx in (-25.765, 25.765) for p in (tht("", sx, 10.7, 2, 7.4, 1.2), tht("", sx, 8.55, 2, 2, 1.2), tht("", sx, 12.85, 2, 2, 1.2))]
+      + [p for sx in (-25.765, 25.765) for p in (tht("MP", sx, 10.7, 2, 7.4, 1.2), tht("MP", sx, 8.55, 2, 2, 1.2), tht("MP", sx, 12.85, 2, 2, 1.2))]
       + [rect(-25.05, 2.35, 25.05, 18.7, "F.Fab", 0.1), rect(-27.6, -2.05, 27.6, 18.95, "F.CrtYd", 0.05), dot(x[1], -2.4)]
       + edge(28.5, 15.525), -3.5, 6)
 
@@ -68,5 +69,5 @@ s = Path("/usr/share/kicad/footprints/Connector_PCBEdge.pretty/BUS_PCI_Express_M
 assert s.endswith(")")
 s = s.replace('"BUS_PCI_Express_Mini"', '"MiniPCIe_TE_1775838-2_FullCard"')
 extra = [hole(sx, -48.05, 2.2) for sx in (-12.1, 12.1)]
-extra += [rect(-15.5, -50.8, 15.5, -4, "F.Fab", 0.1), rect(-15.75, -51.05, 15.75, -5.4, "F.CrtYd", 0.05)]
+extra += [rect(-15.5, -50.8, 15.5, -4, "F.Fab", 0.1), rect(-15.75, -51.05, 15.75, -5.4, "Dwgs.User", 0.1)]
 (OUT / "MiniPCIe_TE_1775838-2_FullCard.kicad_mod").write_text(s[:-1] + "\n".join(extra) + "\n)\n")

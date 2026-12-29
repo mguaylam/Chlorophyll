@@ -3,8 +3,8 @@
 KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schematic:
 [chlorophyll-tcu.pdf](chlorophyll-tcu/chlorophyll-tcu.pdf). Parts: [bom.csv](chlorophyll-tcu/bom.csv).
 
-> **Draft: not reviewed by anyone else, not simulated, nothing built.** Schematic only,
-> no PCB layout yet.
+> **Draft: not reviewed by anyone else, not simulated, nothing built.** The PCB has the
+> outline, the holes and a first placement. **No tracks yet: do not order it.**
 
 | Sheet | Content |
 |---|---|
@@ -21,6 +21,19 @@ the modem socket with its two card screw holes. M67 and M68 were checked by plac
 Hirose 3D models on them: every lead lands on its pad, every leg goes through its hole.
 M113 (not fitted) has no footprint yet.
 
+## PCB placement
+
+`generate_board.py` writes `chlorophyll-tcu.kicad_pcb` from the netlist: outline, holes,
+connectors at the measured positions, all parts on the component side. It **overwrites** the
+board: stop using it once routing starts in KiCad.
+
+- **Stack-up**: 1.0 mm, 4 layers `[PROPOSAL]`.
+- **Case posts**: no part and no copper within 4.6 mm of the six large holes.
+- **Height limits**, estimated from the case photos: 2 mm for X 22 to 50, 3 mm for X 50 to
+  70 `[TO MEASURE: case]`. Under the modem card: 1.2 mm.
+- **ESP32-S3**: antenna end at the right edge, between the case inserts.
+- The script reports parts that overlap, sit on a post, or are too tall for their zone.
+
 ## Choices worth a second look
 
 - **1.0 mm board**: like the original. Hirose specifies M67 and M68 for 1.6 mm (M68: ± 0.2).
@@ -32,11 +45,12 @@ M113 (not fitted) has no footprint yet.
   each, plus US$9.71 setup and stencil `[TO CONFIRM: quote]`. Parts, boards and shipping excluded.
   Stock and prices read through jlcsearch.tscircuit.com on 2026-12-29.
 
-## Before the layout
+## Before ordering
 
 - [x] M68 (`GT17HN-16DP-2H`): drawing, pad numbers, footprint
 - [x] M67: footprint from the Hirose drawing
 - [x] mini PCIe socket and SIM holder: footprints against the TE and Same Sky drawings
+- [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] TJA1043T: read the NXP datasheet (sleep with VCC present, wake reported on RXD)

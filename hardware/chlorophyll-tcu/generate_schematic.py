@@ -38,7 +38,7 @@ m67 = lambda ns: [(hirose(n), f"N{n}" + (f" {M67SIG[n]}" if n in M67SIG else "")
 M68SIG = {41: "U_VOICE", 42: "VOICE_GND", 46: "MFR", 47: "VBUS", 48: "D-", 49: "D_VOICE", 55: "GND", 56: "D+", 57: "SHELL"}
 m68 = lambda ns: [("SH" if n == 57 else n - 40, f"{n}" + (f" {M68SIG[n]}" if n in M68SIG else ""), "passive") for n in ns]
 CUSTOM = {
-    "M67_GT25H2-40DP": box_symbol("M67_GT25H2-40DP", "J", m67(range(1, 21)), m67(range(21, 41)), 35.56,
+    "M67_GT25H2-40DP": box_symbol("M67_GT25H2-40DP", "J", m67(range(1, 21)), m67(range(21, 41)) + [("MP", "MP", "passive")], 35.56,
         "Vehicle connector. Pin numbers are Hirose pads, N-names are Nissan terminals"),
     "M68_GT17HN-16DP": box_symbol("M68_GT17HN-16DP", "J", m68(range(41, 49)), m68(range(49, 58)), 35.56,
         "Navi USB connector. Pin numbers are Hirose pads, names are Nissan terminals"),
@@ -181,7 +181,7 @@ sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H, CAN_L and TXD isolate the block for bring-up.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
     "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57."])
-nets67 = {hirose(1): "+12V_IN", hirose(2): "GND", hirose(3): "ACC_12V", hirose(4): "IGN_12V", hirose(9): "BUS_CANH", hirose(10): "BUS_CANL", hirose(11): "EV_ACT_12V"}
+nets67 = {hirose(1): "+12V_IN", hirose(2): "GND", hirose(3): "ACC_12V", hirose(4): "IGN_12V", hirose(9): "BUS_CANH", hirose(10): "BUS_CANL", hirose(11): "EV_ACT_12V", "MP": "GND"}
 part("vehicle", "J1", "M67", 30, 38, nets67)
 part("vehicle", "J2", "M68", 30, 78, {7: "USB_VBUS", 8: "USB_BUS_DN", 15: "GND", 16: "USB_BUS_DP", "SH": "USB_SHELL"})
 part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD", 2: "GND", 3: "+5V", 4: "CAN_RXD", 5: "+3V3", 6: "CAN_EN", 8: "CAN_ERR_N", 9: "GND", 10: "+12V_P", 12: "CAN_L", 13: "CAN_H", 14: "CAN_STB_N"})
