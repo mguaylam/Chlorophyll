@@ -15,12 +15,34 @@ redesigning the board.
 | MCU | ESP32-S3-WROOM-1 **N8** or N16, soldered | Native USB OTG (Phase 2), TWAI/CAN, deep sleep. Without PSRAM it is rated to 85 °C, against 65 °C for the N16R8 `[VERIFIED: Espressif datasheet]` | Proposal |
 | LTE modem | **SIM7600G-H mini PCIe**, or SIM7600NA-H for B71 | 50.8 × 31 mm card with UART on the edge connector, so the MCU's USB stays free for the navi | Proposal, bench test first |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
-| CAN transceiver | TCAN1043A-Q1 | Sleep, bus wake and INH, like the original TJA1041AT | Proposal |
+| CAN transceiver | TJA1043T (SO-14), or TCAN1043A-Q1 | Sleep and bus wake, like the original TJA1041AT. The TCAN1043A-Q1 was pre-order only at JLCPCB on 2026-12-29 | Proposal `[TO CONFIRM: JLCPCB stock]` |
+| Navi USB connector | Hirose `GT17HN-16DP-2H(55)` or `(56)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal `[TO CONFIRM: drawing against the original]` |
+| Cellular antenna | New LTE antenna on the modem card; M113 footprint kept, unpopulated | `GT16C-1P-H` had no stock at authorized distributors on 2026-12-29 | Proposal |
 | 12 V output | Protected high-side driver, off by default | Pin 11 activation hypothesis | Proposal |
 | Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump | `[TBD: automotive-rated buck, TVS]` |
 
 Nothing has been bought. **Order of work**: test-fit the connector, validate
 network and standby current on the bench with bought modules, then order the PCB.
+
+### One board, three functions, split assembly
+
+CAN, navi USB and cellular are all designed into the **first** board. Unused parts can
+stay unpopulated. The goal is the lowest cost with the least soldering risk:
+
+| Who | What |
+|---|---|
+| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, protections, ESP32-S3 module, mini PCIe socket, SIM holder |
+| By hand | M67, M68, optionally M113 |
+| Plugged in | LTE modem card and its antenna |
+
+- **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds
+  height, contacts exposed to vibration, and a regulator, USB bridge and LED that draw
+  standby current.
+- All factory parts go on the top side: two-sided assembly needs the dearer Standard tier.
+- Test points and series jumpers on 3.3 V, modem supply, CAN, USB and the 12 V output,
+  so each block can be brought up separately.
+- USB VBUS direction must be measured before the schematic is frozen, see
+  [pinout.md](pinout.md). Never feed VBUS from this board by default.
 
 ### Modem electrical notes
 
