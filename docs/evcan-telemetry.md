@@ -1,164 +1,237 @@
 # EV-CAN telemetry
 
 What the replacement TCU must **read** from the vehicle bus to fill the
-CARWINGS DATA (type 3) packet, and the candidate CAN frames to get it from.
+CARWINGS DATA (type 3) packet, which frames it must **send** to execute remote
+commands, and where each fact comes from.
 
-> **Provenance warning.** The upstream repos document the *server protocol
-> body*, not the raw EV-CAN frames the original TCU reads from the car. The
-> frame IDs and byte layouts below are harvested from community knowledge
-> (MyNissanLeaf CAN wiki, LeafSpy, open Leaf CAN-decoder projects). **None of
-> it is verified against this vehicle.** Treat this page as a checklist to
-> confirm with a CAN sniffer, not as settled fact. Every ID is
-> `[TO CONFIRM: community]` and every extraction is `[TO MEASURE: sniff]`.
+> **Two kinds of facts on this page.**
+> 1. *What the factory TCU consumes* — the signal list, value ranges and units
+>    the TCU's application processor actually uses, recovered from its firmware
+>    `[VERIFIED: decomp — S12 → baseband dispatcher @0xA03E74A0 and handlers
+>    0xA03F7AD8–0xA03F8AD8, SW 06.42R]`. This is the authoritative target list.
+> 2. *Which CAN frame carries each signal* — the raw identifiers live in the S12
+>    companion MCU, whose firmware is not available (see
+>    [stock-tcu-platform.md](stock-tcu-platform.md)), so they are taken from two
+>    public Leaf CAN sources and cross-checked: **OVMS** (`vehicle_nissanleaf`,
+>    commit `bdad08e7`, MIT) and **`leaf_can_bus_messages`** (`EV-can_AZE0.dbc`,
+>    `CAR-can_AZE0.dbc`, commit `6eca0f8d`, GPL-3.0). Marker `[TO CONFIRM: OVMS + DBC]`
+>    = both sources agree, `[TO CONFIRM: OVMS]` / `[TO CONFIRM: DBC]` = one source
+>    only, `[TBD]` = neither. **None of it is verified against this vehicle** —
+>    every row still carries `[TO MEASURE: listen-only sniff]` before use. Note
+>    that the two sources are partly cross-pollinated (several DBC signals are
+>    commented "From OVMS code"), so "both agree" is strong evidence, not
+>    independence.
 
 ## Bus access and parameters
 
-- Tap point: **M67 terminals 9 (EV CAN H) / 10 (EV CAN L)** at the TCU
-  connector `[VERIFIED: 2015 Leaf NAM SM, AV-538]`.
-- Bitrate: the Leaf EV-CAN is **500 kbit/s** `[TO CONFIRM: community —
-  verify by sniffing; the ESP32-S3 TWAI controller must be set to match]`.
-- The replacement should be **listen-only first** (TWAI in listen-only mode)
-  to characterize traffic before transmitting anything
-  (see [architecture.md](architecture.md)).
+- Tap point: **M67 terminals 9 (EV CAN H) / 10 (EV CAN L)** at the TCU connector
+  `[VERIFIED: 2015 Leaf NAM SM, AV-538]`. A third-party M67 (NAM) pin table
+  disagrees with the service manual (CAN on 6/7 and 26/27, pin 10 "Wake Up/Ign",
+  pin 11 mic ground) `[TO CONFIRM: nissanleaf.carhackingwiki.com]` — see the
+  conflict note in [pinout.md](pinout.md) and check with a multimeter first.
+- Bitrate: **500 kbit/s on both buses** `[TO CONFIRM: OVMS — CAN_SPEED_500KBPS
+  on CAN1 and CAN2; verify by sniffing; the ESP32-S3 TWAI controller must match]`.
+- The car has two buses: **EV-CAN** (battery, charger, VCM) and **CAR-CAN**
+  (BCM, dash, shifter). The factory TCU is wired to both: OVMS sends remote
+  commands on EV-CAN before MY2016 and on CAR-CAN from 2016, and for 2013–2016
+  cars it asks for the stock TCU to be **unplugged** (its code comment: the TCU
+  "will override the remote climate control CAN messages"); on models without a
+  TCU (Visia / US base "S") "remote climate support will just work"
+  `[TO CONFIRM: OVMS docs/index.rst:130–184 and vehicle_nissanleaf.cpp:2918–2923]`.
+  Whether M67 alone exposes CAR-CAN is `[TBD]`.
+- The replacement should be **listen-only first** (TWAI in listen-only mode) to
+  characterize traffic before transmitting anything (see
+  [architecture.md](architecture.md)).
 
-## Signals we need (target = GDC EV-info body)
+## Signals the factory TCU consumes (firmware-derived)
 
-These are the fields the type-3 body carries (see
-[protocol-server.md](protocol-server.md) and `tools/carwings`); each must be
-sourced from one or more CAN frames.
+The application processor never touches CAN: the S12 sends it a small message
+per signal (function code in `msg[2]`, value in `msg[4]` as u8 or `msg[4..5]` as
+little-endian u16). Each handler stores the value and its valid flag and raises
+an event to the EV apps. "Valid" is the range check the handler applies;
+"n/a" is the sentinel value it tests for `[VERIFIED: decomp @0xA03E74A0 +
+handlers]`.
 
-| GDC field | Meaning | Likely source |
+| Code | Firmware signal | Type | Valid | n/a | Unit / note | Handler |
+|---|---|---|---|---|---|---|
+| 0x01 | `chgSta` charge status | u8 | 0..3 | — | derived 4-state enum; raises an event | 0xA03F8A28 |
+| 0x02 | `vcmStatus` | u8 | 0 or 2 | — | VCM activation (0 = off, 2 = ready) | 0xA03F8988 |
+| 0x03 | `priAcDcm` remote A/C state | u8 | 0/1 | — | raises an event | 0xA03F88B0 |
+| 0x07 | `vcmShift` gear | u8 | 0..3 | — | P / R / N / D | 0xA03F8818 |
+| 0x08 | `chargeTime200v` | u16 | ≤ 0x7FE | 0x7FF | minutes | 0xA03F8734 |
+| 0x09 | `chargeTime100v` | u16 | ≤ 0x7FE | 0x7FF | minutes | 0xA03F8650 |
+| 0x0A | `acExpectSum` | u8 | ≤ 30 | — | A/C expected consumption (unit TBD) | 0xA03F8594 |
+| 0x0B | `lbCapr` remaining capacity | u16 | ≤ 300 | 0x3FF | raw × 80 Wh = remaining GIDs | 0xA03F84B0 |
+| 0x0C | `lbFullcap` full capacity | u16 | ≤ 50 | — | (raw + 250) × 80 Wh = full GIDs | 0xA03F83EC |
+| 0x0D | `lbSoh` state of health | u8 | ≤ 100 | 0x7F | % | 0xA03F8334 |
+| 0x0E | `lbSoc` state of charge | u16 | ≤ 1000 | 0x3FF | 1/10 % | 0xA03F8238 |
+| 0x0F | `evsest2` EVSE state | u8 | 0/1 | — | raises an event | 0xA03F8160 |
+| 0x10 | `acvoljudg` AC voltage judgement | u8 | ≤ 2 | — | 0 none / 1 = 100 V / 2 = 200 V | 0xA03F80C4 |
+| 0x11 | `qccondet` quick-charger connected | u8 | 0/1 | — | | 0xA03F802C |
+| 0x12 | `realCapSeg` capacity bars | u8 | ≤ 31 | — | remaining bars | 0xA03F7F90 |
+| 0x13 | `fullCapSeg` full bars | u8 | ≤ 31 | — | | 0xA03F7EF4 |
+| 0x14 | `ave ele cmp ac OFF` | u16 | ≤ 0x3FE | — | average consumption, A/C off | 0xA03F7E48 |
+| 0x15 | `ave ele cmp ac ON` | u16 | ≤ 0x3FE | — | average consumption, A/C on | 0xA03F7D9C |
+| 0x16 | `ChargeTime200v6kw` | u16 | ≤ 0x7FE | 0x7FF | minutes | 0xA03F7CB0 |
+| 0x17 | `ChargeOption` 6 kW OBC | u8 | 0/1 | — | | 0xA03F7C10 |
+| 0x18 | `heatingStartStopExist` | u8 | any | — | battery-heater remote start/stop supported | 0xA03F7B8C |
+| 0x1A | `heatingExist` | u8 | 0/1 | — | battery heater present | 0xA03F7AD8 |
+| 0x7F | CAN status | u8 | — | — | bit 0 = CAN active / inactive (event to the apps) | 0xA03F8AD8 |
+
+Mapped onto the GDC EV-info body in [stock-tcu-session.md](stock-tcu-session.md) / [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md);
+the mapping to GDC fields is direct for SOC / SOH / charge / A/C.
+
+## Signal → CAN frame (public sources, cross-checked)
+
+Bit expressions are given as OVMS code does (`d[n]` = byte n, masks/shifts on
+the raw frame); DBC signal names are from `EV-can_AZE0.dbc` / `CAR-can_AZE0.dbc`.
+All rows `[TO MEASURE: sniff]`.
+
+| Firmware signal | CAN ID (bus) | Extraction | Scale / sentinel | Source status |
+|---|---|---|---|---|
+| `lbCapr` | **0x5BC** (EV) | `d[0]<<2 \| d[1]>>6` (10 bits) — `LB_Remain_Capacity_GIDS` | 1 GID = 80 Wh; 1023 = n/a | `[TO CONFIRM: OVMS + DBC]` |
+| `lbSoc` | **0x55B** (EV) | `d[0]<<2 \| d[1]>>6` (10 bits) — `LB_SOC` | 0.1 %; 0x3FF = n/a | `[TO CONFIRM: OVMS + DBC]` |
+| `lbSoh` | **0x5BC** (EV) | `d[4]>>1` (7 bits) — `LB_Capacity_Deterioration_Rate` | % | `[TO CONFIRM: OVMS + DBC]` |
+| `realCapSeg` / `fullCapSeg` | **0x5BC** (EV) | mux = `d[4]&1`; bars = `d[2]>>4` (mux 0 remaining, mux 1 full) | AZE0: 0..15 → 0..12 display bars | `[TO CONFIRM: OVMS + DBC]` |
+| `chargeTime100v/200v/200v6kw` | **0x5BC** (EV) | mux `(d[5]<<3 \| d[6]>>5)&0x1F` (5 = 6 kW full, 8 = 200 V full, 11 = 100 V full; 18/21/24 = to 80 %); value `(d[6]<<8 \| d[7])&0x1FFF` | minutes; 0x1FFF = n/a. DBC field is 13-bit, the firmware's value 11-bit — the S12 narrows it | `[TO CONFIRM: OVMS + DBC]` |
+| `lbFullcap` | **0x5BC** (EV) | ZE0 formula `(d[1]&0x3F)<<4 \| d[2]>>4` → GIDs = raw + 250; **no full-GID signal on AZE0** — derive from the configured pack capacity or mux 1 | — | `[TO CONFIRM: OVMS — ZE0 branch only]`, AZE0 `[TBD]` |
+| `chgSta` | **0x390** (EV) charger status | `(d[5]>>1)&0x3F` — `OBC_Charge_Status` (1 idle/QC, 2 finished, 4 charging, 8/9 idle, 12 timer-wait); interruption flag on **0x1D4** `(d[6]>>7)==0` while charging | 6-bit status → the firmware's 0..3 is a derived enum | `[TO CONFIRM: OVMS + DBC]`, 0..3 mapping `[TBD]` |
+| `qccondet` | **0x390** (EV) | `d[4]&0x40` — `OBC_Flag_QC_Relay_On_Announcement` | 1 = connected | `[TO CONFIRM: OVMS + DBC]` |
+| `acvoljudg` | **0x390** (EV) | `(d[3]>>3)&3` — `OBC_Status_AC_Voltage` (0 none, 1 = 100 V, 2 = 200 V, 3 abnormal) | OVMS: value × 110 V | `[TO CONFIRM: OVMS + DBC]` |
+| `heatingExist` | **0x5C0** (EV) | `d[4]&1` — `LB_HEATEXIST` | 1 = heater present | `[TO CONFIRM: OVMS + DBC]` |
+| `heatingStartStopExist` | **0x5C0** (EV) | only heater "mail" request bits (`LB_Heating_Start/Stop_Send_Request`, `Batt_Heater_Mail_Send_Request`) and the heater's own request `d[1]&1`; "granted" bit is 0x50A `d[6]&0x20` per OVMS but 0x50B per the DBC | — | `[TBD]` (bit conflict OVMS vs DBC) |
+| `vcmStatus` | **0x50B** (EV) / **0x50A** (CAR, "identical on EV CAN and CAR CAN" per the DBC) | `VcmActivation` (big-endian in the DBC: 0x50B `17\|2@0` = `d[2]&3`; 0x50A `7\|2@0` = `d[0]>>6`) — `0 "NON"`, `2 "READY"` | matches the firmware's {0, 2} exactly | `[TO CONFIRM: DBC]` |
+| `vcmShift` | **0x421** (CAR) | `(d[0]>>3)&7` — `DashShifterPosition` (0/1 park, 2 reverse, 3 neutral, 4 drive) | park encoding differs between the sources (OVMS 0/1, DBC 1) | `[TO CONFIRM: OVMS + DBC]` |
+| `evsest2` | `[TBD]` — candidate **0x390** `d[3]&0x20` (AC relay → pilot) | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
+| `priAcDcm` | `[TBD]` — candidate **0x54B** (EV) `d[0]==0x10` climate on (2013–2015), `d[1]` 0x4B heating / 0x71 cooling for remote | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
+| `ChargeOption` | `[TBD]` — indirect only (0x5BC mux value 5 present) | — | — | `[TBD]` |
+| `acExpectSum` | `[TBD]` — candidates **0x54F** (EV) `ACPowerConsumption`, **0x510** (CAR) `ClimateControlPowerConsumption` | — | — | `[TBD]` |
+| `ave ele cmp ac ON/OFF` | `[TBD]` — no 10-bit consumption signal in the AZE0 DBCs | — | — | `[TBD]` |
+| CAN status | not a frame (S12 controller state) | — | — | n/a |
+
+Supporting frames OVMS also decodes on the AZE0 (useful cross-checks when
+sniffing): 0x1DB pack current (11-bit, 0.5 A) / voltage (10-bit, 0.5 V), dash
+SOC `LB_Usable_SOC` (byte 4, 1 %); 0x1DC power limits; 0x390 charge power
+(9-bit × 0.1 kW); 0x5A9 range (`RangeInstrumentCluster`, × 0.2 km, 0xFFF while
+charging); 0x5C5 odometer (24-bit); 0x54C ambient temperature (× 0.5 − 40 °C);
+0x54B fan / vent / intake `[TO CONFIRM: OVMS + DBC]`.
+
+## Power / ignition state (public sources)
+
+- Car on / ready: **CAR 0x50D** `ReadyLampSignal` = `d[2]>>6 == 2`
+  `[TO CONFIRM: OVMS + DBC]`.
+- BCM vehicle state: **CAR 0x60D** `(d[1]>>1)&3` — `BCM_VehicleState`
+  0 = off, 1 = ACC, 2 = booting, 3 = on `[TO CONFIRM: OVMS + DBC]`. Any value
+  1..3 means "awake" in OVMS.
+- On the EV bus, traffic on 0x1DB / 0x284 is the de-facto "awake" signal, and
+  **0x50B** `HCM_WakeUpSleepCmd` carries the VCM's wake/sleep command
+  `[TO CONFIRM: DBC]`.
+- 12 V battery: **CAR 0x292** `LeadAcidBatteryVoltage`, 0.1 V steps
+  `[TO CONFIRM: DBC]`.
+- How long each bus stays awake after key-off: no figure in either source
+  `[TBD]` — measure, it drives the standby budget (see
+  [stock-tcu-power-wake.md](stock-tcu-power-wake.md)).
+
+## Command frames (TCU → car), Phase 1 TX
+
+All remote commands go to **CAN ID 0x56E**, which the AZE0 EV DBC assigns to
+the **TCU** ("TCU (100ms) RemoteCommand message … See OVMS implementation")
+`[TO CONFIRM: DBC + OVMS]`. Payloads as sent by OVMS (the DBC names
+the commands but gives no payload, it refers to OVMS):
+
+| Command | Payload | Source |
 |---|---|---|
-| `soc` | State of charge % | battery controller (LBC/HVBAT) |
-| `gids` | Usable energy in "gids" (~80 Wh each per GDC) | LBC |
-| `soh` | State of health % | LBC |
-| `pluggedin` | Charging cable connected | OBC / VCM |
-| `charging` / `quick_charging` | AC / DC charging active | OBC / VCM |
-| `acstate` | Climate (A/C) running | HVAC / VCM |
-| `range_acon` / `range_acoff` | Estimated range | VCM (or computed) |
-| `ignition`, `parked`, `direction_forward` | Power state, gear | VCM |
+| Remote climate ON | `4E 08 12 00` | `[TO CONFIRM: OVMS]` |
+| Remote climate OFF | `56 00 01 00` | `[TO CONFIRM: OVMS]` |
+| Start charging | `66 08 12 00` | `[TO CONFIRM: OVMS]` |
+| Auto-disable climate (sent once, 1 s after the repeated climate ON frames end) | `46 08 32 00` | `[TO CONFIRM: OVMS]` |
+| Lock / unlock doors | `60 80 00 00` / `11 00 00 00` | `[TO CONFIRM: OVMS]` |
 
-## Signals the original TCU actually consumes (firmware-derived)
+- Bus and length by model year `[TO CONFIRM: OVMS]`: **1 byte on EV-CAN before
+  MY2016; 4 bytes on CAR-CAN from 2016**.
+- Sequence OVMS uses `[TO CONFIRM: OVMS]`: wake-up frames first — 2013–2015:
+  `0x679` 1 × `00` and `0x5C0` 8 × `00` on EV-CAN; then the command frame
+  repeated **24 × every 100 ms**. (≤ 2012: `0x68C` on EV-CAN + the activation
+  line; 2016+: `0x68C` then `0x56E` `46 08 00 00` on CAR-CAN.)
+- **Stop charging has no factory CAN command in either source.** OVMS stops a
+  charge by a man-in-the-middle on 0x1DB: for the next 10 frames it rewrites
+  byte 1 to `(d[1]&0xE0)|2` (`LB_Failsafe_Status` = "Charging Mode Stop
+  Request"), increments the 2-bit counter in byte 6 and recomputes the frame
+  CRC (Nissan CRC-8) `[TO CONFIRM: OVMS]`. What the S12 sends instead is unknown
+  `[TBD]` — reading the S12 or a capture with the stock TCU is the only way.
+- **Remote battery-heater start/stop**: not implemented in OVMS, no command in
+  the DBC `[TBD]`. The firmware has the feature (`EvBatteryHeat`, gated by
+  `heatingStartStopExist`) — see [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
+- What the factory TCU does before sending (wake the EV system, the
+  request → confirmation path, supervision delays) is specified in
+  [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
 
-The original TCU's firmware names every EV-CAN-derived value it reads, in debug
-strings prefixed `EVCAN:` and in the report-assembly dumper (`@0xA02F2AC0`,
-section `Evcan`). This is the **authoritative target list** — what the factory
-TCU reports — recovered by decompilation, not community guesswork. It does *not*
-give the raw CAN IDs (those live in the S12 companion MCU, not in this dump —
-see [firmware-findings.md](firmware-findings.md)), but it tells us exactly which
-signals to look for when sniffing. `[VERIFIED: Ghidra decomp @0xA02F2AC0 +
-EVCAN strings, SW 06.42R]`
+**Remote A/C needs the EV system awake.** OVMS reports that, without the
+*"EV System Activation Request Signal"*, remote climate "will only work during
+charging" and remote charging "won't work at all" on gen-1 cars
+`[TO CONFIRM: OVMS code comment]`; on 2013–2016 cars OVMS instead asks for the
+stock TCU to be unplugged because it overrides the climate messages. So the
+factory TCU very likely drives a **discrete wake line**
+(M67 pin 11 = +12 V per OVMS for ZE0; the service manual lists M67 11 as "–")
+and sends wake frames before the command — see [pinout.md](pinout.md) for the
+conflict and the measurement to do.
 
-Telemetry values (the `Evcan` block, in firmware field order):
+## What the car may expect from the TCU
 
-| FW name | Meaning | Notes |
-|---|---|---|
-| `LbSoc` | Li-ion battery SOC | logged as float "original value %f" → scaled to int `[TO CONFIRM: scale factor]` |
-| `LbSoh` | State of health | |
-| `LbCapr` | Remaining capacity | "original value" scaled |
-| `LbFullcap` | Full capacity | "original value" scaled |
-| `fullCapSeg` / `realCapSeg` | Capacity segments (battery bars) | |
-| `ChgSta` | Charge status | |
-| `Qccondet` | Quick-charge (CHAdeMO) connector detected | |
-| `ChargeTime100v` / `ChargeTime200v` / `Charge_time_200v6kw` | Charge time estimates | per charge level |
-| `Charge_option_6kw` | 6 kW OBC option | |
-| `Heat_start_stop_exist` / `heatingExist` | Battery heater present | |
-| `VcmStatus` | VCM status | |
-| `VcmShift` | Gear / shift position | |
-| `PriAcDcm` | Remote (pre-)A/C state | |
-| `Acvoljudg` | A/C voltage judgement | |
-| `AcExpectSum` | A/C expected consumption sum | |
-| `ave ele cmp ac ON/OFF` | Avg electricity consumption, A/C on/off | mileage/range calc inputs |
-| `mileage_acon` / `mileage_acoff` | Mileage (odometer) | from EVCAN |
+- A comment in the AZE0 DBC notes that a TCU frame byte is "0x46 when the car
+  is turned ON, then 0x86 when you turn the vehicle OFF", and the 0x56E frame
+  is annotated "100 ms" — i.e. the TCU may send a periodic power-state message
+  `[TO CONFIRM: leaf_can_bus_messages DBC comment]` — one more reason OVMS's
+  commands get overridden while the TCU is connected.
+- No TCU heartbeat is defined in either source `[TBD]`.
+- Diagnostics: the car's tools address the TCU as ISOTP **0x746 → 0x783**
+  `[TO CONFIRM: leaf_can_bus_messages README]` (matches the UDS pair used by
+  the TCU configurator, see [stock-tcu-coding.md](stock-tcu-coding.md)). A
+  replacement may want to stay silent there; whether the VCM/BCM logs a DTC
+  for a non-answering TCU is `[TBD]`.
+- Does removing the original TCU raise DTCs at the VCM? `[TBD: sniff with the
+  TCU removed]`.
 
-Result/event fields (the `Application` block): `error_notification`,
-`not_plugin_alert`, `charge_stop`, `charge_request_res`, `pri_ac_request_res`,
-`pri_ac_stop_result`, `bat_heat_start_stop` `[VERIFIED: decomp @0xA02F2AC0]`.
+## Corrections to the previous candidate table (update 2026-12)
 
-Control direction (TCU → bus, for Phase 1 TX): the firmware logs
-`send charge request to EVCAN`, `send DCM_PRI_ACON to EVCAN` (remote A/C on),
-and `Control EVCAN via line to VCM` `[VERIFIED: EVCAN strings]`. Mechanism and
-frame contents still `[TO MEASURE: sniff]`.
+Earlier revisions listed community candidates. Status after the cross-check
+(markers kept, verdict added):
 
-**The three remote-command EV apps** (each builds an "RFN message" and issues a
-`requestCanAction` to the S12) `[VERIFIED: strings + decomp]`:
-
-- `EvAcApp` — **remote A/C** (`DCM_PRI_ACON`).
-- `EvChargeApp` — **start charge** (`send charge request`).
-- `EvBatteryHeat` — **remote battery heating** start/stop (`ev_heat_start_stop`),
-  available only if `Heat_start_stop_exist` is set.
-
-**Autonomous (parked) helper apps**, not remote commands: `EvPluginRmdApp`
-(plug-in reminder — runs on ACC-off + IGN-off, wakes EV-CAN, persistent
-`rest_timer_count`) and `EvStopRmdApp` (charge-stop reminder) `[VERIFIED:
-strings]`. These drive the "you forgot to plug in" / "charge stopped"
-notifications.
-
-> Note: **`RVFC` (Remote Vehicle Function Control) is the anti-theft/SVT
-> protocol** (tracking start/stop, immobilization — used by `SvtApp`/`ImmobApp`),
-> **not** the EV command path `[VERIFIED: strings]`. The EV commands above go
-> through the `Ev*` apps, not RVFC. Out of scope for Chlorophyll.
-
-This list maps onto the GDC body fields above; the mapping FW-name → GDC-field
-is direct for SOC/SOH/charge/AC. The remaining unknown is **which CAN ID carries
-each** — the table below is the (unverified) community hypothesis to confirm.
-
-## Candidate frames to verify
-
-**Do not trust offsets/scaling here — confirm each against a cross-checked
-community source AND a real capture before use.**
-
-| CAN ID | Module | Carries (claimed) | Status |
-|---|---|---|---|
-| 0x1DB | LBC (HVBAT) | Pack current & voltage, some SOC/limit flags | `[TO CONFIRM: community]` `[TO MEASURE]` |
-| 0x1DC | LBC | Charge/discharge power limits | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x55B | LBC | SOC (display), ~0.1% resolution | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x5BC | LBC | GIDs (remaining energy), muxed capacity/SOH bars | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x5B3 | LBC | SOH, SOC, temperature (muxed) | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x5C0 | LBC | Battery temperature (muxed) | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x11A | VCM | Shift/gear, power/ignition state | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x1F2 | VCM/OBC | Charge command, plug state | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x390 / 0x393 | OBC | On-board charger status (AC/DC, active) | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x60D | VCM/BCM | Plug lock, doors, some A/C/charge flags | `[TO CONFIRM]` `[TO MEASURE]` |
-| 0x54B / 0x54C | HVAC | Climate / heater state | `[TO CONFIRM]` `[TO MEASURE]` |
-
-Frame IDs differ between ZE0 (2011–12) and AZE0 (2013–15) and across battery
-sizes — this project targets the **AZE0 24 kWh** specifically `[TO CONFIRM]`.
+| Candidate | Verdict |
+|---|---|
+| 0x1DB, 0x1DC, 0x55B, 0x5BC, 0x5C0, 0x54B/0x54C, 0x390 | confirmed by both sources (see table above); 0x5BC also carries the charge-time mux |
+| 0x5B3 | On the AZE0 only on **CAR-CAN** (VCM relay); the EV-CAN 0x5B3 is ZE1-only and OVMS's AZE0 parser has it commented out ("no 5b3 messages in the ZE0 or AZE0 captures") `[TO CONFIRM: OVMS + DBC]` |
+| 0x11A | exists in the AZE0 EV DBC (VCM gear / on-off status / heartbeat) but OVMS takes gear from CAR 0x421 `[TO CONFIRM: DBC]` |
+| 0x1F2 | exists (VCM → LBC charge-status transition request) — not a TCU command frame `[TO CONFIRM: DBC]` |
+| 0x380 / 0x5BF | **ZE0 charger frames**, absent from the AZE0 DBC; not applicable `[TO CONFIRM: DBC + OVMS]` |
+| 0x60D | on the AZE0 the **CAR-bus BCM** status (doors, locks, lights, vehicle state) `[TO CONFIRM: OVMS + DBC]` |
+| missing before | 0x56E (TCU commands), 0x50A/0x50B, 0x50D, 0x35D, 0x510, 0x5A9, 0x5C5, 0x284, 0x5B9 |
 
 ## How to verify (the actual next step)
 
-1. **Sniff, listen-only.** ESP32-S3 TWAI (or a USB-CAN + `candump`) on M67
-   9/10. Confirm 500 kbit/s by getting a clean, error-free capture.
+1. **Sniff, listen-only.** ESP32-S3 TWAI (or a USB-CAN + `candump`) on the
+   M67 pins after confirming them with a multimeter. Confirm 500 kbit/s by
+   getting a clean, error-free capture.
 2. **Correlate.** Log while changing one variable at a time — plug in, start
-   charging, turn on climate, shift gears — and watch which bytes move. This
-   is how offsets/scaling get pinned down, independent of community claims.
-3. **Cross-check** each confirmed signal against a second community source
-   before promoting it to `[VERIFIED: capture <date>]`.
+   charging, turn on climate, shift gears — and watch which bytes move against
+   the table above.
+3. **Cross-check** each confirmed signal against a second source before
+   promoting it to `[VERIFIED: capture <date>]`.
 4. Raw captures stay out of the repo (`.gitignore` excludes `*.pcap`,
    `dumps/`) — they can contain VIN/identifiers.
 
-## Reference sources to harvest from
+Still open for the capture: the `chgSta` 0..3 mapping, `lbFullcap` on the
+AZE0, `ChargeOption`, `acExpectSum`, `ave ele cmp AC ON/OFF`, the exact
+`evsest2` / `priAcDcm` bits, the heater "granted" bit (0x50A vs 0x50B), whether
+a parked 2013–2015 car shows 1-byte 0x56E traffic, the M67 pin audit, bus
+sleep timing, the stop-charge and battery-heater commands.
 
-- MyNissanLeaf "CAN bus" wiki/threads (see [references/](../references/README.md)).
-- Open Leaf CAN-decoder projects and LeafSpy field documentation.
-- `nissan-leaf-tcu/communication/body_documentation/` for the *target* body
-  format (what the values must become), not the raw CAN.
+## Reference sources
 
-## Commands (Phase 1, transmit — later)
-
-Reading is passive and safe. **Sending** frames to trigger remote A/C or
-charge is a separate, higher-risk task: `[TBD — do not attempt until reading
-is solid and the vehicle is parked; the original TCU's TX behavior must be
-characterized first]`. See the charge/AC command codes the server expects in
-[protocol-server.md](protocol-server.md).
-
-**Remote A/C may need a hardware activation discrete, not just CAN TX.** OVMS
-reports that triggering remote climate on the 2013–2016 Leaf requires asserting
-an *"EV System Activation Request Signal"* by feeding **+12 V to a TCU connector
-pin** (their docs say pin 11), and that the factory TCU must be disconnected
-from CAR-CAN so the two don't contend `[TO CONFIRM: OVMS Leaf docs —
-openvehicles]`. So the factory TCU likely drives a **discrete wake line** to
-bring the EV system up alongside the `DCM_PRI_ACON` request — remote A/C is not
-purely a CAN message. Which M67 pin carries it (and whether the NAM AZE0 matches
-OVMS's "pin 11") is `[TO MEASURE]` — see [pinout.md](pinout.md) (M67, "EV System
-Activation Request").
+- OVMS: `vehicle/OVMS.V3/components/vehicle_nissanleaf/` (`src/vehicle_nissanleaf.cpp`
+  RX handlers 1111–1986, commands 2231–2380, wake-up 2903–2987; `docs/index.rst`),
+  commit `bdad08e7`, MIT licence.
+- `leaf_can_bus_messages`: `EV-can_AZE0.dbc`, `CAR-can_AZE0.dbc`, `README.md`,
+  commit `6eca0f8d`, GPL-3.0.
+- See [references/](../references/README.md). Only short factual extracts
+  (identifiers, masks, scales, frame bytes) are used here.

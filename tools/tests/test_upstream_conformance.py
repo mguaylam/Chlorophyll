@@ -152,16 +152,17 @@ def test_data_packet_telemetry_parses_upstream():
 def test_response_parsing_matches_upstream(builder, dest, cmd):
     """Our parse_response decodes the bytes upstream's builders emit.
 
-    Note the upstream helpers invert `success`: create_charge_status_response(
-    success=True) forwards `not success` as the success flag, so a "success"
-    call actually sets the failure bit. We assert on the raw bytes it produces,
-    not on that quirk.
+    Upstream's create_gdc_response comments "MSB 0=success", but every
+    create_*_response wrapper passes `not success`, and the server sends the
+    success=True variants for real commands — so on the wire bit 7 = 1 means
+    "authenticated, execute". We assert on the raw bytes and on that meaning.
     """
     _, _, responses = _load_upstream()
     raw = getattr(responses, builder)(success=True)
     resp = parse_response(raw)
     assert resp.destination == dest
     assert resp.command == cmd
+    assert resp.accepted is True
 
 
 def test_test_server_prefix_gap_is_real():

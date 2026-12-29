@@ -44,20 +44,36 @@ Details: [docs/architecture.md](docs/architecture.md)
   telemetry (SOC, range) over EV-CAN. The bare minimum to get the app
   features back.
 - **Phase 2 (research)** — Navi screen services by emulating the original USB
-  link (AT `+XNAD_*` commands). Feasibility not demonstrated.
+  link (AT `+XNAD_*` commands). The command layer is fully recovered from the
+  firmware ([docs/protocol-navi-usb.md](docs/protocol-navi-usb.md)); the open
+  points are physical — USB descriptors, which CDC port the AV unit drives —
+  and the fact that the original unit also acts as the navi's dial-up data
+  bearer. Feasibility not yet demonstrated on hardware.
 
 ## Documentation
+
+Two families of pages: **how Chlorophyll works** (architecture, protocols,
+hardware) and **what the original TCU does** (`stock-tcu-*`,
+`firmware-findings`, `evcan-telemetry`, `protocol-navi-usb`) — the reference
+behaviour the replacement is designed against, recovered from the published
+firmware dump by full-image decompilation and from public Leaf CAN sources.
 
 | Document | Contents |
 |---|---|
 | [architecture.md](docs/architecture.md) | System overview |
 | [protocol-server.md](docs/protocol-server.md) | TCU ↔ server protocol (port 55230) |
 | [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |
-| [evcan-telemetry.md](docs/evcan-telemetry.md) | EV-CAN frames to read for telemetry |
+| [evcan-telemetry.md](docs/evcan-telemetry.md) | EV-CAN frames to read and command frames to send, with sources |
 | [pinout.md](docs/pinout.md) | M67 / M68 / M113 connectors |
 | [hardware.md](docs/hardware.md) | Proposed BOM, power budget |
+| [stock-tcu-platform.md](docs/stock-tcu-platform.md) | Original TCU: hardware platform, flash layout, software map |
+| [stock-tcu-coding.md](docs/stock-tcu-coding.md) | Original TCU: configuration parameters, factory defaults, provisioning over UDS |
+| [stock-tcu-power-wake.md](docs/stock-tcu-power-wake.md) | Original TCU: power/wake state machine, wake budget, timers |
+| [stock-tcu-session.md](docs/stock-tcu-session.md) | Original TCU: server session — triggers, timers, reporting, packet fields |
+| [stock-tcu-ev-apps.md](docs/stock-tcu-ev-apps.md) | Original TCU: EV applications, event → report, EV block bit layout |
+| [stock-tcu-sms.md](docs/stock-tcu-sms.md) | Original TCU: SMS wake-up trigger and provisioning messages |
 | [tcu-board.md](docs/tcu-board.md) | Original board: parts, dimensions, open measurements |
-| [firmware-findings.md](docs/firmware-findings.md) | What the firmware dump reveals (strings) |
+| [firmware-findings.md](docs/firmware-findings.md) | What the firmware dump reveals (strings + decompilation log) |
 | [reverse-engineering.md](docs/reverse-engineering.md) | Methodology and credits |
 
 **Epistemic stance**: every technical claim in this documentation carries a
