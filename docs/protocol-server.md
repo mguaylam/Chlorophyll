@@ -35,9 +35,15 @@ command as the response to its INIT packet.
 tculink/sms/]`
 
 Whether the real TCU triggers on the SMS *content* or just on any SMS:
-`[TO CONFIRM: nissan-leaf-tcu firmware]`. Design consequence: the replacement
-modem must be able to receive SMS in standby (stay registered), or another
-push channel must replace it — see [hardware.md](hardware.md).
+resolved — **on the content** (update 2026-12). The stock firmware compares
+the first 29 bytes of every inbound SMS with `NISSAN_EVIT_TELEMATICS_CENTER`
+(case-sensitive prefix, trailing bytes ignored, **no sender check**) and
+ignores anything else `[VERIFIED: decomp @0xA02B3A68 — see
+stock-tcu-sms.md]`. So a backend that only talks to Chlorophyll may choose
+any trigger, but one that must also wake stock TCUs has to send exactly that
+text. Design consequence: the replacement modem must be able to receive SMS in
+standby (stay registered), or another push channel must replace it — see
+[hardware.md](hardware.md).
 
 ## Packet types (TCU → server)
 
@@ -78,15 +84,40 @@ The type-3 EV info body carries SOC (×20), GIDs, SOH, charge state,
 plugged-in, A/C state, gear/ignition, charge-time estimates, battery heater
 and 6 kW OBC flags, packed as bitfields — exact bit layout in
 `gdc_proto/datafields.py:parse_evinfo` `[VERIFIED: opencarwings@3927dad]`.
+The **stock TCU's** packing differs in a few places (SOC is a 10-bit 1/10 %
+value, the full-capacity field is always 0, …) — the definitive layout read
+from the firmware and the field-by-field comparison are in
+[stock-tcu-ev-apps.md](stock-tcu-ev-apps.md); the replacement follows
+OpenCARWINGS' layout.
 
 ## Responses (server → TCU)
 
 `[VERIFIED: opencarwings@3927dad, responses.py]` — big-endian `struct` packing:
 
 - **Type 2 command response** (8 bytes): `02 00 <len:u16> <dest> 02 00
-  <cmd_byte>` where `cmd_byte = (failure<<7) | (command<<4)`. Known
+  <cmd_byte>` where `cmd_byte = (bit7<<7) | (command<<4)`. Known
   destination/command pairs: charge status 0x28/0x01, charge request
-  0x2B/0x02, A/C on 0x2C/0x03, A/C off 0x2C/0x04.
+  0x2B/0x02, A/C on 0x2C/0x03, A/C off 0x2C/0x04
+  `[VERIFIED: opencarwings@3927dad, responses.py]`.
+
+  **Command byte — bit 7 means "authenticated / execute" (update 2026-12).**
+  Earlier revisions called bit 7 the `failure` flag, following the comment in
+  OpenCARWINGS' generic builder (`create_gdc_response`: "MSB 0=success").
+  Three sources show the opposite on the wire. The stock TCU executes a
+  command only when bit 7 is **set** and logs `authentication result: NG`
+  when it is clear `[VERIFIED: disasm @0xA0270048 in firmware 06.42R — see
+  stock-tcu-session.md]`. Upstream's analysis of another firmware generation
+  and its real captures agree (`0x90` charge status, `0xA0` charge request,
+  `0xB0`/`0xC0` A/C on/off; "MSB = 0 … triggers NG")
+  `[TO CONFIRM: nissan-leaf-tcu communication/GDC-command-packet.md +
+  GDC-response-captures.md]`. And OpenCARWINGS itself sends bit 7 **set** for
+  every real command, because each `create_*_response(success=True)` wrapper
+  passes `not success` to the builder, while errors and "no command" use the
+  clear variant `[VERIFIED: opencarwings@0307653, responses.py +
+  management/commands/tcuserver.py]`. So OpenCARWINGS is right on the wire and
+  only its parameter *name* is misleading; a server that sends bit 7 clear for
+  real commands is silently ignored by a stock TCU. `tools/carwings` reports
+  the bit as `ServerResponse.accepted` since 2026-12.
 - **Config read request**: fixed `04 00 00 08 2E 00 00 00`.
 - Server-side command codes: 1 = charge status, 2 = start charge, 3 = A/C on,
   4 = A/C off, 5 = config read, 6 = auth common dest.
@@ -129,8 +160,13 @@ Firmware strings confirm the TCU also reports **periodically**, with separate
 intervals for ignition-on vs ignition-off (`AcpEvHisReporter`), not only on
 command `[VERIFIED: firmware strings 06.42R — see firmware-findings.md]`. The
 server port is read from provisioned config, not hardcoded, and the IP stack
-is lwIP with TCP keepalive. Exact default intervals and retry behavior:
-`[TO CONFIRM: disassembly / live capture]`.
+is lwIP with TCP keepalive. Exact default intervals and retry behavior: read
+from the firmware and its factory defaults in 2026-12 — see
+[stock-tcu-session.md](stock-tcu-session.md) (keepalive 3 min, 180 s idle
+close, 2 send retries; reporting: a 300 s tick with a send every 4th tick and a
+parked window of 65535 min × 28, i.e. effectively never timing out)
+`[VERIFIED: decomp + bytes, SW 06.42R]`; still `[TO CONFIRM: live capture]`
+for a real unit.
 
 ## To verify (Phase 0)
 
@@ -162,9 +198,16 @@ is lwIP with TCP keepalive. Exact default intervals and retry behavior:
   not `test_server.py` `[VERIFIED: live run 2026-07-01]`.
 - [ ] Run against a *live* OpenCARWINGS `tcuserver` (Django + DB), not just its
   parser, to confirm the full auth/command path end-to-end `[TO CONFIRM]`.
-- [ ] Does the real TCU care about the SMS content? `[TO CONFIRM: firmware]`
-- [ ] Real TCU session timing (socket lifetime, retries, periodic reports)
-  `[TO CONFIRM]`
+- [x] Does the real TCU care about the SMS content? — **yes**: exact
+      `NISSAN_EVIT_TELEMATICS_CENTER` prefix, no sender check (update
+      2026-12, see [stock-tcu-sms.md](stock-tcu-sms.md))
+      `[VERIFIED: decomp @0xA02B3A68]`
+- [x] Command-byte polarity — bit 7 = "authenticated / execute"; parser and
+      docs corrected (update 2026-12) `[VERIFIED: disasm @0xA0270048 +
+      opencarwings@0307653 code]`
+- [ ] Real TCU session timing (socket lifetime, retries, periodic reports) —
+      firmware values are in [stock-tcu-session.md](stock-tcu-session.md);
+      confirm on a live unit `[TO CONFIRM: capture]`
 - [ ] GPS block exact offsets vs a real capture `[TO CONFIRM]`
 
 **Conformance harness.** The checks above are reproducible from the repo:

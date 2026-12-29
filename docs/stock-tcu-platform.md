@@ -18,7 +18,7 @@ every interface the car and the navigation unit see is defined here.
 
 Related pages: [stock-tcu-coding.md](stock-tcu-coding.md) (configuration and
 provisioning) · [stock-tcu-power-wake.md](stock-tcu-power-wake.md) ·
-[stock-tcu-session.md](stock-tcu-session.md) · [stock-tcu-messages.md](stock-tcu-messages.md) ·
+[stock-tcu-session.md](stock-tcu-session.md) · [stock-tcu-session.md](stock-tcu-session.md) ·
 [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md) · [protocol-navi-usb.md](protocol-navi-usb.md) ·
 [evcan-telemetry.md](evcan-telemetry.md).
 
@@ -57,7 +57,7 @@ start of a slot (= 0xA1000000 for slot 1); the running copy sits at
 | 0x161CAC | 4,280,503 B | application segment 2 "program2" (same header) | `[VERIFIED: bytes]` |
 | 0x576D63 | — | end of the application | `[VERIFIED: bytes]` |
 | 0x690000 | 28,904 B | "program3": standalone boot stage — CJKT header `(w0=0x82000, entry 0xA0690020)`; sets FIQ/IRQ/ABT/UND stacks, I/D caches, then runs an **LZMA range decoder** (largest function 0xA068143E) | `[VERIFIED: decomp @0xA068143E]`; purpose (compressed-image/FOTA loader) `[TO CONFIRM: inference]` |
-| 0x71D726… | 4 × 0x400 | **EEP zone**: 0x400-byte sectors `F0 FF <8-char name>`: `eep_con` (connection parameters — blank in the image), `eep_cod` (coding parameters, factory template with placeholder VIN), further `eep_nvm`/log sectors | `[VERIFIED: bytes]` — details in [stock-tcu-coding.md](stock-tcu-coding.md) |
+| 0x71D726… | 0x200 each | **EEP zone**: sectors of 0x200 bytes, each record starts `F0 FF <8-char name>` and may continue over several sectors: `eep_con` (console parameters, blank in the image), `eep_cod` (coding parameters = factory defaults + placeholder VIN), `eep_nvm` (record-based NVM), then log sectors | `[VERIFIED: bytes]` — details in [stock-tcu-coding.md](stock-tcu-coding.md) |
 | 0x760000…0x7ED518 | — | **data zone**: NVM record store (factory-default connection records + a real unit's provisioning record and logs) | `[VERIFIED: bytes]` — the real unit's identifiers are personal data and are never copied into this repository |
 
 CJKT header format: three words `w0, ~w0, entry` — an integrity marker and the

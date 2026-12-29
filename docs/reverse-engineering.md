@@ -71,7 +71,7 @@ function of the real `ConnSrv` class, not a guess.
   code + test]` once exercised against `test_server.py` (Phase 0).
 - Where the stock TCU's behaviour (from decompilation) and the OpenCARWINGS
   parser disagree, both are documented side by side — see
-  [stock-tcu-messages.md](stock-tcu-messages.md). The replacement's wire
+  [stock-tcu-session.md](stock-tcu-session.md) / [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md). The replacement's wire
   contract is OpenCARWINGS; the stock behaviour matters for interoperating
   with stock TCUs and for filing upstream issues.
 

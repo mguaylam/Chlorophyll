@@ -78,7 +78,7 @@ handlers]`.
 | 0x1A | `heatingExist` | u8 | 0/1 | — | battery heater present | 0xA03F7AD8 |
 | 0x7F | CAN status | u8 | — | — | bit 0 = CAN active / inactive (event to the apps) | 0xA03F8AD8 |
 
-Mapped onto the GDC EV-info body in [stock-tcu-messages.md](stock-tcu-messages.md);
+Mapped onto the GDC EV-info body in [stock-tcu-session.md](stock-tcu-session.md) / [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md);
 the mapping to GDC fields is direct for SOC / SOH / charge / A/C.
 
 ## Signal → CAN frame (public sources, cross-checked)

@@ -93,9 +93,12 @@ forum]`.
 **Target for this TCU: < 5 mA average in standby.**
 
 Tracks to get there `[TBD — to validate by measurement]`, mirroring how the
-original TCU does it (`[VERIFIED: firmware strings — see
-firmware-findings.md]`: it keeps the baseband asleep and uses a small
-always-on controller to wake it on ACC, a periodic timer, or modem activity):
+original TCU does it: it keeps the baseband asleep and uses a small
+always-on controller (update 2026-12: the full state machine, wake budget and
+factory defaults were read from the firmware — see
+[stock-tcu-power-wake.md](stock-tcu-power-wake.md); with factory settings the
+periodic wake-up is effectively **off**, 65535 min, and the modem-on time is
+bounded by a persisted counter of at most 120 activations):
 
 - ESP32-S3 deep sleep (a few tens of µA) + periodic wake-up.
 - Modem in PSM/eDRX if remote wake-up allows it, otherwise full modem

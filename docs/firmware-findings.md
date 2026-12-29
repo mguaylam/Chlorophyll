@@ -32,8 +32,12 @@ The original TCU keeps the big baseband asleep and relies on a small
 always-on controller (S12/PIC) for power management and wake-up
 `[VERIFIED: firmware strings]`:
 
-- `ACC Service: enableWakeUPInterrupt` / `setWakeUpThreshold` — wakes on the
-  ACC line (M67 pin 3).
+- `ACC Service: enableWakeUPInterrupt` / `setWakeUpThreshold` — **not** the
+  ignition ACC line (update 2026-12): "ACC" here is the *accelerometer*
+  service (movement sensing for the anti-theft profile). The real ACC/IGN
+  inputs are debounced GPIOs broadcast as events to the applications — see
+  [stock-tcu-power-wake.md](stock-tcu-power-wake.md)
+  `[VERIFIED: decomp @0xA030FA50, @0xA02E7E0C]`.
 - `CODING_ID_POW_PERIODIC_WAKUP_TIME`, `perWakeupTime=%d` — a configurable
   periodic wake-up timer.
 - `AT+XPOW=[<mode>],[<timeout>],[<num_sp>]` — modem sleep/power control.
@@ -56,8 +60,11 @@ intervals for ignition-on vs ignition-off** (`repIntervalIgnOn`,
 `repIntervalFactIgnOff`, `repTimeoutFact`) `[VERIFIED: firmware strings]`. So
 the TCU reports telemetry periodically (configurable), not only on command —
 this qualitatively answers the open "reporting cadence" question in
-[protocol-server.md](protocol-server.md). Exact default values: `[TO CONFIRM —
-would need disassembly of the coding defaults]`.
+[protocol-server.md](protocol-server.md). Exact default values: resolved
+(update 2026-12) — factory template 0x193 = 300 s tick, 0x186 = 4 (send
+every 4th tick), 0x188 = 28, 0x14A = 65535 min; see
+[stock-tcu-coding.md](stock-tcu-coding.md) §6 and
+[stock-tcu-session.md](stock-tcu-session.md) `[VERIFIED: bytes + decomp]`.
 
 ### Configuration provisioning
 
@@ -65,10 +72,11 @@ APN, DNS, GPRS username/password, server IP and **port** are provisioned and
 stored in NVM/coding, partly via an SMS "second message"
 (`AcpSmsClient::procSecondSms: received apn/DNS/gprs username`) and read back
 at connect time (`ConnSrv::getPortNumber`, `get server port number`)
-`[VERIFIED: firmware strings]`. This is why **55230 is not hardcoded** in the
-binary — it comes from config — and it matches the type-5 CONFIG packet we
-decoded (APN/DNS/server_url fields). The replacement can hardcode its own
-server instead.
+`[VERIFIED: firmware strings]`. The port is read from configuration, not from
+a code constant — but the **factory default of that configuration is 55230**
+(`BE D7` in the factory template; update 2026-12) `[VERIFIED: bytes — see
+stock-tcu-coding.md](stock-tcu-coding.md)`. The replacement can hardcode its
+own server instead.
 
 ### Other confirmations
 
@@ -134,9 +142,10 @@ EEPROM and write Signature`) `[VERIFIED: strings]`.
 | 7 | `HVAC_ON_STATUS` |
 | 0 / other | "Invalid sensor or GPIO message" |
 
-This is the **GPIO / power-output / HVAC state** channel — not the rich battery
-telemetry (SOC/GIDs), which comes back as a data response to a `0x85` request on a
-different path `[TO CONFIRM: deeper decomp]`. Separately, an **S12 state report**
+This is the **GPIO / power-output / HVAC state** channel. The rich battery
+telemetry (SOC/GIDs/…) arrives on a separate push channel — the EVCAN
+function-code dispatcher `@0xA03E74A0` (resolved 2026-12, see
+[evcan-telemetry.md](evcan-telemetry.md)) `[VERIFIED: decomp]`. Separately, an **S12 state report**
 (`@0xA03F795C`) decodes `byte[5]`: **bit 4 = "stay awake, CAN active"**, **bit 5 =
 "stay awake, diag active"** — how the S12 tells the baseband why it is being kept
 awake `[VERIFIED: decomp @0xA03F795C]`. The car-voltage path is ACK'd by the S12
@@ -149,14 +158,20 @@ with a matching `Seq` (`ipcSrvPowerCarVoltSend` Idle/Resend/Run state machine)
 from the coding store and applies fixed unit conversions
 `[VERIFIED: decomp @0xA02947E0]`:
 
-- `repInterval*`: coding value **× 60** → stored as seconds, so the coding is in
-  **minutes**.
-- `repTimeoutFact`: **× 1000** → seconds to milliseconds.
-- `perWakeupTime`: a `ushort`, used directly.
+- `perWakeupTime` (0x14A): coding value **× 60** → seconds (coding in
+  **minutes**) `[VERIFIED: decomp @0xA02947E0 — update 2026-12]`.
+- `repIntervalIgnOn` (0x193): coding value **× 1000** → the tick-timer period
+  in milliseconds (coding in **seconds**) — the earlier "× 60" reading was
+  wrong for this item (update 2026-12).
+- `repIntervalFactIgnOff` (0x186) and `repTimeoutFact` (0x188): used directly
+  as factors; the parked window is `perWakeupTime × repTimeoutFact` seconds.
 
-The **default numeric values are not in the binary** — they live in the
-coding/NVM partition and are read at runtime `[TBD: coding/NVM partition, not in
-application.bin]`.
+The **default numeric values** come from a compile-time factory template in
+the application (0xA04F5CD0) that also matches the `eep_cod` record of the
+dump (update 2026-12): 0x14A = 65535, 0x186 = 4, 0x193 = 300, 0x188 = 28 —
+i.e. a 5-minute tick, a send every 4th tick, and a parked window that
+effectively never expires `[VERIFIED: bytes — see
+stock-tcu-coding.md](stock-tcu-coding.md)].
 
 ### The S12 firmware is not in this dump, and the host can't flash it
 
@@ -319,7 +334,23 @@ hardcoded** (it is provisioned), and matches the type-5 CONFIG packet we decoded
 The replacement simply hardcodes its own server and skips the SMS-activation
 dance.
 
+## Full-image pass (Zword, 2026-12)
+
+The whole 16 MB dump (`nissan-leaf-tcu@0839d9de`, `firmware-06.42/`) was then
+decompiled with Zword (39,238 functions) and radare2, and the modules that
+matter to a replacement were read function by function. The results are the
+`stock-tcu-*` pages: [platform](stock-tcu-platform.md),
+[configuration](stock-tcu-coding.md), [power/wake](stock-tcu-power-wake.md),
+[server session](stock-tcu-session.md), [EV applications and report
+bodies](stock-tcu-ev-apps.md), [SMS wake-up](stock-tcu-sms.md), plus the
+rewritten [protocol-navi-usb.md](protocol-navi-usb.md) and
+[evcan-telemetry.md](evcan-telemetry.md). Notable corrections to the notes
+above are marked "update 2026-12".
+
 ## Toolchain
+
+The 2026-12 pass used Zword 0.2.6 (decompiler) with radare2 5.9.8 for raw
+disassembly; the original scripts are under `tools/tcu_re_scripts/`. Earlier:
 
 Ghidra 12.1.2 headless is set up locally (`~/ghidra`, JDK 25) and driven from
 scripts (`tools/ghidra_scripts/XrefDecompile.java`: keyword → string xref →
@@ -334,14 +365,18 @@ protocol, auth, power/wake, reporting, navi USB, app↔S12 IPC, coding surface,
 connection/keepalive, provisioning). The remaining gaps are mostly **not in this
 binary**:
 
-- **Raw EV-CAN IDs/bitrate** — in the S12, not the dump → CAN sniffing.
+- **Raw EV-CAN IDs/bitrate** — in the S12, not the dump; cross-checked
+  against two public Leaf CAN sources (update 2026-12, see
+  [evcan-telemetry.md](evcan-telemetry.md)) — still `[TO MEASURE: sniff]`
+  before anything is wired to a frame.
 - **USB physical layer + numeric descriptors (VID/PID)** — built by the Rhapsody
   C++ stack / need a capture (see [protocol-navi-usb.md](protocol-navi-usb.md)).
-- **Coding/NVM default values** (reporting intervals, wake timers, GPS-equipped,
-  immobilizer-enabled) — in the NVM partition → read from a live unit.
-- The **EV telemetry data path** (how SOC/GIDs/SOH come back from the S12) —
-  partially mapped; the rich-data response handler is not yet decompiled `[TBD]`,
-  but the field list is already recovered (see
-  [evcan-telemetry.md](evcan-telemetry.md)).
-- Exact GDC body bit-packing vs the encoder — low value, OpenCARWINGS documents
-  it and the Phase-0 client is validated `[TBD]`.
+- **Coding/NVM default values** — resolved from the factory template (update
+  2026-12, see [stock-tcu-coding.md](stock-tcu-coding.md) §6).
+- The **EV telemetry data path** — fully mapped (update 2026-12): signal
+  catalogue in [evcan-telemetry.md](evcan-telemetry.md), report bodies and the
+  EV block bit layout in [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
+- GDC body bit-packing — read from the encoder (update 2026-12); the stock
+  layout differs slightly from OpenCARWINGS' parser, see
+  [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md). The Phase-0 client keeps
+  OpenCARWINGS' layout.
