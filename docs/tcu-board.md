@@ -5,7 +5,8 @@ CAN"; silkscreen `333751-02`, © Continental 2010). Photos are **not committed**
 they show part of the SIM number.
 
 `[VERIFIED: photo]` means the marking is legible on the board. The *function* of
-a part is only verified where stated: **no net has been traced yet**.
+a part is only verified where stated. The only nets checked so far are listed under
+[Measured at the connectors](#measured-at-the-connectors).
 
 ## Identified parts
 
@@ -161,14 +162,28 @@ assign the pins differently. Use only [pinout.md](pinout.md).
 
 - **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
   Candidates: TJA1043T or TCAN1043A-Q1, see [hardware.md](hardware.md).
+- **CAN termination**: not fitted by default, like the original. Keep a 120 Ω footprint
+  behind an open jumper for bench work.
 - **Switched 12 V output**: footprint only, unpopulated on a 2015 car.
 - **Input**: TVS, reverse protection and a regulator rated above the TVS clamp.
 
+## Measured at the connectors
+
+Owner's unit, unplugged, multimeter on the connector pins, 2026-12-29. The board is
+coated, so probes make no contact on the solder leads.
+
+| Between | Result | Meaning |
+|---|---|---|
+| M67-9 and M67-10 | 14.24 kΩ (20 kΩ range) | **No 120 Ω termination** on this pair. Does not prove by itself that it is the CAN pair |
+| M67-2 and M68-55 | Continuity | Common ground: terminal 2 is where the manual puts it |
+| M67-40 and M68-55 | No continuity | The opposite corner is not ground |
+| M67-1 and M67-2 | No continuity | B+ is not shorted to ground |
+
 ## To measure (board unplugged)
 
-- [ ] Resistance between CANH and CANL (TJA1041AT pins 13 and 12): bus terminated
-  here or not
-- [ ] Continuity from those two legs to M67-9 / M67-10 (leads 10 and 9 from the left)
+- [x] CAN termination at M67-9 / M67-10: none
+- [ ] M67-9 to ground and M67-10 to ground: similar values expected on a CAN pair
+- [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
