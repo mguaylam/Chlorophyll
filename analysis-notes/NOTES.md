@@ -186,7 +186,7 @@ Its largest function 0xA068143E (1110 lines) is an LZMA range coder (11-bit boun
 - out/pkg/index.tsv — the same index as a table. out/coding_final.tsv — coding parameter table (§7).
 - Zword store: 1,278 trace-derived names + 29 curated names pushed (define-function, provenance user/agent).
 - Coverage: application layer fully swept (39,238 functions; 26,399 complete); 1,302 named, 1,528 class-inferred,
-  6,847 with source file (4,179 direct). Not recoverable: original symbols/types/RW-init image; buildable source is NOT a goal.
+  6,847 with source file (4,179 direct). Not recoverable: original symbols/types (the RW-init image is: see §17); buildable source is NOT a goal.
 
 ## 12. IPC diag WRITE path = "IPC setRequestMessage" 0xA0409284 (read from disassembly; Zword stops at the switch) [D]
 Zword cannot model `addls pc, pc, r0, lsl 2` (0xA04092E8) so the whole 0x3790-byte function is "partial, 8 lines" in the package;
@@ -286,3 +286,11 @@ rebuilt on another backend but everything relevant documented.
   Tools fix: ServerResponse.accepted (bit 7 of the command byte = "authenticated, execute").
   Not pushed (repo policy + GitHub 100 MB file limit): out/all.c, out/pkg, images, listings → in the local archive only.
   Remaining for later: USB descriptors / +XSIO port, capture items listed in each page's "Open items".
+
+## 17. Initialised RAM recovered (2026-12-29)
+Region table @0xA056B238, 16-byte records {src, dst, len, fn}: fn 0xA01700C4 copy, 0xA0021784 expand, 0xA01700EC zero.
+0xA057161C → 0xB0000000 len 0x131EC (compressed), 0xA0576D54 → 0xFFFF2000 len 0x2B4 (compressed); rest plain copies.
+Script: fw_ram_image.py. This supersedes every "RW-init not recoverable" remark here and in specs/. Read so far:
+XNAD name table 0xB000F240 (index 20 = _dcm_params_pin, so the pid/pwd setter 0xA038FC84 is PIN=, not CHG_HIST=, and the
+CHG_HIST test string at index 21 is not a quirk) · POWER_MODE minutes 0xB00128B4 = 20160, 2880, 43200, 65535 ·
+USB manufacturer/product pointers 0xB00105B4. USB VID/PID 0x1519/0x0015 are immediates in 0xA0146E50.

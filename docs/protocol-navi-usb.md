@@ -21,7 +21,8 @@ side: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md), connector: [pinout.md](pinou
 ## 1 Physical layer
 
 - USB through the M68 connector `[TO CONFIRM: service manual]` — pinout in
-  [pinout.md](pinout.md). Link speed (low/full) `[TBD]`.
+  [pinout.md](pinout.md). Link speed: full speed, inferred from the endpoint sizes (§10)
+  `[TO CONFIRM]`.
 - **The USB peripheral is integral to the TCU's baseband SoC** (Infineon
   PMB8876 / SGOLD2): the firmware carries the full Comneon/Infineon USB
   **device** ("function") stack (`usb/func/hal/...` paths)
@@ -72,13 +73,14 @@ side: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md), connector: [pinout.md](pinou
 - Parsing (0xA030C740): sub-command name copied (≤63 chars), form determined
   (`=` → set, `?` → read, `=?` → test, bare → execute), parameters copied to
   a 250-byte buffer `[VERIFIED: decomp]`.
-- Name→index lookup in a **29-entry table built in RAM** (0xB000F240;
-  lookup 0xA030C834, dispatch switch 0–28 in the pump)
-  `[VERIFIED: decomp]`. The table's string values are assembled at runtime
-  and are not present in the flash image `[VERIFIED: bytes — no static
-  table found; initialized-data image not recoverable]` `[TBD]` — the
-  accepted sub-command set below is known from the handlers' own response
-  strings and the AT grammar, not from the table itself.
+- Name→index lookup in a **29-entry table** (0xB000F240; lookup 0xA030C834,
+  dispatch switch 0–28 in the pump) `[VERIFIED: decomp]`. The table is in the
+  compressed RAM image that the start-up code expands; it was read from there
+  (update 2026-12, `tools/tcu_re_scripts/fw_ram_image.py`)
+  `[VERIFIED: bytes @0xB000F240]`. It is listed in §4.0.
+- The stored names are lowercase and the comparison is exact, with no case
+  folding in this path; since the TCU's own responses use mixed case, folding
+  presumably happens earlier in the AT parser `[TO CONFIRM: inference]`.
 - Results travel back to the AT layer as the signal **`XNADAT_INFO_IND`**
   (senders 0xA00F0BB0 for command responses, 0xA01079B4 for unsolicited
   lines; message carries handle, result, text; result 2 = error)
@@ -115,6 +117,38 @@ Directions: **→TCU** = navi sends, TCU answers; **TCU→** = unsolicited
 indication from the TCU. Coding sources reference
 [stock-tcu-coding.md](stock-tcu-coding.md) ids.
 
+### 4.0 Complete sub-command table
+
+As stored in the firmware (index: name after `+XNAD`)
+`[VERIFIED: bytes @0xB000F240]`. "Works" lists the forms that reach a real
+handler; everything else answers `ERROR`
+`[VERIFIED: disasm @0xA030C8E8, @0xA036B560, @0xA036B628, @0xA036B714]`.
+
+| Index | Name | Works |
+|---|---|---|
+| 0 / 1 | `fs` / `pwrcnt` | see §4.1 |
+| 2 | `picdisable` | nothing |
+| 3 | `t` | prints its parameters to the trace console |
+| 4 / 5 / 6 / 7 | `fota` / `trace` / `pidctrl` / `pidat` | see §4.1 |
+| 8 | `_dcm_status` | nothing |
+| 9 / 10 | `_ecall_status` / `_ecall_start_acknowledge` | nothing |
+| 11 / 12 | `_acncall_status` / `_acncall_start_acknowledge` | nothing |
+| 13 / 14 | `_servicecall_status` / `_servicecall_start_acknowledge` | nothing |
+| 15 | `_navi_info_sent` | set, test |
+| 16 | `_dcm_params_navi_id` | read, set |
+| 17 / 18 / 19 | `_dcm_params_vin` / `_dcm_params_dcm_id` / `_dcm_params_dcm_ver` | read |
+| 20 | `_dcm_params_pin` | **set** (user id and password) |
+| 21 | `_dcm_params_chg_hist` | read, test |
+| 22 | `_dcm_params_pre_ac_hist` | read |
+| 23 | `_dcm_params_ev_svc` | read, set, test |
+| 24 / 25 | `_read_dtcs` / `_reset_dtcs` | nothing |
+| 26 | `_diccidser` | read |
+| 27 | `_driver_information_send_permission` | execute: OK + internal event |
+| 28 | `_dcm_reset` | execute: checks a "GSM/GPRS reset enabled" flag first |
+
+So the navi can be written to expect status, acknowledge and DTC commands that
+this firmware (06.42R) recognises but refuses.
+
 ### 4.1 Commands (→TCU)
 
 | Command | Forms | Parameters / grammar | Source / effect | Response |
@@ -123,7 +157,8 @@ indication from the TCU. Coding sources reference
 | `AT+XNAD_DCM_Params_VIN?` / `=` | read; set rejects | read: none | coding id 0x29, 17 B; all-0x0F fill = unset → empty string | `+XNAD_DCM_Params_VIN:"%s"`; set → ERROR |
 | `AT+XNAD_DCM_Params_DCM_ID?` | read | none | coding id 0x5B (4 B) + 0x5A (8 B), concatenated | `+XNAD_DCM_Params_DCM_ID:"%s%s"` |
 | `AT+XNAD_DCM_Params_DCM_VER?` | read | none | coding id 0x57, 3 B (0 bytes → space) + two runtime counters | `+XNAD_DCM_Params_DCM_VER:"%s000%02d%02d"` |
-| `AT+XNAD_DCM_Params_CHG_HIST?` / `=` | read, set | read: none · set: `<pid>,<pwd>`, two strings ≤16 chars | read: coding id 0x2C, 1 B (0–3); set writes coding id 0x2A, 34 B (EV-service credentials) | read: `+XNAD_DCM_Params_CHG_HIST:%d` |
+| `AT+XNAD_DCM_Params_PIN=` | set | `<pid>,<pwd>`, two strings ≤16 chars | writes coding id 0x2A, 34 B: the **login the TCU sends to the server** `[TO CONFIRM: inference]`. (Corrected 2026-12: this was attributed to `CHG_HIST=`) | OK |
+| `AT+XNAD_DCM_Params_CHG_HIST?` / `=?` | read, test | none | coding id 0x2C, 1 B (0–3) | read: `+XNAD_DCM_Params_CHG_HIST:%d` · test: `+XNAD_DCM_Params_CHG_HIST=(0-3)` |
 | `AT+XNAD_DCM_Params_PRE_AC_HIST?` | read (test) | none | coding id 0x2D, 1 B; read triggers an internal EV refresh event | `+XNAD_DCM_Params_PRE_AC_HIST:%d` |
 | `AT+XNAD_DCM_Params_EV_SVC?` / `=` | read, set | `(0,1),(0-1440),(0,1)` — flag, minutes ≤1440, flag | coding id 0x2B, 12 B (flag, u32 minutes, flag); set also stores a "not-plug-in timer" value | read: `+XNAD_DCM_Params_EV_SVC:%d,%d,%d` |
 | `AT+XNAD_DICCIDSER?` | read | none | SIM ICCID | `+XNAD_DICCIDSER:"%s"` |
@@ -137,7 +172,7 @@ indication from the TCU. Coding sources reference
 
 Handler addresses (SW 06.42R): NAVI_ID 0xA038ED68 / 0xA038F4F0 · VIN
 0xA038F0A4 / 0xA038FE18 (always ERROR) · DCM_ID 0xA038EBF8 · DCM_VER
-0xA038EF48 (set is a dead debug stub) · CHG_HIST 0xA038EA14 / 0xA038FC84 ·
+0xA038EF48 (set is a dead debug stub) · PIN 0xA038FC84 · CHG_HIST 0xA038EA14 ·
 PRE_AC_HIST 0xA038EE54 · EV_SVC 0xA038F1B8 / 0xA038F29C · DICCIDSER
 0xA038EB04 · NAVI_Info_sent 0xA038F6CC · FS 0xA0309A78 · PWRCNT 0xA0309CF8 ·
 PIDCTRL 0xA03098F8 · PIDAT 0xA0309644 · TRACE 0xA0309A10 / 0xA039F2F8 ·
@@ -147,9 +182,7 @@ FOTA 0xA0309F40 `[VERIFIED: decomp]`. Set/read/test dispatchers 0xA036B628 /
 
 Form availability (which of `?` / `=` / `=?` succeed per sub-command) is
 enforced by per-index filters in the generic handler 0xA030C8E8
-`[VERIFIED: decomp]` `[TO CONFIRM: inference — the name↔index binding lives
-in the runtime table, so the table maps names onto these filters; the
-behaviour per name is pinned by the response strings above]`.
+`[VERIFIED: decomp]`; the name↔index binding is §4.0.
 
 ### 4.2 Indications (TCU→navi, unsolicited)
 
@@ -323,17 +356,25 @@ navi targets) is covered by [stock-tcu-session.md](stock-tcu-session.md).
   endpoints; manufacturer `Comneon GmbH` (Co KG), product
   `Comneon: 2 CDC and 1 MS.`, configuration `cfg1: ACM w/ BULK and Dbg/Trc`
   `[VERIFIED: UTF-16LE string descriptors]`.
-- The **numeric descriptors are not statically recoverable**. They are
-  assembled at boot by Comneon C++ object constructors (tree builder
-  0xA00BE004 calling 0xA0243454 and 0xA0242270); those constructors do
-  generic object plumbing (allocations, name/vtable registration) with **no
-  `mov #imm` descriptor-byte fills**, and the initialised-data image that
-  could hold the constants is not recoverable from the dump
-  `[VERIFIED: decomp @0xA00BE004, @0xA0242270; bytes — 0 static-descriptor
-  hits]`. VID/PID is also not a coding/NVM parameter (no `idVendor`/
-  `idProduct` configuration strings) `[VERIFIED: strings]`. So idVendor,
-  idProduct, bcdUSB and the endpoint map remain `[TO MEASURE: USB capture]`;
-  likely Comneon/Infineon defaults.
+- **Device descriptor values** (update 2026-12, corrects "not statically
+  recoverable"): they are constants in the function that builds `cfg1`
+  `[VERIFIED: disasm @0xA0146E50, device object constructor @0xA014C890]`:
+
+  | Field | Value |
+  |---|---|
+  | idVendor | **0x1519** (Comneon) |
+  | idProduct | **0x0015** |
+  | bcdUSB | 2.00 |
+  | bcdDevice | bytes 3, 0x26: 3.26 by analogy with bcdUSB `[TO CONFIRM]` |
+  | Endpoint 0 packet | 64 bytes |
+
+- **Endpoints** built by the same function: ACM with interrupt IN 0x83
+  (16 bytes) and bulk OUT 0x02 / IN 0x81 (64 bytes). It also prepares 0x04,
+  0x85, 0x87, 0x89 and 0x0A; how they map to the second CDC, trace and mass
+  storage functions is `[TO CONFIRM: inference, partial reading]`. 64-byte bulk
+  endpoints mean **full speed** (12 Mbit/s): high speed requires 512.
+- Do not confuse these with 0x058B / 0x0015, the static descriptor of the
+  factory **bootloader** `[VERIFIED: bytes @0xA0002B90]`.
 - **Working hypothesis — VID/PID may not matter** `[TO CONFIRM — unverified]`:
   hosts that drive a modem typically bind by device class (CDC), so the navi
   *may* accept any CDC-composite device matching the layout above. Only a
@@ -344,8 +385,8 @@ navi targets) is covered by [stock-tcu-session.md](stock-tcu-session.md).
 Ordered as the AV unit would exercise it (USB device side, ESP32-S3 OTG):
 
 1. **Enumerate as the CDC composite** (2× CDC-ACM + MS layout, §10).
-   Descriptors `[TO MEASURE]`; class-driven binding may make VID/PID
-   irrelevant `[TO CONFIRM]`.
+   VID/PID 0x1519 / 0x0015 per §10; the full descriptor set stays
+   `[TO MEASURE]`.
 2. **Basic AT plumbing**: `AT` → `OK`; `ATE0/1`, `ATV0/1`, `ATQ0/1`,
    `AT+CMEE…`; responses framed `\r\n<line>\r\n` + final `\r\nOK\r\n` /
    `\r\nERROR\r\n` (§3).
@@ -356,8 +397,8 @@ Ordered as the AV unit would exercise it (USB device side, ESP32-S3 OTG):
    `+XNAD_DCM_Params_NAVI_ID?`, `+XNAD_DICCIDSER?` — exact response strings
    in §4.1. NAVI_ID only when coded as navi (§7).
 4. **EV parameters**: `+XNAD_DCM_Params_CHG_HIST?` (0–3),
-   `_PRE_AC_HIST?`, `_EV_SVC?`; accept the set forms if the AV unit writes
-   them (EV app context: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)).
+   `_PRE_AC_HIST?`, `_EV_SVC?`; accept `_EV_SVC=` and `_PIN=` (login) if the
+   AV unit writes them (EV app context: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)).
 5. **`AT+XNAD_NAVI_Info_sent=`** — accept, validate the 14 parameters (§5),
    store position + timestamp, answer OK; feed the position into the server
    report.
@@ -381,8 +422,8 @@ unit's boot command sequence, and its tolerance to a missing data bearer.
 
 The ESP32-S3 has a native USB OTG controller (host or device)
 `[VERIFIED: Espressif datasheet]`, which makes emulation plausible regardless
-of the required role. USB 1.0 low-speed device mode has specific constraints:
-`[TBD after the link speed is identified]`.
+of the required role. The endpoint sizes point to full speed (§10), which that
+controller supports.
 
 Validation plan:
 
@@ -394,15 +435,14 @@ Validation plan:
 
 ## 13 To verify
 
-- [ ] Actual USB speed (low/full speed) `[TO MEASURE: logic analyzer]`
+- [ ] Actual USB speed: full speed expected (§10) `[TO MEASURE: logic analyzer]`
 - [x] Host side of the link — firmware uses the USB device (function) stack,
   so TCU = device / AV unit = host `[VERIFIED: firmware strings]`
 - [x] Interface composition — **2× CDC + 1× Mass Storage**, a CDC composite
   `[VERIFIED: product string descriptor]`
-- [ ] Numeric descriptors (VID/PID, bcdUSB, endpoint map) `[TO MEASURE: USB
-  capture]` — built in code by the Comneon constructor tree, **not** a
-  static blob, and the initialized-data image is not recoverable
-  `[VERIFIED: decomp @0xA00BE004; bytes — 0 static hits]`
+- [x] VID/PID, bcdUSB, bcdDevice (§10) `[VERIFIED: disasm @0xA0146E50]`
+  *(Update 2026-12)*
+- [ ] Full interface and endpoint map `[TO MEASURE: USB capture]`
 - [ ] Active `+XSIO` variant on a live unit — decides which CDC port carries
   the AT/navi channel; not a coding item `[TO MEASURE: +XSIO? on a running
   TCU]`
@@ -415,8 +455,8 @@ Validation plan:
   `[VERIFIED: decomp @0xA02F8CC4]`
 - [x] Data bearer — the navi dials through the TCU (PPP/GPRS AT surface in
   the firmware) `[VERIFIED: firmware strings]` *(Update 2026-12)*
-- [ ] The 29-entry XNAD sub-command name table (runtime-built in RAM; the
-  name set is inferred from handlers' response strings) `[TBD]`
+- [x] The 29-entry XNAD sub-command name table (§4.0)
+  `[VERIFIED: bytes @0xB000F240]` *(Update 2026-12)*
 - [ ] AV unit behavior without a TCU / with the replacement (boot sequence,
   keepalive tolerance, missing-bearer behaviour) `[TO MEASURE]`
 - [ ] Two `%02d` values in the `DCM_VER` response (runtime-derived, likely

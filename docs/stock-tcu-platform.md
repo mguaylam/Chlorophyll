@@ -107,6 +107,15 @@ matters to Chlorophyll.
 | 0xA03E72DC | S12 IPC services (`EvcSrv` 0xA03E74A0, state report 0xA03F795C), EVCAN signal handlers 0xA03F7AD8–0xA03F8A28 | vehicle signals | **signal catalogue** |
 | 0xA0407C00–0xA040BC00 | IPC diagnostics get/set (configuration write/read) | provisioning path | stock only |
 
+### Initialised RAM
+
+The initial content of the RAM (0xB0000000, 78,316 bytes) is stored compressed
+at 0xA057161C and expanded at start-up by 0xA0021784, driven by a region table at
+0xA056B238 `[VERIFIED: disasm + bytes — the expansion ends exactly at the end of
+the source]`. It holds tables that code references only by RAM address, such as
+the navi command names. `tools/tcu_re_scripts/fw_ram_image.py` rebuilds it
+(update 2026-12; earlier notes called it unrecoverable).
+
 ## 5. Version identification
 
 - Version block @0xA05629C6: `(C) Continental AG 2003-2011 | May 10 2012 |

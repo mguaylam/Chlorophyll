@@ -162,6 +162,19 @@ The always-on time works the same way `[VERIFIED: decomp @0xA025E1BC,
 - On ACC/IGN on the record is refilled with the coded value; on NAOM entry a
   valid record restores the *remaining* value instead ("No valid magic Flag in
   Save NVM, use original value (%d)") — resets never refill the budget.
+- When the coded value is 0xFFFF, the factory default, the budget comes from a
+  table indexed by `POWER_MODE` (0x1F7), in minutes (update 2026-12):
+
+  | POWER_MODE | Minutes | Duration |
+  |---|---|---|
+  | 0 (factory default) | 20160 | 14 days |
+  | 1 | 2880 | 2 days |
+  | 2 | 43200 | 30 days |
+  | 3 | 65535 | 45.5 days, the largest value |
+
+  `[VERIFIED: disasm @0xA02E6BE0; bytes @0xB00128B4 in the expanded RAM image]`.
+  So with factory settings the modem should stop staying on after the car has
+  been parked for **two weeks** `[TO CONFIRM: inference]`.
 - The in-memory NAOM timer is armed for the remaining value; expiry sets the
   same shutdown flag as the budget ("NAOM Timer expired.").
 
@@ -179,7 +192,7 @@ All values are read at startup and re-read on coding change
 
 | ID | Name | Unit | Rule / consumer |
 |---|---|---|---|
-| 0x146 | `POW_NAD_ALWAYS_ON_MAX_TIME` | minutes | stored as ms × 60000; 0xFFFF = disabled; NAOM timer + persisted countdown `[VERIFIED: decomp @0xA02E6A50]` |
+| 0x146 | `POW_NAD_ALWAYS_ON_MAX_TIME` | minutes | stored as ms × 60000; 0xFFFF = use the `POWER_MODE` table (budget section above); NAOM timer + persisted countdown `[VERIFIED: decomp @0xA02E6A50]` |
 | 0x147 | `POW_MAX_NAD_ACTIVATIONS` | activations | valid 1..120 else clamped to 120; vs persisted counter `[VERIFIED: decomp @0xA02E6A50, @0xA02B9AB0]` |
 | 0x14A | `POW_PERIODIC_WAKUP_TIME` | minutes | periodic tick interval (stored × 60); 0xFFFF = effectively off `[VERIFIED: decomp @0xA02E6A50]` |
 | 0x14B | `PERIODIC_WAKEUP_FROM_OFF_MODE` | bool | enables the RTC alarm programming at OffMode entry; falls back to 1 on read failure `[VERIFIED: decomp @0xA02E6A50, @0xA02E7A64]` |
@@ -187,7 +200,7 @@ All values are read at startup and re-read on coding change
 | 0x190 | `GPRS_IDLE_TIMEOUT` | minutes (× 60000 ms) | GPRS idle disconnect in the connection service `[VERIFIED: decomp @0xA0259A30]` |
 | 0x1EF | (min time for NAOM) | seconds | minimum NAOM duration, read by the tracking service ("Minimum time for NAOM = %d") `[VERIFIED: decomp @0xA0299FD4]` |
 | 0x1F0 | `TRACKING_MIN_TIME_FOR_OFM` | minutes (× 60 s) | OffMode entry guard: next tick must be at least this far away `[VERIFIED: decomp @0xA02E6A50, @0xA02B9DB4]` |
-| 0x1F7 | `POWER_MODE` | enum 0..3 | power-mode byte in the 0x81 report; selects a per-mode minimum always-on time table (values `[TBD]`); 4/5 = FOTA download/mode and lock further changes ("onStateReportSend() new power mode ignored %s active") `[VERIFIED: decomp @0xA028E904]` |
+| 0x1F7 | `POWER_MODE` | enum 0..3 | power-mode byte in the 0x81 report; selects the always-on time when 0x146 is 0xFFFF: 0 = 14 days, 1 = 2 days, 2 = 30 days, 3 = 65535 min; 4/5 = FOTA download/mode and lock further changes ("onStateReportSend() new power mode ignored %s active") `[VERIFIED: decomp @0xA028E904]` |
 | 0x1F8 | `NAD_POWER_ACT` | bool | set with ACC/IGN off → forced shutdown/reset request `[VERIFIED: decomp @0xA02E6A50]` |
 | 0x143 / 0x144 | `VEHICLE_BATTERY_UNDERVOLTAGE` / test interval factor | raw / factor | car 12 V thresholds (§8) `[VERIFIED: decomp @0xA02BB1C0]` |
 | 0x141 / 0x142 | `BUB_UNDERVOLTAGE` / interval factor | — | back-up battery monitor (e-call), separate from the car 12 V `[VERIFIED: decomp @0xA02B3D98]` |
@@ -328,7 +341,8 @@ Standby budget checklist for the ESP32-S3 + LTE design
 - Payload semantics of the DCM Wakeup Sleep/Signal requests (0x84/0x85) `[TBD]`.
 - Flag bits of the 0x81 report; 0x8F state enum names; raw-to-volt scaling `[TBD]`.
 - Registration give-up timeouts and GPRS idle consumer behaviour `[TBD]`.
-- Per-POWER_MODE minimum always-on table; Not-Plug-In timer initializer `[TBD]`.
+- Per-POWER_MODE always-on table: resolved (update 2026-12), see the budget section.
+- Not-Plug-In timer initializer `[TBD]`.
 - Debounce duration of the ACC/IGN GPIOs (ids visible, value not) `[TBD]`.
 - Flush of buffered IPC frames on link re-establish `[TBD]`.
 
