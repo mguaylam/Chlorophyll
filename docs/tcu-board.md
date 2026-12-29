@@ -101,8 +101,8 @@ Connectors, on the bottom edge from left to right: M68, M67, M113.
 
 - **M67**: 40 leads formed into a single surface-mount row, pitch about
   **1.10 mm**, plus through-hole retention tabs at each end.
-- **M68**: **16** surface-mount leads `[VERIFIED: photo]`, pitch about 1 mm
-  `[TO MEASURE]`, metal shell. The 17th terminal of the service manual (57,
+- **M68**: **16** surface-mount leads `[VERIFIED: photo]`, pitch 1.0 mm
+  `[VERIFIED: Hirose drawing]`, metal shell. The 17th terminal of the service manual (57,
   "connector chassis ground") is probably the shell.
 - **M113**: three visible leads, pitch about 2 mm `[TO MEASURE]`.
 
@@ -139,8 +139,23 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
 | Connector | Marking | Available equivalent |
 |---|---|---|
 | M67 | `GT25-40DP-2.2H` | `GT25H2-40DP-2.2H(10)`: in the Dec. 2026 catalogue |
-| M68 | `GT17HN-16DP` | `GT17HN-16DP-2H`: (56) 200 at JLCPCB, (55) 77 at Mouser, (58) 40 at DigiKey on 2026-12-29 `[TO CONFIRM: suffix meaning, drawing]` |
+| M68 | `GT17HN-16DP` | `GT17HN-16DP-2H`: (56) 200 at JLCPCB, (58) 40 at DigiKey on 2026-12-29. **Not (55)**: it has a screw tab on top, the original has none |
 | M113 | `GT16C-1P-H` | No stock at authorized distributors on 2026-12-29. (A) and (B) variants exist `[TO CONFIRM: difference]` |
+
+### M68 replacement: `GT17HN-16DP-2H(56)` or `(58)`
+
+Source: Hirose drawings of
+[(56)](https://www.hirose.com/en/product/p/CL0767-0153-7-56) and
+[(58)](https://www.hirose.com/en/product/p/CL0767-0153-7-58), same connector on page 1 of both.
+
+- **Size**: 22.6 mm wide and 13.3 mm high, equal to the caliper values on the original. Same
+  front face, light gray `[VERIFIED: drawing against photo]`.
+- **Lead order**, component side up, connector edge at the bottom, left to right:
+  8, 16, 7, 15, ... 2, 10, 1, 9 (Hirose numbers). **Nissan terminal = Hirose + 40**.
+- **PCB**: 1.6 mm recommended by Hirose; we use 1.0 mm like the original.
+- **Overhang**: about 3.0 mm with Hirose's board edge, 2.1 mm on the original. Place it by
+  the original value.
+- Fit in the car harness is `[TO MEASURE: test fit]`.
 
 ### M67 replacement: `GT25H2-40DP-2.2H(10)`
 
@@ -235,8 +250,8 @@ the service manual and a 2015 owner, terminals 9/10 are treated as EV-CAN.
 
 **M68 leads 1 and 2 from the left (photo, 2026-12-29)**: routed side by side to one shared
 SOT-23 part marked `20A` (not identified) `[VERIFIED: photo]`. The manual's numbering puts
-48 (D-) and 56 (D+) at that end, so this fits the USB pair. Which lead is which is
-`[TO CONFIRM: Hirose drawing]`.
+48 (D-) and 56 (D+) at that end, so this fits the USB pair. By the
+Hirose lead order, lead 1 is 48 (D-) and lead 2 is 56 (D+).
 
 ## To measure (board unplugged)
 

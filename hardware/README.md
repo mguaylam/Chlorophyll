@@ -28,10 +28,10 @@ Run it from its folder. It **overwrites** the `.kicad_sch` files and `bom.csv`.
 
 ## Before the layout
 
-- [ ] M68 (`GT17HN-16DP-2H`): drawing, pad numbers, footprint
+- [x] M68 (`GT17HN-16DP-2H`): drawing, pad numbers, footprint
 - [ ] M67: footprint from the Hirose drawing
 - [ ] mini PCIe socket and SIM holder: footprints against the drawings, temperature range
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] TJA1043T: read the NXP datasheet (sleep with VCC present, wake reported on RXD)
 - [ ] SIM holder under the original door: the original takes a full mini-SIM, this one a nano
-- [ ] M67 test fit in the car harness, before ordering any PCB
+- [ ] M67 and M68 test fit in the car harness, before ordering any PCB
