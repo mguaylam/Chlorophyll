@@ -228,6 +228,11 @@ coated, so probes make no contact on the solder leads.
 Terminals 9 and 10 are linked to each other but not to ground, and behave alike. That
 fits a differential pair on an unpowered transceiver, without proving it.
 
+**Protection parts (photo, 2026-12-29)**: the two SOT-23 parts above leads 9 and 10 are
+marked `27H`, the code of the onsemi NUP1105L, a **single-line** CAN/LIN protector
+`[VERIFIED: photo, onsemi datasheet]`. One per line fits a CAN pair on these terminals. With
+the service manual and a 2015 owner, terminals 9/10 are treated as EV-CAN.
+
 ## To measure (board unplugged)
 
 - [x] CAN termination at M67-9 / M67-10: none
