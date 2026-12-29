@@ -135,7 +135,8 @@ not connected.
 - [ ] M113 connector type (Hirose GT16?) `[TO CONFIRM]`
 - [ ] EV-CAN bitrate and frame IDs visible at M67 9/10 `[TO MEASURE: CAN
       sniffer on the TCU connector]`
-- [ ] M67 CAN pair: SM 9/10 vs third-party wiki 6/7 + 26/27 `[TO MEASURE: 60 Ω
+- [ ] M67 CAN pair: 9/10 confirmed by a 2015 owner at the connector (forum, update
+      2026-12, see [leaf-2015.md](leaf-2015.md)); quick check vs wiki 6/7 + 26/27 `[TO MEASURE: 60 Ω
       termination check, then sniff]` (update 2026-12)
 - [ ] Which M67 pin (OVMS says 11) carries the "EV System Activation Request"
   +12 V discrete, vs the SM "–" listing `[TO CONFIRM / TO MEASURE]`

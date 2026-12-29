@@ -74,22 +74,21 @@ have to emulate. Phase 2 only; phases 0–1 do not depend on it.
 ## Design principle
 
 The replacement TCU is **passive by default**: it listens to the EV-CAN and
-only transmits frames for explicitly requested commands (A/C, charge). Any
+only transmits frames for explicitly requested commands (A/C, charge), plus,
+optionally, the factory TCU's periodic 0x56E while the car keeps the bus awake
+(rules in [leaf-2015.md](leaf-2015.md)). Any
 transmitting behavior must be validated with the vehicle parked before any
 real-world test.
 
 ## To verify
 
-- Does the original TCU transmit on the EV-CAN, or is it purely passive?
-  Update 2026-12: it is **not** purely passive — the firmware asks the S12 to
-  send the remote-command frames (`requestCanAction`, charge request,
-  `DCM_PRI_ACON`) `[VERIFIED: decomp — stock-tcu-ev-apps.md]`, and a public
-  DBC annotates 0x56E as a 100 ms TCU frame `[TO CONFIRM:
-  leaf_can_bus_messages]`. Exact transmit behaviour with the car parked:
-  `[TO MEASURE: sniff the bus with the original TCU in place]`
+- ~~Does the original TCU transmit on the EV-CAN?~~ Yes: one byte on 0x56E every
+  100 ms while the bus is awake, silent otherwise `[VERIFIED: 2015 capture, see
+  leaf-2015.md]` (update 2026-12).
 - Does the AV unit tolerate the TCU being absent from the USB link (graceful
   degradation)? OVMS reports that on 2013–2016 cars unplugging the TCU only
   disables the telematics features — GPS, maps, radio, Bluetooth and the
   microphone keep working `[TO CONFIRM: OVMS vehicle_nissanleaf docs]`;
   still `[TO MEASURE: unplug M68 and observe]`
-- Does removing the original TCU raise DTCs at the VCM? `[TBD]`
+- Removing the original TCU stores DTCs, reportedly without a warning light
+  `[TO CONFIRM: owners, see leaf-2015.md]`.

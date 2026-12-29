@@ -22,6 +22,11 @@ commands, and where each fact comes from.
 >    commented "From OVMS code"), so "both agree" is strong evidence, not
 >    independence.
 
+> **Update 2026-12: real 2015 captures.** Public captures of a 2015 Leaf with its
+> factory TCU confirm the TCU frames and most battery and charger rows below. Rows
+> marked `[VERIFIED: 2015 capture]` were checked against them. Summary by certainty
+> level, and the source: [leaf-2015.md](leaf-2015.md).
+
 ## Bus access and parameters
 
 - Tap point: **M67 terminals 9 (EV CAN H) / 10 (EV CAN L)** at the TCU connector
@@ -29,7 +34,7 @@ commands, and where each fact comes from.
   disagrees with the service manual (CAN on 6/7 and 26/27, pin 10 "Wake Up/Ign",
   pin 11 mic ground) `[TO CONFIRM: nissanleaf.carhackingwiki.com]` — see the
   conflict note in [pinout.md](pinout.md) and check with a multimeter first.
-- Bitrate: **500 kbit/s on both buses** `[TO CONFIRM: OVMS — CAN_SPEED_500KBPS
+- Bitrate: **500 kbit/s on both buses** (field-tested on a 2015 car at the OBD port) `[TO CONFIRM: OVMS — CAN_SPEED_500KBPS
   on CAN1 and CAN2; verify by sniffing; the ESP32-S3 TWAI controller must match]`.
 - The car has two buses: **EV-CAN** (battery, charger, VCM) and **CAR-CAN**
   (BCM, dash, shifter). The factory TCU is wired to both: OVMS sends remote
@@ -89,21 +94,21 @@ All rows `[TO MEASURE: sniff]`.
 
 | Firmware signal | CAN ID (bus) | Extraction | Scale / sentinel | Source status |
 |---|---|---|---|---|
-| `lbCapr` | **0x5BC** (EV) | `d[0]<<2 \| d[1]>>6` (10 bits) — `LB_Remain_Capacity_GIDS` | 1 GID = 80 Wh; 1023 = n/a | `[TO CONFIRM: OVMS + DBC]` |
-| `lbSoc` | **0x55B** (EV) | `d[0]<<2 \| d[1]>>6` (10 bits) — `LB_SOC` | 0.1 %; 0x3FF = n/a | `[TO CONFIRM: OVMS + DBC]` |
-| `lbSoh` | **0x5BC** (EV) | `d[4]>>1` (7 bits) — `LB_Capacity_Deterioration_Rate` | % | `[TO CONFIRM: OVMS + DBC]` |
+| `lbCapr` | **0x5BC** (EV) | `d[0]<<2 \| d[1]>>6` (10 bits) — `LB_Remain_Capacity_GIDS` | 1 GID = 80 Wh; 1023 = n/a | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
+| `lbSoc` | **0x55B** (EV) | `d[0]<<2 \| d[1]>>6` (10 bits) — `LB_SOC` | 0.1 %; 0x3FF = n/a | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
+| `lbSoh` | **0x5BC** (EV) | `d[4]>>1` (7 bits) — `LB_Capacity_Deterioration_Rate` | % | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
 | `realCapSeg` / `fullCapSeg` | **0x5BC** (EV) | mux = `d[4]&1`; bars = `d[2]>>4` (mux 0 remaining, mux 1 full) | AZE0: 0..15 → 0..12 display bars | `[TO CONFIRM: OVMS + DBC]` |
-| `chargeTime100v/200v/200v6kw` | **0x5BC** (EV) | mux `(d[5]<<3 \| d[6]>>5)&0x1F` (5 = 6 kW full, 8 = 200 V full, 11 = 100 V full; 18/21/24 = to 80 %); value `(d[6]<<8 \| d[7])&0x1FFF` | minutes; 0x1FFF = n/a. DBC field is 13-bit, the firmware's value 11-bit — the S12 narrows it | `[TO CONFIRM: OVMS + DBC]` |
+| `chargeTime100v/200v/200v6kw` | **0x5BC** (EV) | mux `(d[5]<<3 \| d[6]>>5)&0x1F` (5 = 6 kW full, 8 = 200 V full, 11 = 100 V full; 18/21/24 = to 80 %); value `(d[6]<<8 \| d[7])&0x1FFF` | minutes; 0x1FFF = n/a. DBC field is 13-bit, the firmware's value 11-bit — the S12 narrows it | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
 | `lbFullcap` | **0x5BC** (EV) | ZE0 formula `(d[1]&0x3F)<<4 \| d[2]>>4` → GIDs = raw + 250; **no full-GID signal on AZE0** — derive from the configured pack capacity or mux 1 | — | `[TO CONFIRM: OVMS — ZE0 branch only]`, AZE0 `[TBD]` |
-| `chgSta` | **0x390** (EV) charger status | `(d[5]>>1)&0x3F` — `OBC_Charge_Status` (1 idle/QC, 2 finished, 4 charging, 8/9 idle, 12 timer-wait); interruption flag on **0x1D4** `(d[6]>>7)==0` while charging | 6-bit status → the firmware's 0..3 is a derived enum | `[TO CONFIRM: OVMS + DBC]`, 0..3 mapping `[TBD]` |
+| `chgSta` | **0x390** (EV) charger status | `(d[5]>>1)&0x3F` — `OBC_Charge_Status` (1 idle/QC, 2 finished, 4 charging, 8/9 idle, 12 timer-wait); interruption flag on **0x1D4** `(d[6]>>7)==0` while charging | 6-bit status → the firmware's 0..3 is a derived enum | `[VERIFIED: 2015 capture]` for 4, 12, 2, 0 and 8; 0..3 mapping `[TBD]` |
 | `qccondet` | **0x390** (EV) | `d[4]&0x40` — `OBC_Flag_QC_Relay_On_Announcement` | 1 = connected | `[TO CONFIRM: OVMS + DBC]` |
-| `acvoljudg` | **0x390** (EV) | `(d[3]>>3)&3` — `OBC_Status_AC_Voltage` (0 none, 1 = 100 V, 2 = 200 V, 3 abnormal) | OVMS: value × 110 V | `[TO CONFIRM: OVMS + DBC]` |
+| `acvoljudg` | **0x390** (EV) | `(d[3]>>3)&3` — `OBC_Status_AC_Voltage` (0 none, 1 = 100 V, 2 = 200 V, 3 abnormal) | OVMS: value × 110 V | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
 | `heatingExist` | **0x5C0** (EV) | `d[4]&1` — `LB_HEATEXIST` | 1 = heater present | `[TO CONFIRM: OVMS + DBC]` |
 | `heatingStartStopExist` | **0x5C0** (EV) | only heater "mail" request bits (`LB_Heating_Start/Stop_Send_Request`, `Batt_Heater_Mail_Send_Request`) and the heater's own request `d[1]&1`; "granted" bit is 0x50A `d[6]&0x20` per OVMS but 0x50B per the DBC | — | `[TBD]` (bit conflict OVMS vs DBC) |
-| `vcmStatus` | **0x50B** (EV) / **0x50A** (CAR, "identical on EV CAN and CAR CAN" per the DBC) | `VcmActivation` (big-endian in the DBC: 0x50B `17\|2@0` = `d[2]&3`; 0x50A `7\|2@0` = `d[0]>>6`) — `0 "NON"`, `2 "READY"` | matches the firmware's {0, 2} exactly | `[TO CONFIRM: DBC]` |
+| `vcmStatus` | **0x50B** (EV) / **0x50A** (CAR, "identical on EV CAN and CAR CAN" per the DBC) | `VcmActivation` (big-endian in the DBC: 0x50B `17\|2@0` = `d[2]&3`; 0x50A `7\|2@0` = `d[0]>>6`) — `0 "NON"`, `2 "READY"` | matches the firmware's {0, 2} exactly | `[TO CONFIRM: DBC]` `[VERIFIED: 2015 capture]` |
 | `vcmShift` | **0x421** (CAR) | `(d[0]>>3)&7` — `DashShifterPosition` (0/1 park, 2 reverse, 3 neutral, 4 drive) | park encoding differs between the sources (OVMS 0/1, DBC 1) | `[TO CONFIRM: OVMS + DBC]` |
 | `evsest2` | `[TBD]` — candidate **0x390** `d[3]&0x20` (AC relay → pilot) | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
-| `priAcDcm` | `[TBD]` — candidate **0x54B** (EV) `d[0]==0x10` climate on (2013–2015), `d[1]` 0x4B heating / 0x71 cooling for remote | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
+| `priAcDcm` | `[TBD]` — candidate **0x54B** (EV) `d[1]`: 0x4B heating / 0x71 cooling for remote. `d[0]==0x10` alone is **not enough**: it is also 0x10 with the car off and climate off, where `d[1]` is 0x08 `[VERIFIED: 2015 capture]` | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
 | `ChargeOption` | `[TBD]` — indirect only (0x5BC mux value 5 present) | — | — | `[TBD]` |
 | `acExpectSum` | `[TBD]` — candidates **0x54F** (EV) `ACPowerConsumption`, **0x510** (CAR) `ClimateControlPowerConsumption` | — | — | `[TBD]` |
 | `ave ele cmp ac ON/OFF` | `[TBD]` — no 10-bit consumption signal in the AZE0 DBCs | — | — | `[TBD]` |
@@ -128,8 +133,9 @@ charging); 0x5C5 odometer (24-bit); 0x54C ambient temperature (× 0.5 − 40 °C
   `[TO CONFIRM: DBC]`.
 - 12 V battery: **CAR 0x292** `LeadAcidBatteryVoltage`, 0.1 V steps
   `[TO CONFIRM: DBC]`.
-- How long each bus stays awake after key-off: no figure in either source
-  `[TBD]` — measure, it drives the standby budget (see
+- After key-off the EV-CAN is told to sleep after about 10 s and is silent about 1 s
+  later; the CAR-CAN was still active a minute later
+  `[VERIFIED: 2015 capture, ready_to_off]` (standby budget: see
   [stock-tcu-power-wake.md](stock-tcu-power-wake.md)).
 
 ## Command frames (TCU → car), Phase 1 TX
@@ -142,11 +148,13 @@ on the EV-CAN, one data byte**, 500 kbit/s:
 | Remote climate ON | `4E` | started climate on a 2015 car `[TO CONFIRM: esp32-obd-dongle field test]`; same value in OVMS and the community sheet |
 | Remote climate OFF | `56` | OVMS + community sheet; "less exercise" on the 2015 car `[TO CONFIRM]` |
 | Start charging | `66` | same as climate OFF `[TO CONFIRM]` |
-| Status, no request | `46` | OVMS + community sheet `[TO CONFIRM]` |
-| Idle, car off | `86` | DBC + community sheet `[TO CONFIRM]` |
+| Status, no request (car on) | `46` | `[VERIFIED: 2015 capture]` |
+| Idle, car off | `86` | `[VERIFIED: 2015 capture]` |
 
 1. **Wake the car.** Two sequences are published:
-   - `0x68C`, one byte `00`: what the **factory TCU** sends. The community sheet
+   - `0x68C`, one byte `00`: what the **factory TCU** sends once when the bus wakes
+     `[VERIFIED: 2015 capture, off_to_brake_to_ready]`; that it wakes the car by
+     itself is not captured. The community sheet
      says 2011–2012 cars also have a logic line from TCU to VCM, while "'13+ just
      use this message" `[TO CONFIRM: community CAN sheet, row 68c]`.
    - `0x679` `00`, then `0x5C0` with eight `00`: what OVMS sends to 2013–2015
@@ -158,9 +166,11 @@ on the EV-CAN, one data byte**, 500 kbit/s:
 **What the field test covers** `[TO CONFIRM: esp32-obd-dongle@7b075ba]`: one 2015
 AZE0, 24 kWh, US market, **original TCU removed**, connected at the OBD port with
 no activation wire. Climate ON worked with the car off, **plugged in** and the bus
-asleep. Not reported: the same test **unplugged**. The wake pair alone does not
-make the car broadcast its state, so a "refresh status" request on a sleeping car
-may have to return the last known values.
+asleep. For an **unplugged** car, a 2014-model Leaf did it with OVMS an hour after
+unplugging `[TO CONFIRM: OVMS issue #804]`. That project saw no broadcast after its
+wake pair alone, but in the 2015 captures a `0x605` wake makes the car broadcast its
+battery data for about 8 s, so a "refresh status" request should be possible with the
+right wake frame `[TO MEASURE]`.
 
 **Bit layout.** The byte matches the values the factory application passes to the
 S12 ([stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
@@ -193,19 +203,19 @@ S12 ([stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
 
 ## What the car may expect from the TCU
 
-- A comment in the AZE0 DBC notes that a TCU frame byte is "0x46 when the car
-  is turned ON, then 0x86 when you turn the vehicle OFF", and the 0x56E frame
-  is annotated "100 ms" — i.e. the TCU may send a periodic power-state message
-  `[TO CONFIRM: leaf_can_bus_messages DBC comment]` — one more reason OVMS's
-  commands get overridden while the TCU is connected.
-- No TCU heartbeat is defined in either source `[TBD]`.
+- **A periodic `0x56E`, one byte, every 100 ms** while the EV-CAN is awake: `46` car
+  on, `86` car off `[VERIFIED: 2015 capture]`. This is why OVMS's commands are overridden
+  while the factory TCU is connected.
+- **Silence when told.** The TCU stops as soon as `0x50B` `d[3]>>6` changes from 3 to 0
+  `[VERIFIED: 2015 capture]`. Sending on a sleeping bus keeps waking the car and can drain the
+  12 V battery: see the rules in [leaf-2015.md](leaf-2015.md).
 - Diagnostics: the car's tools address the TCU as ISOTP **0x746 → 0x783**
   `[TO CONFIRM: leaf_can_bus_messages README]` (matches the UDS pair used by
   the TCU configurator, see [stock-tcu-coding.md](stock-tcu-coding.md)). A
   replacement may want to stay silent there; whether the VCM/BCM logs a DTC
   for a non-answering TCU is `[TBD]`.
-- Does removing the original TCU raise DTCs at the VCM? `[TBD: sniff with the
-  TCU removed]`.
+- Removing the original TCU stores DTCs P31C2, U1000, P31B8 and U1266, with no
+  warning light according to owners `[TO CONFIRM: openvehicles.com/node/2628]`.
 
 ## Corrections to the previous candidate table (update 2026-12)
 
@@ -242,9 +252,8 @@ to settle the open points below, and can wait.
 
 Still open for the capture: the `chgSta` 0..3 mapping, `lbFullcap` on the
 AZE0, `ChargeOption`, `acExpectSum`, `ave ele cmp AC ON/OFF`, the exact
-`evsest2` / `priAcDcm` bits, the heater "granted" bit (0x50A vs 0x50B), whether
-a parked 2013–2015 car shows 1-byte 0x56E traffic, the M67 pin audit, bus
-sleep timing, the battery-heater command, and whether the wake works unplugged.
+`evsest2` / `priAcDcm` bits, the heater "granted" bit (0x50A vs 0x50B), the
+battery-heater command, and a real remote command from the factory TCU.
 
 ## Reference sources
 
@@ -256,6 +265,8 @@ sleep timing, the battery-heater command, and whether the wake works unplugged.
 - `esp32-obd-dongle` (`firmware/leaf-tcu/`), https://github.com/kk6axq/esp32-obd-dongle,
   commit `7b075ba`, GPL-3.0: ESPHome port of the OVMS code. Its payloads are
   therefore not independent of OVMS; its field test is.
+- `NissanLeafCANData`, https://github.com/ukoda/NissanLeafCANData, commit `fec9053`:
+  raw 2015 captures by danjulio. No licence file: only facts are quoted, no data copied.
 - Community CAN sheet, linked from the OVMS source (tab `EVcan`, rows 56e and 68c):
   https://docs.google.com/spreadsheets/d/1EHa4R85BttuY4JZ-EnssH4YZddpsDVu6rUFm0P7ouwg
 - See [references/](../references/README.md). Only short factual extracts
