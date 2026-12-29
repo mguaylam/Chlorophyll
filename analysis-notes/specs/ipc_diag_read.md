@@ -99,8 +99,8 @@ Connection notes [D/I]:
   header + SET byte + 128 B (field bytes + space padding from the head memset) [D/I].
 
 ## 4. UDS mapping (for reading a stock TCU over CAN)
-UDS side per NOTES §13 (TCU-configurator profile): CAN 746/0x2EA → 783/0x30F, session `10 C0`,
-read `22 21 <cfgId>`, write `3B <cfgId> 01 <data>`. The S12 converts UDS cfgId ⇄ IPC diag id;
+UDS side per NOTES §13 (TCU-configurator profile): CAN 0x746 → 0x783, session `10 C0`,
+read `21 <cfgId>` (upstream CAN.md), write `3B <cfgId> 01 <data>`. The S12 converts UDS cfgId ⇄ IPC diag id;
 established: cfgId = CONNECTION_NO + 0xF and **write id = cfgId − 0xA**. Read ids decoded here:
 
 | UDS cfgId | item | IPC **write** id (=cfgId−0xA) | IPC **read** id (this doc) | coding item(s) | field len |

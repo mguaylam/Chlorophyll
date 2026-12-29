@@ -84,13 +84,13 @@ S12 state report handler 0xA03F795C: msg[5] bit5 → "stay awake diag" (this+0x8
 ## 5. IPC baseband ↔ S12 (USIF UART, "usif_s12", MDF framing) [D]
 Transport `ipc_send = sub_a038E90C(ipc, type, buf, len)`: refuses with "IpcSrv sendMessage (NO LinkEstablished)"
 unless ipc->link_state@0xD8 == 8; frame gets a 16-bit additive checksum appended (sub_a0404978, ≤0x9D bytes traced).
-App-level frame: [opcode, seq, payload…]; seq = per-service rolling counter echoed by the S12 in replies.
+App-level frame: [0, 0, opcode, seq, payload…]; seq = per-service rolling counter echoed by the S12 in replies.
 Service type 4 (CAN/GPIO service; seq @obj+0x84, ipc @obj+0x90, retry @obj+0x54):
   0x85 requestCanAction(actionType, active) 6 B   (EvAcApp "send can active to S12" 0xA02F502C / inactive 0xA02CC214)
   0x8F car-voltage state (sendIpcVoltState 0xA028EADC / resendCarVolt2S12 0xA02C31AC) 6 B
   0x81 stateReportSend() 0xA02C3258 (bits 0x40/0x20/0x10 from obj+0x65) 6 B ; 0x02 setTransportMode 0xA028EC28 ; 0x01 (4 B) 0xA028E8D0
 Service type 2 (EVCAN command channel, ipc @obj+0x8C): 0x82 charge request 0xA02C964C, 0x83 DCM_PRI_ACON 0xA02C97A8,
-  generic sender sub_a040CE40(obj, op, value) 5 B [op, seq, value, 0, 0]
+  sub_a040CE40(obj, op, value) = acknowledgement ("send ack for IL msg"); all 5 B [0, 0, op, seq, value]
 Service type 3 (seq @obj+0x69): 0x01/0x02/0x04 (immobilizer-related, 0xA028E230, 0xA02C2E18, 0xA02C2E98)
 Service type 1: ControlRequestMessageSend 0xA026553C (variable length)
 S12→baseband: type-4 dispatcher 0xA03E74A0 (EVCAN function codes, §4); IpcSrvImmobilizer 0xA03E73B4;
@@ -147,10 +147,10 @@ Authentication (0xA02D1394, 36 B = bytes 117..152): [0x20][0x22 = total len][0x5
 *emit* zeros at 117..119 and 136; the real TCU sends `20 22 50 … 50` (tag/len/sub-tag bytes).
 EV block "fill Evcan" (0xA02D1900): [len = 0x0D][13 data bytes] = 14 bytes, bit layout (f = struct byte, u16 = struct halfword):
  1: u16@+8 & FF (= 0x0D, block length byte) · 2: b(+1B) | b(+25)<<1 | b(+28)<<2 | b(+29)<<4 | b(+1A)<<6 (bits6-7 charge state)
- 3: (u16@+16 & 0xF800)>>11 · 4: (u16@+14 & 0x7C0)>>6 | ((u16@+16)>>11 & 7)<<5 · 5: (u16@+14 & 0x3C00)>>10 | (u16@+20 & 0x300)>>8
+ 3: (u16@+16 & 0x7F8)>>3 · 4: (u16@+14 & 0x7C0)>>6 | (u16@+16 & 7)<<5 · 5: (u16@+14 & 0x3F)<<2 | (u16@+20 & 0x300)>>8
  6: u16@+20 & FF · 7: (u16@+1E & 0x3FC)>>2 · 8: (u16@+1E & 3)<<6 | (b(+24) & 0xFE)>>1 · 9: (b(+24) & 1)<<7 | (u16@+22 & 0x3F8)>>3
  10: (u16@+22 & 7)<<5 | b(+11)<<3 | b(+26)<<2 · 11: b(+10)<<3 | (b(+27) & 0x1C)>>2 · 12: (b(+27) & 3)<<6 | b(+1C)<<1
- 13: (u16@+18 & 0xF8)>>3 · 14: (u16@+18 & 7)<<5 | b(+12)<<4 | b(+1D) bits0..2 → bits 3,2,1
+ 13: (u16@+18 & 0x7F8)>>3 · 14: (u16@+18 & 7)<<5 | b(+12)<<4 | b(+1D) bits0..2 → bits 3,2,1
  (Two 10-bit fields: u16@+1E → bytes 7/8, u16@+20 → bytes 5/6; u16@+22 spans bytes 9/10 with 8 bits. OpenCARWINGS
  treats byte 6+7 as one 10-bit GID field and SOC as 11 bits >>4 — exact field semantics need the struct filler, [TO CONFIRM].)
 Transport: ConnSrv__sendNovMsg 0xA03A9FA0 queues {msg} → ConnSrv__sendNextQueuedMsg 0xA033CDB0: vtable+0x3C serialize,
@@ -224,11 +224,11 @@ Not in the published dump (verified by mapping every non-erased 128 KB block of 
   Signature", "Get S12 Version") — confirms the repo's earlier finding.
 Not upstream either: firmware/firmware.bin (06.27) and the Ficosa gen2 images carry no MCU blob (string check only).
 Not public: no dump found online; dealer reprogramming data goes through CONSULT/ASIST (Nissan techinfo), not published.
-Correction to §7: factory defaults ARE in the dump's data zone: host `gdc.nissan.cxn` @0x795EF0, APN `nissan-eu-dcm-biz.viaaq.eu`
-  @0x7964CA (next to the placeholder-VIN template), and a real unit's record @0x796F80+ (dial string "*99#", username, CRC-32 password
+Correction to §7: factory defaults ARE in the dump's data zone: APN `gdc.nissan.cxn` @0x795EF0, server host
+  `nissan-eu-dcm-biz.viaaq.eu` @0x7964CA (next to the placeholder-VIN template), and a real unit's record @0x796F80+ (dial string "*99#", username, CRC-32 password
   hash, IMSI/ICCID, VIN) — personal data of the dumper's car: do not republish.
-UDS on CAN (TCU-configurator app, profiles/Continental2012.kt): request CAN ID 746 (0x2EA), response 783 (0x30F); session `10 C0`;
-read `22 21 <cfgId>`; write `3B <cfgId> 01 <data>` (VIN `3B 81 <17> 0000`, activation `3B 04 <01|00>`, clear DTC `14 FF FF`).
+UDS on CAN (TCU-configurator app, profiles/Continental2012.kt): request CAN ID 0x746, response 0x783 (hex); session `10 C0`;
+read `21 <cfgId>` per upstream CAN.md (first noted here as `22 21 <cfgId>`, to confirm); write `3B <cfgId> 01 <data>` (VIN `3B 81 <17> 0000`, activation `3B 04 <01|00>`, clear DTC `14 FF FF`).
 cfgId = CONNECTION_NO + 0xF ⇒ IPC diag ID = cfgId − 0xA (§12). So NO1 = APN dial string ("*99#"), NO7 = proxy host, NO8 = proxy
 port, NO9 = APN connection type, NO10 = server host name (`3B 19 01 <128 B>`).
 Ways to get the S12 code: (1) BDM read of a unit (USBDM HCS12 ~US$40; works only if the flash is not secured); (2) probe the CAN UDS

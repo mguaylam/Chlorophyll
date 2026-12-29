@@ -227,7 +227,7 @@ Heat_start_stop_exist &7.
 | body[10] | 7-0 | ChargeTime200v bits 10..3 | +0x5A (0x08) | minutes to full (200 V); 0x7FF = n/a |
 | body[11] | 7-5 | ChargeTime200v bits 2..0 | +0x5A | cont. |
 | body[11] | 4-0 | ChargeTime100v bits 10..6 | +0x58 (0x09) | minutes to full (100 V); 0x7FF = n/a |
-| body[12] | 6-2 | ChargeTime100v bits 4..0 | +0x58 | cont. |
+| body[12] | 7-2 | ChargeTime100v bits 5..0 | +0x58 | cont. |
 | body[12] | 1-0 | LbFullcap bits 9..8 | **constant 0** (0xA0321AA8(msg,0)) | — |
 | body[13] | 7-0 | LbFullcap bits 7..0 | **constant 0** | full-capacity GIDs never sent by this TCU |
 | body[14] | 7-0 | LbCapr bits 9..2 | +0x64 (0x0B) | GIDs remaining (×80 Wh); 0x3FF = n/a |
@@ -252,6 +252,8 @@ Heat_start_stop_exist &7.
 Two 10-bit fields span bytes: LbCapr = body[14]<<2 | body[15]>>6;
 LbSoc = body[16]<<3 | body[17]>>5. Charge times are 11-bit values stored
 `high8 = v>>3` in one byte + `low3` in the next byte's top bits.
+Exception: ChargeTime100v is split 5 + 6 (body[11] b4-0, body[12] b7-2)
+[D: 0xA02D19B4, 0xA02D19EC].
 
 `ave ele cmp ac ON/OFF` (+0x6E/+0x6C, IPC 0x15/0x14) do NOT go into the EV
 block; they are the mileage block's acon/acoff (§3.2). `heatingExist`
@@ -332,7 +334,7 @@ drives the "EV_CAN become active"/"EVCAN is active" transitions), and the TCU
 deactivates after the report + 2 s delay. Periodic *server* reporting while
 ignition-on/off is AcpEvHisReporter's job (coding 0x193/0x186/0x188), outside
 this module. Type-2 "EVCAN command channel" opcodes seen: 0x82, 0x83, 0x18
-(and generic sender 0xA040CE40).
+(and the acknowledgement sender 0xA040CE40).
 
 ## 8 What the replacement must implement (checklist)
 
@@ -392,7 +394,7 @@ this module. Type-2 "EVCAN command channel" opcodes seen: 0x82, 0x83, 0x18
 | 0xA02D15EC / 0xA02F4668 | mileage block pack / value selection (thr. 0x3FF/0x400) |
 | 0xA02F2AC0 | "print message" dumper (field names in traces) |
 | 0xA0270048 | EvApp: server type-2 response parse + command gate (bit7=1) |
-| 0xA02C964C / 0xA02C97A8 / 0xA040CE40 | IPC type-2 senders 0x82 / 0x83 / generic |
+| 0xA02C964C / 0xA02C97A8 / 0xA040CE40 | IPC type-2 senders 0x82 / 0x83 / acknowledgement |
 | 0xA04327F8 | IPC 0x18 ev_heat_start_stop sender |
 | 0xA02F502C / 0xA02CC214 / 0xA0270B08 | requestCanAction active/inactive |
 | 0xA02F2A90 / 0xA02C96B8 | all-signals-received / all-signals-valid |

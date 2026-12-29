@@ -29,8 +29,8 @@ one source contains it**; gaps are `[?]`. Evidence tags per row:
 
 | Source | Where | Commit | License |
 |---|---|---|---|
-| OVMS v3, `vehicle_nissanleaf` component | `/home/mguaylam/Documents/Chlorophyll/_ref/ovms/vehicle/OVMS.V3/components/vehicle_nissanleaf/` | `bdad08e777c1d327d66746eda88b88ce54a4adc0` (2026-12-27, merge PR #1651) | MIT — `(c) 2011-2017 Open Vehicles` (`_ref/ovms/LICENSE`); the component files carry the MIT-style permission notice with `(C) 2017 Tom Parker` (`src/vehicle_nissanleaf.cpp:11`) and `(c) 2026 Beat-YT` (`src/nl_body.cpp:5`, `src/vehicle_nissanleaf.h:12`) |
-| dalathegreat `leaf_can_bus_messages` | `/home/mguaylam/Documents/Chlorophyll/_ref/leaf_can/` | `6eca0f8d2f2103412b160f241f7e14e9181fecad` (2026-07-06, merge PR #17) | **GPL-3.0** (`_ref/leaf_can/LICENSE`) |
+| OVMS v3, `vehicle_nissanleaf` component | `_ref/ovms/vehicle/OVMS.V3/components/vehicle_nissanleaf/` | `bdad08e777c1d327d66746eda88b88ce54a4adc0` (2026-12-27, merge PR #1651) | MIT — `(c) 2011-2017 Open Vehicles` (`_ref/ovms/LICENSE`); the component files carry the MIT-style permission notice with `(C) 2017 Tom Parker` (`src/vehicle_nissanleaf.cpp:11`) and `(c) 2026 Beat-YT` (`src/nl_body.cpp:5`, `src/vehicle_nissanleaf.h:12`) |
+| dalathegreat `leaf_can_bus_messages` | `_ref/leaf_can/` | `6eca0f8d2f2103412b160f241f7e14e9181fecad` (2026-07-06, merge PR #17) | **GPL-3.0** (`_ref/leaf_can/LICENSE`) |
 
 Files used: `vehicle_nissanleaf.cpp` (3191 ln), `.h` (348), `src/nl_body.cpp` (294),
 `docs/index.rst` (374); DBCs: `EV-can_AZE0.dbc` (EV bus, 2013–2017 24/30 kWh),
@@ -64,7 +64,7 @@ Derived byte/bit expressions are from OVMS code or trivially from the DBC start/
 | qccondet 0/1 | **0x390 EV** | `OBC_Flag_QC_Relay_On_Announcemen 38\|1@1` (:289; FQCRELAYST) | `qc_state = d[4]&0x40` (:1335, :1339) | VAL 1/2 (DBC's 2-bit labels on a 1-bit field — DBC quirk) | **both agree** |
 | acvoljudg 0..2 | **0x390 EV** | `OBC_Status_AC_Voltage 27\|2@1` (:288; ACVOLST: 0 none, 1 100 V, 2 200 V, 3 abnormal) | `((d[3]>>3)&0x03)*110` V (:1363–1364) | 0..3 in DBC vs FW valid ≤2 (3 = abnormal wave) | **both agree** (frame); minor range note |
 | evsest2 0/1 | [?] | no EVSE signal in AZE0 DBCs; candidates: 0x390 `d[3]&0x20` AC relay (OVMS-only, :1334) → pilot (:1341–1347); ZE0 `OBC_Normal_Charger_Relay_Status_Flag 38\|1@1` (EV-can_ZE0.dbc) | OVMS `ms_v_charge_pilot` | — | `one source` / inferred, `[?]` exact bit |
-| vcmStatus ∈{0,2} | **0x50B EV** / **0x50A CAR** | `VcmActivation 17\|2@1` (EV-can_AZE0.dbc:260) VAL 0 NON 2 READY; `VcmActivation 7\|2@1` (CAR-can_AZE0.dbc:296) same | OVMS does not parse it | 0 = NON, 2 = READY — matches FW ∈{0,2} exactly | `one source` (DBC; exact FW match) |
+| vcmStatus ∈{0,2} | **0x50B EV** / **0x50A CAR** | `VcmActivation 17\|2@0` (EV-can_AZE0.dbc:260) VAL 0 NON 2 READY; `VcmActivation 7\|2@0` (CAR-can_AZE0.dbc:296) same | OVMS does not parse it | 0 = NON, 2 = READY — matches FW ∈{0,2} exactly | `one source` (DBC; exact FW match) |
 | vcmShift P/R/N/D 0..3 | **0x421 CAR** (+0x11A/0x174) | `DashShifterPosition 7\|5@1` (CAR-can_AZE0.dbc:278): 1 Park, 2 Rev, 3 N, 4 Drive, 5 ECO; 0x11A EV `JoystickGearPosition 4\|4@1` (:151): 0/2/3/4; 0x174 CAR `ShifterPosition 24\|8@1` AA/BB/99 (CAR-can_AZE0.dbc:84) | `(d[0]>>3)&7`: 0/1 park, 2 rev, 3 N, 4/7 D (:2057–2079) | FW P/R/N/D derived from this enum | **both agree** (0x421); `conflict` park encoding (OVMS park at `>>3`∈{0,1}, DBC park = 1) |
 | priAcDcm 0/1 | **0x54B EV** (+CAR relay) | `ClimateControlStatus1 0\|8@1` (:265: 0 CC on / 1 off; 2013: 0x10/0x11) | d[0]==0x10 climate on (2013–15) (:1530); remote heat d[1]==0x4b, cool d[1]==0x71 (:1536–1537) | no named 0/1 "remote AC active" bit | `one source` / inferred, `[?]` exact bit |
 | heatingExist 0/1 | **0x5C0 EV** (+CAR relay) | `LB_HEATEXIST 32\|1@1` (:224: 0 without, 1 with) | `d[4]&0x01` (:1976–1979) | — | **both agree** |
@@ -191,7 +191,7 @@ only the LBC's own request bits (§3); command unknown `[?]`.
 - **No TCU heartbeat** is defined in either source `[?]`.
 - **Diagnostics:** the car's tools address the TCU as ISOTP 0x746 (query) / 0x783
   (response) (`leaf_can README.md:47`) — a replacement may need to answer those `[?]`.
-  (The UDS pair 0x2EA/0x30F in NOTES §13 is not in these two sources.)
+  (Same pair as NOTES §13, whose earlier 0x2EA/0x30F came from reading 746/783 as decimal.)
 - **Body commands** (OVMS as stand-in): charge-port lid via BCM frame 0x35D
   `00 03 00 00 00 08` (byte1=3 keeps the body net awake; byte5=0x08 lid request,
   `nl_body.cpp:90–95,157–169`); lock/unlock/horn/lights are BCM ISOTP active tests in

@@ -59,13 +59,13 @@ AcpWarningReporter use the same pattern [D: strings]. Before sending, a client m
    `onIgnitionState` 0xa02c5c20, trace `curIgnState=%d; newIgnState=%d`) is 0 → polling state.
 3. Ignition-on event → back to the periodic-timer state [D: 0xa02953d4 third branch].
 
-`isTimeToSend(tick)` [D: 0xa02945cc; division helper 0xa0247dac = u32/u32]:
+`isTimeToSend(tick)` [D: 0xa02945cc; division helper 0xa0247dac: quotient r0, remainder r1; the remainder is tested]:
 
 | step | condition | trace | result |
 |---|---|---|---|
 | 1 | always | `isTimeToSend: periodic tick timer = %d; report interval factor = %d` (tick, factor+0x7A) | — |
 | 2 | factor == 0 | `no - report interval factor <= 0` | no send |
-| 3 | tick / factor != 0 | `no - report interval factor not reached` | no send |
+| 3 | tick % factor != 0 | `no - report interval factor not reached` | no send |
 | 4 | now or last-ign-off date invalid | `yes - even if at least one date is invalid` | **send** |
 | 5 | timeout(+0x80) >= now − lastIgnOff | prints `time_diff (sec) = %d, timeout (sec) = %d` | **send** |
 | 6 | else | `no - timeout` | no send |
@@ -369,13 +369,13 @@ buffer`; hex dump trace `reply raw data: ` [D: 0xa02bf72c].
 - **Password transform**: OpenCARWINGS verifies `CRC-32(password + b"evtelematics")` as 8
   uppercase hex (poly 0xEDB88320 reflected, init 0xFFFFFFFF, final XOR) [D:
   docs/protocol-server.md VERIFIED against opencarwings source]. In the TCU image: the
-  constant **0xEDB88320** appears once, inside a 16-byte data blob at 0xa0539698, and the
+  constant **0xEDB88320** appears once, as entry 128 of a CRC-32 table at 0xa0539498, and the
   strings `evtelematics` / `CRC32` are **absent**; MD5 constants (0x67452301, 0xd76aa478)
   exist elsewhere in the image [D: byte searches]. So the TCU most likely sends whatever is
   provisioned in coding 0x63 **verbatim** — for OpenCARWINGS interop the provisioned
   "password" must already be the 8-hex hash value (compute it offline with
   `crc32(password + "evtelematics")`), or a backend must accept the plaintext [I].
-  A CRC-32 implementation consuming the 0xa0539698 blob: [?].
+  The table is used by 0xa036cad0, reached from the e-call builder (0xa031d16c) only [D: direct calls].
 - **Optional per-message HMAC (`isAuthOK` 0xa02ece70)** [D, summarised in repo
   firmware-findings.md]: stage 1 derives a 32-byte session key = keyed-hash(authKey[20 B],
   nonceBlock[14 B]) mixing server/client nonces and constant 0x7DA (2010); stage 2 compares
@@ -466,7 +466,7 @@ stop-charge / plugin-reminder; `other app is running, wait`) → RFC wait (+0x25
 - [?] Coding-id mismatch vs the task brief: coding_final.tsv has 0x27 = ACC_OUTPUT_RANGE and
   0x5A/0x5B = BUB alarm warnings, so "NAVI ID 0x27, DCM ID 0x5A/0x5B" belong to the
   USER_COLLATION diag space, not getCodingItem space.
-- [?] Whether the 0xEDB88320 blob at 0xa0539698 feeds a CRC-32 used anywhere in app2.
+- Resolved: the 0xEDB88320 table feeds the CRC-32 at 0xa036cad0, used by the e-call builder only.
 
 ## 13 Evidence index (function → role)
 

@@ -116,7 +116,7 @@ onSmsReceived(this, sms /*AcpSms**/):
   is not fully resolved [?]; EvApp function 0xa026f772 decompiles poorly (thumb). Upstream repo documents
   the behavior: connect to provisioned server:port, send INIT, wait for command response.
 - Server address/port used for the connection = coding 0x64/0x65 (provisioned; factory default in flash
-  data zone: `gdc.nissan.cxn`, port 55230 per repo docs) [I: NOTES §7/§13 + repo docs].
+  data zone: `nissan-eu-dcm-biz.viaaq.eu`, APN `gdc.nissan.cxn`, port 55230 per repo docs) [I: NOTES §7/§13 + repo docs].
 
 ### 3.3 Non-matching SMS [D]
 - 0x5916 with payload 0 → "invalid ev sms received", no trigger flag. The SMS is not deleted, replied to,
