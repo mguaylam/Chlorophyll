@@ -3,6 +3,8 @@
 > **Status: proposal, not final.** This BOM is a starting point for
 > discussion; nothing has been bought, assembled, or validated.
 
+Draft schematic and parts list, with the exact parts proposed: [hardware/](../hardware/README.md).
+
 ## Architecture: carrier board plus plug-in modem
 
 A simple custom board carries what touches the car. The LTE modem is a bought
@@ -20,7 +22,7 @@ redesigning the board.
 | Cellular antenna | New LTE antenna on the modem card; M113 footprint kept, unpopulated | `GT16C-1P-H` had no stock at authorized distributors on 2026-12-29 | Proposal |
 | 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
 | Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump, with a very low no-load current | `[TBD: automotive-rated buck, TVS]` |
-| 5 V rail | Small supply for the CAN transceiver, off in standby | Its VCC needs 4.5 to 5.5 V; its I/O side runs at 3.3 V `[VERIFIED: TI TCAN1043A-Q1 datasheet]` `[TO CONFIRM: TJA1043T]` | `[TBD: part]` |
+| 5 V rail | Small always-on LDO for the CAN transceiver (15 µA) | Its VCC needs 4.5 to 5.5 V; its I/O side runs at 3.3 V `[VERIFIED: TI TCAN1043A-Q1 datasheet]` `[TO CONFIRM: TJA1043T]` | `[TBD: part]` |
 
 Nothing has been bought. **Order of work**: test-fit the connector, validate
 network and standby current on the bench with bought modules, then order the PCB.
