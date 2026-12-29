@@ -35,6 +35,9 @@ By package orientation this is pin 6, which is OUTPUT, like pin 7
 On the opposite side, the leg expected to be INPUT is driven by a small logic gate marked `VLU`, which fits that reading.
 The trace then leaves the visible layer, so photos cannot show where it ends.
 
+**Update 2026-12**: that wire is most likely not needed on a 2015 car
+([leaf-2015.md](leaf-2015.md)), so this check is now optional.
+
 ## What photos can and cannot establish
 
 - **Can**: part markings, block-level functions, surface traces, footprints.
@@ -96,8 +99,8 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
 | Connector | Marking | Available equivalent |
 |---|---|---|
 | M67 | `GT25-40DP-2.2H` | `GT25H2-40DP-2.2H(10)`: in the Dec. 2026 catalogue |
-| M68 | `GT17HN-16DP` | `GT17HN-16DP-2H(58)` listed in stock; other suffixes obsolete `[TO CONFIRM: suffix meaning]` |
-| M113 | `GT16C-1P-H` | (A) and (B) variants exist `[TO CONFIRM: difference, stock]` |
+| M68 | `GT17HN-16DP` | `GT17HN-16DP-2H`: (56) 200 at JLCPCB, (55) 77 at Mouser, (58) 40 at DigiKey on 2026-12-29 `[TO CONFIRM: suffix meaning, drawing]` |
+| M113 | `GT16C-1P-H` | No stock at authorized distributors on 2026-12-29. (A) and (B) variants exist `[TO CONFIRM: difference]` |
 
 ### M67 replacement: `GT25H2-40DP-2.2H(10)`
 
@@ -129,7 +132,7 @@ left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. Counting **from the right**, pi
 | 4 | IGN | 8 |
 | 9 | EV-CAN H | 18 |
 | 10 | EV-CAN L | 20 |
-| 11 | Activation request (hypothesis) | 22 |
+| 11 | Activation request on 2011-2012 cars, most likely unused on 2015 | 22 |
 
 This assumes that Nissan numbers the terminals like Hirose, and that the original
 has the same lead order `[TO MEASURE: continuity from pin 2 to ground]`.
@@ -149,9 +152,8 @@ assign the pins differently. Use only [pinout.md](pinout.md).
 ## Design implications (proposals)
 
 - **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
-  Candidate: TCAN1043A-Q1 `[TO CONFIRM: package, availability]`, see
-  [hardware.md](hardware.md).
-- **Switched 12 V output**: reserve a protected high-side driver, off by default.
+  Candidates: TJA1043T or TCAN1043A-Q1, see [hardware.md](hardware.md).
+- **Switched 12 V output**: footprint only, unpopulated on a 2015 car.
 - **Input**: TVS, reverse protection and a regulator rated above the TVS clamp.
 
 ## To measure (board unplugged)
@@ -159,7 +161,7 @@ assign the pins differently. Use only [pinout.md](pinout.md).
 - [ ] Resistance between CANH and CANL (TJA1041AT pins 13 and 12): bus terminated
   here or not
 - [ ] Continuity from those two legs to M67-9 / M67-10
-- [ ] Continuity from M67-11 to the expected VN800PS output leg, then to the other
+- [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
 - [ ] Board thickness, hole diameters, clearance under the case lid

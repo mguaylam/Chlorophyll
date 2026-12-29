@@ -117,8 +117,7 @@ control unit `[VERIFIED: SM AV-587]`.
   reuses this feeder should reproduce a plausible load, or those DTCs are
   the TCU's own business and disappear with it `[TBD: whether anything else
   monitors the antenna]`.
-- Connector type Hirose GT16: `[TO CONFIRM — not stated in the SM pages read;
-  came from upstream/forums]`.
+- Connector: Hirose `GT16C-1P-H` `[VERIFIED: photo, see tcu-board.md]` (update 2026-12).
 - Antenna usable for LTE bands: `[TO MEASURE — see hardware.md]`.
 
 ## Related TCU DTCs (for reference)
@@ -132,7 +131,7 @@ not connected.
 
 - [ ] Multimeter sanity check of M67 1/2/3/4 before first wiring `[TO MEASURE]`
 - [ ] VBUS direction on M68 (USB host side) `[TO MEASURE]`
-- [ ] M113 connector type (Hirose GT16?) `[TO CONFIRM]`
+- [x] M113 connector type: Hirose `GT16C-1P-H` `[VERIFIED: photo]`
 - [ ] EV-CAN bitrate and frame IDs visible at M67 9/10 `[TO MEASURE: CAN
       sniffer on the TCU connector]`
 - [ ] M67 CAN pair: 9/10 confirmed by a 2015 owner at the connector (forum, update
