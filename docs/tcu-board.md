@@ -30,9 +30,9 @@ terminal 11. `[TO MEASURE: continuity from M67-11 to each VN800PS leg]`
 
 Close-up photos give a precise probe point. With the `VN800PS` text reading
 bottom to top, the second leg from the top on the left side runs to a nearby via.
-By package orientation this is pin 6, expected to be OUTPUT
-`[TO CONFIRM: datasheet pin table]`. On the opposite side, the leg expected to be
-INPUT is driven by a small logic gate marked `VLU`, which fits that reading.
+By package orientation this is pin 6, which is OUTPUT, like pin 7
+`[VERIFIED: ST datasheet, configuration diagram; update 2026-12]`.
+On the opposite side, the leg expected to be INPUT is driven by a small logic gate marked `VLU`, which fits that reading.
 The trace then leaves the visible layer, so photos cannot show where it ends.
 
 ## What photos can and cannot establish
@@ -104,6 +104,7 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
 | | Original (caliper) | GT25H2 (Hirose drawing) |
 |---|---|---|
 | Housing width | 48.3 mm | **50.1 ± 0.7 mm** |
+| Overall width, with mounting ears | not measured | 54.5 ± 0.7 mm |
 | Housing height | 12.5 mm | 13.0 ± 0.5 mm |
 | Lead row, first to last | 42.9 mm (photo) | 42.9 mm, 40 leads at 1.1 mm |
 | Temperature | unknown | -40 to +105 °C |
