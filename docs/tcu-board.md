@@ -233,6 +233,11 @@ marked `27H`, the code of the onsemi NUP1105L, a **single-line** CAN/LIN protect
 `[VERIFIED: photo, onsemi datasheet]`. One per line fits a CAN pair on these terminals. With
 the service manual and a 2015 owner, terminals 9/10 are treated as EV-CAN.
 
+**M68 leads 1 and 2 from the left (photo, 2026-12-29)**: routed side by side to one shared
+SOT-23 part marked `20A` (not identified) `[VERIFIED: photo]`. The manual's numbering puts
+48 (D-) and 56 (D+) at that end, so this fits the USB pair. Which lead is which is
+`[TO CONFIRM: Hirose drawing]`.
+
 ## To measure (board unplugged)
 
 - [x] CAN termination at M67-9 / M67-10: none
