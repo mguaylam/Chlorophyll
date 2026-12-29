@@ -6,12 +6,14 @@ Replacement TCU (Telematics Control Unit) for the Nissan Leaf AZE0, based on an
 ESP32-S3 + LTE modem. The original TCU (type GNOV1N, Continental) is 2G-only,
 and the Nissan CARWINGS / NissanConnect EV backend it talked to is gone — so
 the factory telematics are dead either way. This project replaces the modem
-with LTE and the backend with a self-hosted OpenCARWINGS server.
+with LTE and the backend with self-hosted, open software.
 
-Goal: a home-built TCU that speaks the CARWINGS protocol to a self-hosted
-[OpenCARWINGS](https://github.com/developerfromjokela/opencarwings) server over
-a modern IP stack (LTE), while remaining compatible with the original
-navigation unit.
+Goal: a home-built TCU that puts the car behind **MQTT** over LTE, usable from Home
+Assistant and, through a bridge to be built, from
+[OpenCARWINGS](https://github.com/developerfromjokela/opencarwings), while
+remaining compatible with the original navigation unit. The design is in
+[docs/mqtt.md](docs/mqtt.md) (update 2026-12: MQTT replaces the original CARWINGS
+protocol as the target).
 
 ## Target architecture
 
@@ -24,11 +26,11 @@ navigation unit.
  └────────────┘  │                  └──────────┬───────────┘                │
                  │       12V (M67) ────────────┤                            │
                  └──────────────────────────── │ ──────────────────────────-┘
-                                               │ LTE (TCP :55230)
+                                               │ LTE (MQTT + TLS)
                                                ▼
                                   ┌─────────────────────────┐
-                                  │   OpenCARWINGS server   │
-                                  │      (self-hosted)      │
+                                  │ MQTT broker, self-hosted│
+                                  │ Home Assistant, bridges │
                                   └─────────────────────────┘
 ```
 
@@ -36,10 +38,9 @@ Details: [docs/architecture.md](docs/architecture.md)
 
 ## Roadmap
 
-- **Phase 0** — Python client for the server protocol, tested against
-  `scripts/test_server.py` from the nissan-leaf-tcu repo and a local
-  OpenCARWINGS server. Zero hardware: validate the protocol understanding
-  (port 55230, packets, auth) before touching a soldering iron.
+- **Phase 0** — Simulated car in Python: replays public 2015 captures and speaks the
+  MQTT messages to a local broker and Home Assistant. Zero hardware. (The earlier
+  client for the original protocol stays in `tools/carwings`.)
 - **Phase 1** — ESP32-S3 + LTE hardware: remote A/C, charge control,
   telemetry (SOC, range) over EV-CAN. The bare minimum to get the app
   features back.
@@ -61,7 +62,8 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 | Document | Contents |
 |---|---|
 | [architecture.md](docs/architecture.md) | System overview |
-| [protocol-server.md](docs/protocol-server.md) | TCU ↔ server protocol (port 55230) |
+| [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, check-ins |
+| [protocol-server.md](docs/protocol-server.md) | Original TCU ↔ server protocol (port 55230), reference |
 | [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |
 | [leaf-2015.md](docs/leaf-2015.md) | **Start here for the car**: what is certain, probable and unknown on a 2015 Leaf |
 | [evcan-telemetry.md](docs/evcan-telemetry.md) | EV-CAN frames to read and command frames to send, with sources |
