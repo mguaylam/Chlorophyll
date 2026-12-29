@@ -20,8 +20,8 @@ GT17HN-16DP-2H(56),J2,Hirose_GT17HN-16DP-2H,,1,hand
 1775838-2 mini PCIe,J3,MiniPCIe_TE_1775838-2_FullCard,C91936,1,factory
 PROG,J4,PinHeader_1x06_P2.54mm_Vertical,,1,hand
 NSIM-2-C nano SIM,J5,nanoSIM_Hinged_CUI_NSIM-2-C,C29799059,1,factory
-U.FL,J6,U.FL_Hirose_U.FL-R-SMT-1_Vertical,,1,not fitted
-GT16C-1P-H,J7,,,1,not fitted
+U.FL,J6,U.FL_Hirose_U.FL-R-SMT-1_Vertical,C88374,1,factory
+GT16C-1P-DS,J7,Hirose_GT16C-1P-DS,,1,hand
 open,JP1,SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm,,1,-
 10u 3.3A,L1,L_Sunlord_SWPA8040S,C37429,1,factory
 AO3401A,"Q1,Q2",SOT-23,C15127,2,factory

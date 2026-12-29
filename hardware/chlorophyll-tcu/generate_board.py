@@ -20,7 +20,7 @@ KEEP = 9.2                                               # no copper, no part: c
 # ref: x, y, rotation (degrees, counter-clockwise)
 PLACE = {
     # connectors: x from the caliper readings, y so that the front overhangs like the original
-    "J1": (79.15, 68.2, 0), "J2": (15.6, 72.85, 0),
+    "J1": (79.15, 68.2, 0), "J2": (15.6, 72.85, 0), "J7": (139.0, 73.525, 0),
     # modem card lies towards +x; SIM holder under the original door, same way as the original: hinge and contacts at the top
     "J3": (78.0, 20.6, 270), "J5": (39.5, 35.5, 0),
     # 12 V input
@@ -57,8 +57,10 @@ PLACE = {
     "Q6": (90.4, 20.4, 0), "R36": (93.8, 19.4, 90), "C35": (90.4, 17.6, 0),
     # SIM lines
     "D11": (52.4, 28.5, 90), "R37": (56.1, 26.7, 0), "R38": (56.1, 28.5, 0), "R39": (56.1, 30.3, 0), "C36": (52.4, 32.0, 0),
-    # not fitted: 12 V output for 2011-2012 cars, antenna link
-    "U6": (110.8, 62.0, 90), "R30": (107.0, 60.0, 90), "R31": (107.0, 63.4, 90), "J6": (133.6, 68.4, 0),
+    # not fitted: 12 V output for 2011-2012 cars
+    "U6": (110.8, 62.0, 90), "R30": (107.0, 60.0, 90), "R31": (107.0, 63.4, 90),
+    # roof antenna: U.FL cable from the modem card, next to M113
+    "J6": (134.6, 68.9, 180),
     # test points
     "TP1": (69.9, 56.6, 0), "TP2": (112.0, 51.4, 0), "TP3": (81.6, 46.6, 0), "TP4": (88.0, 37.2, 0), "TP5": (115.4, 51.4, 0),
     "TP6": (88.6, 25.6, 0), "TP7": (91.4, 25.6, 0),
@@ -136,7 +138,7 @@ def main():
         for p in f.Pads():
             if (ref, p.GetNumber()) in netof: p.SetNet(netof[ref, p.GetNumber()])
     extra = set(PLACE) - set(comps); assert not extra, extra
-    for x1, y1, x2, y2, t in [(132.3, 75.6, 145.5, 87.6, "M113 (not fitted)")] + [(a[1], a[2], a[3], a[4], f"max {a[5]} mm") for a in LIMITS]:
+    for x1, y1, x2, y2, t in [(a[1], a[2], a[3], a[4], f"max {a[5]} mm") for a in LIMITS]:
         for a, c in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))): line(a, c, pcbnew.Cmts_User, .15)
         text((x1 + x2) / 2, y2 - 1.2, t, pcbnew.Cmts_User, 1)
     text(30, 4, "Chlorophyll TCU rev A - DRAFT", pcbnew.F_SilkS)
@@ -170,7 +172,7 @@ def check(b, comps, missing):
                 q = p.GetBoundingBox(); dx = max(pcbnew.ToMM(q.GetLeft()) - OX - hx, 0, hx - pcbnew.ToMM(q.GetRight()) + OX); dy = max(pcbnew.ToMM(q.GetTop()) - OY - hy, 0, hy - pcbnew.ToMM(q.GetBottom()) + OY)
                 if hyp(dx, dy) < r: bad += 1; print("PAD ON POST", ref, p.GetNumber(), n, round(hyp(dx, dy), 2)); break
             if ref not in ("J1", "J2", "J3") and hyp(max(x1 - hx, 0, hx - x2), max(y1 - hy, 0, hy - y2)) < r - .3: bad += 1; print("PART ON POST", ref, n)
-        if ref not in ("J1", "J2") and (x1 < .3 or y1 < .3 or x2 > W + .1 or y2 > H - .3): bad += 1; print("OUTSIDE", ref, [round(v, 1) for v in box[ref]])
+        if ref not in ("J1", "J2", "J7") and (x1 < .3 or y1 < .3 or x2 > W + .1 or y2 > H - .3): bad += 1; print("OUTSIDE", ref, [round(v, 1) for v in box[ref]])
         for n, a1, c1, a2, c2, lim in LIMITS:
             if ref not in ("J1", "J2", "J3") and x1 < a2 and x2 > a1 and y1 < c2 and y2 > c1 and not ref.startswith(("TP", "JP")) and (h or 99) > lim: bad += 1; print("TOO HIGH", ref, h, n)
     r = sorted(box)

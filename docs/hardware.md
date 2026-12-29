@@ -19,7 +19,7 @@ redesigning the board.
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
 | CAN transceiver | TJA1043T (SO-14), or TCAN1043A-Q1 | Sleep and bus wake, like the original TJA1041AT. The TCAN1043A-Q1 was pre-order only at JLCPCB on 2026-12-29 | Proposal `[TO CONFIRM: JLCPCB stock]` |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(56)` or `(58)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal; drawing matches the original `[TO MEASURE: fit in the harness]` |
-| Cellular antenna | New LTE antenna on the modem card; place kept for M113, no footprint yet | `GT16C-1P-H` had no stock at authorized distributors on 2026-12-29 | Proposal |
+| Cellular antennas | Roof antenna through M113 (Hirose `GT16C-1P-DS`) and a U.FL cable; small LTE antenna in the case as the second one | Same plug as the original `GT16C-1P-H`, which cannot be bought in small numbers | Proposal, reception to compare |
 | 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
 | Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump, with a very low no-load current | `[TBD: automotive-rated buck, TVS]` |
 | 5 V rail | Small always-on LDO for the CAN transceiver (15 µA) | Its VCC needs 4.5 to 5.5 V; its I/O side runs at 3.3 V `[VERIFIED: TI TCAN1043A-Q1 datasheet]` `[TO CONFIRM: TJA1043T]` | `[TBD: part]` |
@@ -38,8 +38,8 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 | Who | What |
 |---|---|
 | Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, protections, ESP32-S3 module, mini PCIe socket, SIM holder |
-| By hand | M67, M68, optionally M113 |
-| Plugged in | LTE modem card and its antenna |
+| By hand | M67, M68, M113 |
+| Plugged in | LTE modem card and its antennas |
 
 - **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds
   height, contacts exposed to vibration, and a regulator, USB bridge and LED that draw
@@ -186,9 +186,16 @@ a prototype exists.
 
 ## Antenna
 
-First version: a **new LTE antenna connected to the modem card**. The original TEL
-antenna (M113) was designed for 2G and its LTE performance is unknown `[TO MEASURE]`.
-The M113 footprint stays on the board so that it can be tried later.
+Two antennas on the modem card:
+
+- **Main**: the original roof antenna. Car cable, M113, short track, U.FL to U.FL cable, `MAIN_ANT`.
+- **Second** (receive only): a small LTE antenna in the case, on `AUX_ANT`. The two can be
+  swapped if the roof antenna turns out worse for transmitting.
+
+The roof antenna was designed for 2G (850 and 1900 MHz in North America). Owners report that
+it works with a 4G module ([OVMS forum](https://www.openvehicles.com/node/2435)), without
+measurements. It may be weak at 600 to 700 MHz (B12, B13, B71) `[TO MEASURE: RSRP on each input]`.
+The connector itself is rated to 3 GHz, enough up to B7.
 
 ## To verify
 
@@ -200,4 +207,4 @@ The M113 footprint stays on the board so that it can be tried later.
   sleep and from power-off `[TO MEASURE]`
 - [ ] 12V battery spec and acceptable drain `[TO CONFIRM]`
 - [ ] Automotive-grade power supply design `[TBD]`
-- [ ] Original antenna usability in LTE `[TO MEASURE]`
+- [ ] Original antenna against a new one, in LTE, band by band `[TO MEASURE]`

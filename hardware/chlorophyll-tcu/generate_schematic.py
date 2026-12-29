@@ -124,8 +124,8 @@ P = {
     "M67": ("Chlorophyll", "M67_GT25H2-40DP", "GT25H2-40DP-2.2H(10)", "Chlorophyll:Hirose_GT25H2-40DP-2.2H", ""),
     "M68": ("Chlorophyll", "M68_GT17HN-16DP", "GT17HN-16DP-2H(56)", "Chlorophyll:Hirose_GT17HN-16DP-2H", ""),
     "HDR": ("Connector_Generic", "Conn_01x06", "PROG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ""),
-    "UFL": ("Connector", "Conn_Coaxial", "U.FL", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", ""),
-    "M113": ("Connector", "Conn_Coaxial", "GT16C-1P-H", "", ""),
+    "UFL": ("Connector", "Conn_Coaxial", "U.FL", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", "C88374"),
+    "M113": ("Connector", "Conn_Coaxial", "GT16C-1P-DS", "Chlorophyll:Hirose_GT16C-1P-DS", ""),
     "JP": ("Jumper", "SolderJumper_2_Open", "open", "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm", ""),
     "TP": ("Connector", "TestPoint", "TP", "TestPoint:TestPoint_Pad_D1.5mm", ""),
 }
@@ -218,7 +218,7 @@ part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
 part("modem", "D11", "SIMESD", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
 part("modem", "TP6", "TP", 14, 90, {1: "M_USB_DN"}); part("modem", "TP7", "TP", 24, 90, {1: "M_USB_DP"})
-part("modem", "J6", "UFL", 36, 90, {1: "ANT", 2: "GND"}, dnp=True); part("modem", "J7", "M113", 50, 90, {1: "ANT", 2: "GND"}, dnp=True)
+part("modem", "J6", "UFL", 36, 90, {1: "ANT", 2: "GND"}); part("modem", "J7", "M113", 50, 90, {1: "ANT", 2: "GND"})
 FLAGS = ["+12V_F", "+12V_P", "GND", "+3V3", "+3V3_MODEM"]   # nets fed through passive parts
 
 # ---------------------------------------------------------------- output
