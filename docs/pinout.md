@@ -44,6 +44,21 @@ car is off, so a replacement TCU likely must drive the same pin to do remote A/C
 > EV-system activation, and cross-check the SM wiring diagram for an "EV system
 > activation / main-relay request" line]`.
 
+> **Second conflict (update 2026-12) — re-check the CAN pins before wiring.**
+> A third-party M67 (NAM) pin table on the
+> [Nissan Leaf car-hacking wiki](https://nissanleaf.carhackingwiki.com/index.php/Telematics_Control_Unit_(TCU))
+> lists **6/7 = CAN H / CAN L**, **26/27 = "M" CAN H / CAN L**, **10 = "Wake
+> Up/Ign"**, 8/9 unused and **11 = "Mic Out Gnd"** — no CAN on 9/10 and no "EV
+> System Activation Request" anywhere `[TO CONFIRM: third-party wiki]`. The
+> page labels that table as the one "used by the 4G TCU variant", so it most
+> likely describes a different unit than this project's 2G GNOV1N; it also
+> does not say whether the numbering is unit- or harness-side. The
+> service-manual reading above stands as the primary source for the 2015 car,
+> but do not wire on it alone. `[TO MEASURE: TCU unplugged, ignition off, find
+> the CAN pair by its ≈ 60 Ω termination (two 120 Ω terminators in parallel)
+> across the candidate pin pairs 9/10, 6/7 and 26/27, then sniff listen-only on
+> the pair that carries EV-CAN traffic with ignition on]`.
+
 Fuses `[VERIFIED: SM AV-590 (assignment), AV-529 (ratings in wiring
 diagram)]`:
 
@@ -109,6 +124,8 @@ not connected.
 - [ ] VBUS direction on M68 (USB host side) `[TO MEASURE]`
 - [ ] M113 connector type (Hirose GT16?) `[TO CONFIRM]`
 - [ ] EV-CAN bitrate and frame IDs visible at M67 9/10 `[TO MEASURE: CAN
-  sniffer on the TCU connector]`
+      sniffer on the TCU connector]`
+- [ ] M67 CAN pair: SM 9/10 vs third-party wiki 6/7 + 26/27 `[TO MEASURE: 60 Ω
+      termination check, then sniff]` (update 2026-12)
 - [ ] Which M67 pin (OVMS says 11) carries the "EV System Activation Request"
   +12 V discrete, vs the SM "–" listing `[TO CONFIRM / TO MEASURE]`
