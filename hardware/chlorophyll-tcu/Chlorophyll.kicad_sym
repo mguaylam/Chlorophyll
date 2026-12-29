@@ -54,7 +54,7 @@
 (property "Value" "M68_GT17HN-16DP" (at 0 -15.24 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Navi USB connector. Numbers are Nissan terminals; Hirose pad mapping still to confirm" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Navi USB connector. Pin numbers are Hirose pads, names are Nissan terminals" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "M68_GT17HN-16DP_0_1" (rectangle (start -17.78 12.70) (end 17.78 -12.70) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "M68_GT17HN-16DP_1_1"
 (pin passive line (at -20.32 10.16 0) (length 2.54) (name "41 U_VOICE" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
