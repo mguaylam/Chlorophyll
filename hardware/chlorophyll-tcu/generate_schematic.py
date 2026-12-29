@@ -41,7 +41,7 @@ CUSTOM = {
     "M67_GT25H2-40DP": box_symbol("M67_GT25H2-40DP", "J", m67(range(1, 21)), m67(range(21, 41)), 35.56,
         "Vehicle connector. Pin numbers are Hirose pads, N-names are Nissan terminals"),
     "M68_GT17HN-16DP": box_symbol("M68_GT17HN-16DP", "J", m68(range(41, 49)), m68(range(49, 58)), 35.56,
-        "Navi USB connector. Numbers are Nissan terminals; Hirose pad mapping still to confirm"),
+        "Navi USB connector. Pin numbers are Hirose pads, names are Nissan terminals"),
     "TPS7B6950-Q1": box_symbol("TPS7B6950-Q1", "U", [("1", "IN", "power_in"), ("2", "GND", "power_in")], [("3", "OUT", "power_out")], 15.24,
         "5 V 150 mA automotive LDO, 15 uA quiescent, SOT-223"),
     "VN800PS": box_symbol("VN800PS", "U", [("5", "VCC", "power_in"), ("8", "VCC", "power_in"), ("2", "IN", "input"), ("3", "STATUS", "open_collector"), ("1", "GND", "power_in")],
@@ -117,11 +117,11 @@ P = {
     "USBESD": ("Power_Protection", "USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C7519"),
     "SIMESD": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
     "LVC": ("Logic_LevelTranslator", "SN74LVC2T45DCUR", "SN74LVC2T45DCUR", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm", "C15741"),
-    "MPCIE": ("Connector", "Bus_PCI_Express_Mini", "1775838-2 mini PCIe", "Connector_PCBEdge:BUS_PCI_Express_Mini", "C91936"),
+    "MPCIE": ("Connector", "Bus_PCI_Express_Mini", "1775838-2 mini PCIe", "Chlorophyll:MiniPCIe_TE_1775838-2_FullCard", "C91936"),
     "SIM": ("Connector", "SIM_Card_Shielded", "NSIM-2-C nano SIM", "Connector_Card:nanoSIM_Hinged_CUI_NSIM-2-C", "C29799059"),
     "HSD": ("Chlorophyll", "VN800PS", "VN800PSTR-E", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C2688489"),
     "LED": ("Device", "LED", "red", "LED_SMD:LED_0603_1608Metric", "C2286"),
-    "M67": ("Chlorophyll", "M67_GT25H2-40DP", "GT25H2-40DP-2.2H(10)", "", ""),
+    "M67": ("Chlorophyll", "M67_GT25H2-40DP", "GT25H2-40DP-2.2H(10)", "Chlorophyll:Hirose_GT25H2-40DP-2.2H", ""),
     "M68": ("Chlorophyll", "M68_GT17HN-16DP", "GT17HN-16DP-2H(56)", "Chlorophyll:Hirose_GT17HN-16DP-2H", ""),
     "HDR": ("Connector_Generic", "Conn_01x06", "PROG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ""),
     "UFL": ("Connector", "Conn_Coaxial", "U.FL", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", ""),
@@ -203,7 +203,7 @@ sheet("modem", "LTE modem and SIM", [
     "SN74LVC2T45: outputs go high-impedance when the modem rail is off, so nothing feeds the unpowered modem.",
     "U7 drives the modem (A to B), U8 reads it (B to A). MODEM_RST high pulls PERST# low.",
     "Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
-    "Socket footprint TO CHECK against the 1775838-2 drawing."])
+    "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
 part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 24, 39, 41, 52)},
     8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 17: "M_RXD", 19: "M_TXD", 44: "M_RI", 46: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
