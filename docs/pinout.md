@@ -102,6 +102,8 @@ TCU 46 ↔ AV 63 ("MANUFACTURE SPECIFIC"), TCU 57 = connector chassis ground.
 
 Who supplies VBUS (i.e. which side is USB host): `[TO MEASURE: voltage on
 TCU 47 with TCU unplugged — if the AV unit drives 5 V, the AV unit is host]`.
+The manual lists terminal 47 as a TCU **input** at 5 V with the power switch ON,
+which points to the AV unit `[VERIFIED: SM AV-527]` (update 2026-12).
 
 Related DTC: U1A05 "USB COMM" = USB communication failure between TCU and AV
 control unit `[VERIFIED: SM AV-587]`.

@@ -121,21 +121,29 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
   250 °C peak, 1.6 mm PCB recommended.
 
 Lead order from the drawing, component side up, connector edge at the bottom,
-left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. Counting **from the right**, pin
-*n* (1 to 20) is lead 2*n*, and pin 20 + *n* is lead 2*n* - 1:
+left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. These are **Hirose** numbers.
 
-| Pin | Expected signal | Lead from the right |
-|---|---|---|
-| 1 | B+ | 2 |
-| 2 | GND | 4 |
-| 3 | ACC | 6 |
-| 4 | IGN | 8 |
-| 9 | EV-CAN H | 18 |
-| 10 | EV-CAN L | 20 |
-| 11 | Activation request on 2011-2012 cars, most likely unused on 2015 | 22 |
+**Nissan numbers the terminals differently** (corrected 2026-12: this page used to
+assume the same numbering, and counted the leads from the wrong end). The manual
+shows even terminals 2 to 40 on the lock side and odd terminals 1 to 39 below, left
+to right, seen from the wire side `[VERIFIED: SM AV-527, AV-538]`. That is also the
+view into the TCU connector. Counting leads **from the left**, Nissan terminal 2*k*
+is lead 2*k* - 1, and terminal 2*k* - 1 is lead 2*k*:
 
-This assumes that Nissan numbers the terminals like Hirose, and that the original
-has the same lead order `[TO MEASURE: continuity from pin 2 to ground]`.
+| Nissan terminal | Signal | Lead from the left | Hirose pin |
+|---|---|---|---|
+| 1 | B+ | 2 | 40 |
+| 2 | GND | 1 | 20 |
+| 3 | ACC | 4 | 39 |
+| 4 | IGN | 3 | 19 |
+| 9 | EV-CAN H | 10 | 36 |
+| 10 | EV-CAN L | 9 | 16 |
+| 11 | Activation request on 2011-2012 cars, most likely unused on 2015 | 12 | 35 |
+
+Photos support this: a pair of three-pin protection parts sits right above leads 9
+and 10 from the left, and the TJA1041AT is at that end of M67. The original is
+assumed to have the same lead order as the GT25H2 `[TO MEASURE: continuity from
+lead 1 to ground, and from leads 10 and 9 to TJA1041AT pins 13 and 12]`.
 
 ### Fallbacks
 
@@ -160,7 +168,7 @@ assign the pins differently. Use only [pinout.md](pinout.md).
 
 - [ ] Resistance between CANH and CANL (TJA1041AT pins 13 and 12): bus terminated
   here or not
-- [ ] Continuity from those two legs to M67-9 / M67-10
+- [ ] Continuity from those two legs to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
