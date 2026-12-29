@@ -59,6 +59,9 @@ car is off, so a replacement TCU likely must drive the same pin to do remote A/C
 > across the candidate pin pairs 9/10, 6/7 and 26/27, then sniff listen-only on
 > the pair that carries EV-CAN traffic with ignition on]`.
 
+The original board carries a VN800PS high-side driver, which supports this
+hypothesis without proving where its output goes: see [tcu-board.md](tcu-board.md).
+
 Fuses `[VERIFIED: SM AV-590 (assignment), AV-529 (ratings in wiring
 diagram)]`:
 

@@ -61,3 +61,6 @@ decomp_*.txt
 tools/tcu_re_scripts/out/
 tcu_re_proj/
 *.idx
+
+# --- Local copies of third-party PDFs (index: references/README.md) ---
+references/pdf/

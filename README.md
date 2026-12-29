@@ -72,6 +72,7 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 | [stock-tcu-session.md](docs/stock-tcu-session.md) | Original TCU: server session — triggers, timers, reporting, packet fields |
 | [stock-tcu-ev-apps.md](docs/stock-tcu-ev-apps.md) | Original TCU: EV applications, event → report, EV block bit layout |
 | [stock-tcu-sms.md](docs/stock-tcu-sms.md) | Original TCU: SMS wake-up trigger and provisioning messages |
+| [tcu-board.md](docs/tcu-board.md) | Original board: parts, dimensions, open measurements |
 | [firmware-findings.md](docs/firmware-findings.md) | What the firmware dump reveals (strings + decompilation log) |
 | [reverse-engineering.md](docs/reverse-engineering.md) | Methodology and credits |
 
