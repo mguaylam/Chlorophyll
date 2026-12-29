@@ -1,0 +1,165 @@
+# Original TCU board: photo teardown
+
+Findings from photos of the owner's unit (label `ADN1B5048BA00`, "DCM EV BCR
+CAN"; silkscreen `333751-02`, © Continental 2010). Photos are **not committed**:
+they show part of the SIM number.
+
+`[VERIFIED: photo]` means the marking is legible on the board. The *function* of
+a part is only verified where stated: **no net has been traced yet**.
+
+## Identified parts
+
+| Marking | Part | Meaning for the replacement | Status |
+|---|---|---|---|
+| `MC9S12XEQ512VAL` | Freescale S12X MCU | Confirms the S12 companion seen in the firmware | `[VERIFIED: photo]` |
+| `TJA1041AT` | NXP CAN transceiver with sleep, WAKE and INH | Only CAN transceiver identified; the type can wake on bus activity | `[VERIFIED: photo]` |
+| `VN800PS` | ST single-channel **high-side driver**, 36 V / 0.7 A | The board can source a switched 12 V output (see below) | `[VERIFIED: photo]`, net `[TO MEASURE]` |
+| `75201Q1` | TI TPS75201-Q1, adjustable LDO | Secondary supply rail | part `[TO CONFIRM: datasheet]` |
+| `BEZ` (Vishay, SMC) | Probably SMCJ24CA: bidirectional TVS, 24 V standoff, 38.9 V clamp | Input stage must tolerate more than the clamp voltage | `[TO CONFIRM: code matched in Littelfuse table, not Vishay's]` |
+| `B310` (ON, SMC) | Probably a 3 A / 100 V Schottky | Reverse protection or buck diode | `[TO CONFIRM]` |
+| `100` inductor, `330 V` electrolytic | Probably 10 µH and 330 µF / 35 V | Switching supply | `[TO CONFIRM]` |
+
+The shielded sections were not opened.
+
+## The high-side driver and "pin 11"
+
+A populated high-side driver supports the OVMS claim that the TCU sources +12 V
+to request EV system activation (see [pinout.md](pinout.md)). It also fits the
+firmware's `HSD1_S12_STATUS`. It does **not** prove that the output reaches M67
+terminal 11. `[TO MEASURE: continuity from M67-11 to each VN800PS leg]`
+
+Close-up photos give a precise probe point. With the `VN800PS` text reading
+bottom to top, the second leg from the top on the left side runs to a nearby via.
+By package orientation this is pin 6, which is OUTPUT, like pin 7
+`[VERIFIED: ST datasheet, configuration diagram; update 2026-12]`.
+On the opposite side, the leg expected to be INPUT is driven by a small logic gate marked `VLU`, which fits that reading.
+The trace then leaves the visible layer, so photos cannot show where it ends.
+
+## What photos can and cannot establish
+
+- **Can**: part markings, block-level functions, surface traces, footprints.
+- **Cannot**: routing on inner layers or under parts, values of unmarked passives
+  (including any CAN termination), contents of the shields, S12 firmware.
+- Large areas are **unpopulated**, including two BGA footprints. The PCB looks
+  shared between variants, so empty circuits need not be reproduced.
+
+## Mechanical
+
+Outline: **149.9 × 84.7 mm** `[VERIFIED: caliper in photo]`, chamfered corners.
+
+The positions below come from one perspective-corrected photo, scaled to that
+outline. Expect about ±1 mm. **Good for placement studies, not for fabrication.**
+Origin: top-left corner, component side with the connectors at the bottom.
+
+| Feature | X (mm) | Y (mm) |
+|---|---|---|
+| Corner holes | 5.0 / 145.0 | 6 (top) / 67 (bottom) |
+| Centre holes | 59.8 / 99.8 | 61.3 |
+| Small hole, bottom edge | 40.2 | 81.7 |
+| Small hole, right edge | 146.5 | 12.3 |
+| M67 solder leads, first to last | 57.7 to 100.6 | about 67 |
+
+Connectors, on the bottom edge from left to right: M68, M67, M113.
+
+- **M67**: 40 leads formed into a single surface-mount row, pitch about
+  **1.10 mm**, plus through-hole retention tabs at each end.
+- **M68**: **16** surface-mount leads `[VERIFIED: photo]`, pitch about 1 mm
+  `[TO MEASURE]`, metal shell. The 17th terminal of the service manual (57,
+  "connector chassis ground") is probably the shell.
+- **M113**: three visible leads, pitch about 2 mm `[TO MEASURE]`.
+
+## Case
+
+Upper cover, caliper readings from photos. The label shows the IMEI and serial
+number, so these photos are not committed either.
+
+| Dimension | Value | Status |
+|---|---|---|
+| Case length, outside | 155.0 mm | `[VERIFIED: caliper]` |
+| Case width at the rim, inside | 88.7 mm | `[VERIFIED: caliper]` |
+| Rim to ceiling, label side | 21.1 mm | `[VERIFIED: caliper]` |
+| Free height above the board, label side | about 19 mm | estimate `[TO MEASURE]` |
+| SIM opening, width inside / outside | 19.7 / 20.7 mm | `[VERIFIED: caliper]` |
+| M67 opening, width | 50.1 mm | `[VERIFIED: caliper]` |
+| M68 opening, height | 14.0 mm | `[VERIFIED: caliper]` |
+| Gap between the original M67 and the top of its opening | 1.2 mm | `[VERIFIED: caliper]` |
+
+- **Label side** (board X from about 70 mm): deep, room for a socketed module.
+- **SIM side** (board X about 22 to 69 mm): the ceiling is lower, and the SIM
+  door frame comes down close to the board. Only the SIM and very low parts fit.
+- **End walls**: brass inserts protrude inwards. Keep tall parts and antennas away.
+
+## Connectors
+
+All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
+
+| Connector | Marking | Available equivalent |
+|---|---|---|
+| M67 | `GT25-40DP-2.2H` | `GT25H2-40DP-2.2H(10)`: in the Dec. 2026 catalogue |
+| M68 | `GT17HN-16DP` | `GT17HN-16DP-2H(58)` listed in stock; other suffixes obsolete `[TO CONFIRM: suffix meaning]` |
+| M113 | `GT16C-1P-H` | (A) and (B) variants exist `[TO CONFIRM: difference, stock]` |
+
+### M67 replacement: `GT25H2-40DP-2.2H(10)`
+
+| | Original (caliper) | GT25H2 (Hirose drawing) |
+|---|---|---|
+| Housing width | 48.3 mm | **50.1 ± 0.7 mm** |
+| Overall width, with mounting ears | not measured | 54.5 ± 0.7 mm |
+| Housing height | 12.5 mm | 13.0 ± 0.5 mm |
+| Lead row, first to last | 42.9 mm (photo) | 42.9 mm, 40 leads at 1.1 mm |
+| Temperature | unknown | -40 to +105 °C |
+
+- **Width**: same as the case opening, so no clearance. Expect to file roughly
+  0.5 to 0.8 mm off each side, after measuring the part received.
+- **Height**: about 0.7 mm clearance, 0.2 mm in the worst case.
+- **Mating**: same keying ribs as the original `[VERIFIED: visual comparison]`.
+  Fit in the car harness is `[TO MEASURE: test fit]`. **Order no PCB before it.**
+- **Assembly**: surface-mount leads plus through-hole retention tabs, reflow at
+  250 °C peak, 1.6 mm PCB recommended.
+
+Lead order from the drawing, component side up, connector edge at the bottom,
+left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. Counting **from the right**, pin
+*n* (1 to 20) is lead 2*n*, and pin 20 + *n* is lead 2*n* - 1:
+
+| Pin | Expected signal | Lead from the right |
+|---|---|---|
+| 1 | B+ | 2 |
+| 2 | GND | 4 |
+| 3 | ACC | 6 |
+| 4 | IGN | 8 |
+| 9 | EV-CAN H | 18 |
+| 10 | EV-CAN L | 20 |
+| 11 | Activation request (hypothesis) | 22 |
+
+This assumes that Nissan numbers the terminals like Hirose, and that the original
+has the same lead order `[TO MEASURE: continuity from pin 2 to ground]`.
+
+### Fallbacks
+
+- Surplus `GT25-40DP-2.2H(55)`: probably the closest to the original, but no longer
+  in the Dec. 2026 catalogue `[TO CONFIRM: drawing, stock]`.
+- TE `1318384-2`: same keying, 49.4 mm wide, but 15.5 mm tall because of 2 mm feet.
+  It would need slots in the PCB, and is rated only down to -30 °C.
+- M67 desoldered from the original board.
+
+Pinouts published for second-generation Leafs also call this connector M67 but
+assign the pins differently. Use only [pinout.md](pinout.md).
+
+## Design implications (proposals)
+
+- **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
+  Candidate: TCAN1043A-Q1 `[TO CONFIRM: package, availability]`, see
+  [hardware.md](hardware.md).
+- **Switched 12 V output**: reserve a protected high-side driver, off by default.
+- **Input**: TVS, reverse protection and a regulator rated above the TVS clamp.
+
+## To measure (board unplugged)
+
+- [ ] Resistance between CANH and CANL (TJA1041AT pins 13 and 12): bus terminated
+  here or not
+- [ ] Continuity from those two legs to M67-9 / M67-10
+- [ ] Continuity from M67-11 to the expected VN800PS output leg, then to the other
+  legs if it does not match
+- [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
+- [ ] Board thickness, hole diameters, clearance under the case lid
+- [x] Moulded part numbers on M67, M68 and M113

@@ -44,6 +44,9 @@ car is off, so a replacement TCU likely must drive the same pin to do remote A/C
 > EV-system activation, and cross-check the SM wiring diagram for an "EV system
 > activation / main-relay request" line]`.
 
+The original board carries a VN800PS high-side driver, which supports this
+hypothesis without proving where its output goes: see [tcu-board.md](tcu-board.md).
+
 Fuses `[VERIFIED: SM AV-590 (assignment), AV-529 (ratings in wiring
 diagram)]`:
 

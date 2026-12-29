@@ -58,3 +58,6 @@ tools/ghidra_proj/
 *.gpr
 *.rep
 decomp_*.txt
+
+# --- Local copies of third-party PDFs (index: references/README.md) ---
+references/pdf/
