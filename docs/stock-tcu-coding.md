@@ -54,9 +54,9 @@ Markers as in [reverse-engineering.md](reverse-engineering.md):
 | 0x14B | `PERIODIC_WAKEUP_FROM_OFF_MODE` | 1 | 0x9F6 (0) | PwrMgmt, GeoFencing | wake even with ignition off |
 | 0x14C | `WAITING_TIME_FOR_SMS` | 1 | 0x9F7 (0) | PwrMgmt | time to wait for the wake SMS |
 | 0x190 | `GPRS_IDLE_TIMEOUT` | 1 | 0x399 (0) | ConnSrv::onCodingSrvCodingChanged @0xA0259A30 | keepalive timeout, minutes ("keep alive timeout=%d min") |
-| 0x186 | `EVT_HISTORY_REPORTING_INTERVAL_FACTOR_IGN_OFF` | 2 | 0x9FC (0) | AcpEvHisReporter @0xA02947E0 | report interval parked, minutes |
+| 0x186 | `EVT_HISTORY_REPORTING_INTERVAL_FACTOR_IGN_OFF` | 2 | 0x9FC (0) | AcpEvHisReporter @0xA02947E0 | parked: send on every *n*-th tick (a count, not a time) |
 | 0x188 | `EVT_HISTORY_REPORTING_TIMEOUT_FACTOR` | 2 | 0x9FE (0) | AcpEvHisReporter | parked reporting window |
-| 0x193 | `EVT_HISTORY_REPORTING_INTERVAL_IGN_ON` | 2 | 0xA04 (0) | AcpEvHisReporter | report interval driving, minutes |
+| 0x193 | `EVT_HISTORY_REPORTING_INTERVAL_IGN_ON` | 2 | 0xA04 (0) | AcpEvHisReporter | tick period, **seconds** (× 1000 → ms) |
 | 0x1F1 | `TCU_ACTIVATED` | 1 | 0xA27 (0) | AcpConnSetupSrv::isTcuActivated | gate: the unit talks to the server only when activated |
 | 0x1F3 | `AUDIO_TYPE` | 1 | 0xA2D (0) | AudioManagement @0xA02F8CC4 | navi present (bits 3:2) — see [protocol-navi-usb.md](protocol-navi-usb.md) |
 | 0x1F5 | `ECHO_CANCEL` | 1 | 0xA2F (0) | audio | navi voice |
@@ -103,7 +103,7 @@ Reply: `82 <msg[3]> <msg[4]> 80 <echo of the stored data (len+1 bytes)>`.
 
 | IPC id | Name | `msg[5]` must be | Data | Stored as |
 |---|---|---|---|---|
-| 4 | ECU configuration | 2 | byte 0: bits 2–1 → `ECHO_CANCEL` (0x1F5), bits 0–1 → `NOISE_CANCEL` (0x1F6); byte 1: `POWER_MODE` (0x1F7) | coding items |
+| 4 | ECU configuration | 2 | byte 0: bits 3–2 → `ECHO_CANCEL` (0x1F5), bits 0–1 → `NOISE_CANCEL` (0x1F6); byte 1: `POWER_MODE` (0x1F7) | coding items |
 | 5 | Activation | 1 | byte 0 bit 0 → `NAD_POWER_ACT` (0x1F8) | coding item |
 | 6…20 | Connection set 1…15 (`CONNECTION_NO1…15`) | 0x81 | see next table | per-SET connection record, **and for SET 1 only** the coding items |
 | 22 | Audio / unit / call | — | `AUDIO_MODE` (0x1F9), `UNIT_MODE` (0x1FA), `TEL_NUMBER` (0x1FB, 16 B), `CALL_SWITCH` (0x1FC) | coding items |
@@ -140,14 +140,21 @@ From the public TCU-configurator (nissan-leaf-tcu `CAN.md` and
 `profiles/Continental2012.kt`) `[TO CONFIRM: nissan-leaf-tcu@0839d9de]`,
 consistent with the IPC ids above `[VERIFIED: disasm @0xA0409284]`:
 
-- Request CAN id **746 (0x2EA)**, response id **783 (0x30F)**; extended
+- Request CAN id **0x746**, response id **0x783** (hexadecimal, 11-bit); extended
   session `10 C0`; clear DTC `14 FF FF`.
-- Read: `22 21 <cfgId>` → response `61 <cfgId> <set number> <data>`; write:
+- Read: `21 <cfgId>` → response `61 <cfgId> <set number> <data>` (upstream
+  `CAN.md`; 0x61 is the positive response to service 0x21) `[TO CONFIRM: sniff —
+  the configurator profile was previously noted here as sending 22 21 <cfgId>]`; write:
   `3B <cfgId> 01 <data…>` (`01` = SET number). Connection-profile fields are
   128 bytes wide: unused bytes must be padded with `00` (global fields need no
   padding).
 - **cfgId = connection item + 0xF**, i.e. IPC *write* id = cfgId − 0xA. The
   IPC *read* ids form their own table (one less than the write ids for 3…21):
+
+Only the connection rows (0x10…0x1E) follow the upstream notes. The rows 0x0E,
+0x0F, 0x1F, 0x25 and 0x26 merely extend the same arithmetic
+`[TO CONFIRM: inference]`; for the activation and the VIN, upstream uses other
+ids (`3B 04`, `3B 81`), which argues against the extension.
 
 | cfgId (UDS) | IPC write id | IPC read id | Item | Example write |
 |---|---|---|---|---|
@@ -203,7 +210,7 @@ ipc_read_trace.py]`.
   (NAVI_ID at 20..31, DCM id prefix at 40..43, ECU serial at 44..51, SIM id
   at 60.., MSN at 80..); id 27 returns the fixed `B2 81 FF 9C`
   `[VERIFIED: disasm @0xA0407014]`.
-- How the S12 translates a UDS read (`22 21 <cfgId>`) into an IPC read id is
+- How the S12 translates a UDS read (`21 <cfgId>`) into an IPC read id is
   in the S12 firmware, which is not available — the cfgId column above is
   proven for writes only `[TO CONFIRM: inference]`.
 
@@ -248,7 +255,7 @@ ipc_read_trace.py]`.
 | 0x1F0 | `TRACKING_MIN_TIME_FOR_OFM` | 30 | minutes (× 60 s; fallback 1800 s) | `[VERIFIED: bytes; decomp @0xA02E6A50]` |
 | 0x190 | `GPRS_IDLE_TIMEOUT` | 3 | minutes ("keep alive timeout=%d min") | `[VERIFIED: bytes; decomp @0xA0259A30]` |
 | 0x186 / 0x188 / 0x193 | reporting interval factor (ign. off) / timeout factor / interval (ign. on) | 4 / 28 / 300 | see [stock-tcu-session.md](stock-tcu-session.md) | `[VERIFIED: bytes; decomp @0xA02947E0]` |
-| 0x212 / 0x213 | `ACP_REPLY_TIMEOUT` / `VAS_CHKTMR_THRESHOLD` | 300 / 300 | unit `[TBD]` | `[VERIFIED: bytes]` |
+| 0x212 / 0x213 | `ACP_REPLY_TIMEOUT` / `VAS_CHKTMR_THRESHOLD` | 300 / 300 | 0x212 in seconds (× 1000 → ms); 0x213 unit `[TBD]` | `[VERIFIED: bytes; decomp @0xA02EF5E0]` |
 | 0x20D / 0x211 | `SMS_SENDING_TIMEOUT` / `MAX_SMS_RETRIES` | 20 / 3 | seconds / count | `[VERIFIED: bytes]` |
 | 0x143 / 0x144 | `VEHICLE_BATTERY_UNDERVOLTAGE` / test interval factor | 10 / 1 | unit `[TBD]` | `[VERIFIED: bytes]` |
 | 0x1F1 | `TCU_ACTIVATED` | 1 | unit is activated | `[VERIFIED: bytes]` |
@@ -262,9 +269,12 @@ ipc_read_trace.py]`.
   the SIM PIN (0x1B3) which live in the `eep_nvm`/SIM partitions
   `[VERIFIED: decomp — allocation table @0xA04F8844]`.
 - The data zone additionally holds a factory *connection record* for the EU
-  MY2013 unit with the stock server **host name `gdc.nissan.cxn`** and **APN
-  `nissan-eu-dcm-biz.viaaq.eu`** `[VERIFIED: bytes @ upper bank +0x795EF0 /
-  +0x7964CA]`; these are deployment values, not coding defaults.
+  MY2013 unit with the **APN `gdc.nissan.cxn`** and the stock server **host
+  name `nissan-eu-dcm-biz.viaaq.eu`** `[VERIFIED: bytes — in the connection
+  record they sit at the NO4 (APN) and NO10 (server host) positions, +100 and
+  +354 from the start of the record; same assignment in upstream CAN.md]`; these
+  are deployment values, not coding defaults. (Corrected 2026-12: an earlier
+  version of this page had the two swapped.)
 
 ## Appendix — complete coding catalogue
 
@@ -276,8 +286,8 @@ classes whose trace strings sit at a lookup of the item.
 |---|---|---|---|---|---|---|
 | `0x101` | — |  | 1 | `0x0` | 0x4 |  |
 | `0x102` | — |  | 11 | `0x79` | 0x8 |  |
-| `0x103` | — |  | 1 | `0x0` | 0x4 |  |
-| `0x104` | — |  | 1 | `0x0` | 0x4 |  |
+| `0x103` | — |  | 1 | `0x1` | 0x4 |  |
+| `0x104` | — |  | 1 | `0x2` | 0x4 |  |
 | `0x105` | — |  | 20 | `0x18` | 0x8 |  |
 | `0x10a` | — |  | 1 | `0x19` | 0x0 |  |
 | `0x10b` | CODING_ID_NAD_GSM_MAIN_ANT_ENABLED | A | 1 | `0x2a` | 0x0 |  |
@@ -455,7 +465,7 @@ classes whose trace strings sit at a lookup of the item.
 | `0x21a` | CODING_ID_ECALL_GPS_TRACE_ENABLE | B | 1 | `0x17e` | 0x0 |  |
 | `0x21b` | — |  | 1 | `0x174` | 0x0 |  |
 | `0x21c` | — |  | 1 | `0x17b` | 0x0 |  |
-| `0x21d` | — |  | 1 | `0x17b` | 0x0 |  |
+| `0x21d` | — |  | 1 | `0x17c` | 0x0 |  |
 | `0x21e` | — |  | 1 | `0x17d` | 0x0 |  |
 | `0x21f` | CODING_ID_SESSION_ID_VAS | B | 4 | `0x180` | 0x0 | AcpWarningReporter |
 | `0x220` | — |  | 4 | `0x184` | 0x0 |  |
