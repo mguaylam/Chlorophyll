@@ -62,47 +62,93 @@ Origin: top-left corner, component side with the connectors at the bottom.
 Connectors, on the bottom edge from left to right: M68, M67, M113.
 
 - **M67**: 40 leads formed into a single surface-mount row, pitch about
-  **1.10 mm** `[TO MEASURE]`, plus through-hole retention tabs at each end.
+  **1.10 mm**, plus through-hole retention tabs at each end.
 - **M68**: **16** surface-mount leads `[VERIFIED: photo]`, pitch about 1 mm
   `[TO MEASURE]`, metal shell. The 17th terminal of the service manual (57,
   "connector chassis ground") is probably the shell.
 - **M113**: three visible leads, pitch about 2 mm `[TO MEASURE]`.
 
-## Replacement connectors
+## Case
 
-**M67: strong candidate, TE `1318384-2`.** New right-angle, 40-position (2 × 20),
-0.64 mm header, 2.2 mm pitch, 3.0 mm row spacing, natural colour. The mating face
-in the TE MULTILOCK .025 catalogue (p. 5-55) matches a front photo of M67: same
-five upper ribs with the same widths and gaps, same two rows of 20, same comb of
-slots on the lower edge `[VERIFIED: visual comparison]`. The formed leads at about
-1.10 mm also fit two interleaved rows at 2.2 mm. Actual mating with the harness is
-`[TO MEASURE: test fit]`.
+Upper cover, caliper readings from photos. The label shows the IMEI and serial
+number, so these photos are not committed either.
 
-Differences from the original to design around:
+| Dimension | Value | Status |
+|---|---|---|
+| Case length, outside | 155.0 mm | `[VERIFIED: caliper]` |
+| Case width at the rim, inside | 88.7 mm | `[VERIFIED: caliper]` |
+| Rim to ceiling, label side | 21.1 mm | `[VERIFIED: caliper]` |
+| Free height above the board, label side | about 19 mm | estimate `[TO MEASURE]` |
+| SIM opening, width inside / outside | 19.7 / 20.7 mm | `[VERIFIED: caliper]` |
+| M67 opening, width | 50.1 mm | `[VERIFIED: caliper]` |
+| M68 opening, height | 14.0 mm | `[VERIFIED: caliper]` |
+| Gap between the original M67 and the top of its opening | 1.2 mm | `[VERIFIED: caliper]` |
 
-- **Through-hole**, not surface-mount: different footprint, stronger joint.
-- The housing is 15.5 mm tall overall, and its opening may sit higher above the
-  board than the original's: check against the case cut-out `[TO MEASURE]`.
-- Rated -30 to 150 °C `[VERIFIED: TE datasheet]`: marginal for a Canadian winter.
+- **Label side** (board X from about 70 mm): deep, room for a socketed module.
+- **SIM side** (board X about 22 to 69 mm): the ceiling is lower, and the SIM
+  door frame comes down close to the board. Only the SIM and very low parts fit.
+- **End walls**: brass inserts protrude inwards. Keep tall parts and antennas away.
 
-The harness side is probably of the Nissan `TH40FW-NH` type (Sumitomo 6098-5291,
-natural colour) `[TO CONFIRM]`. TE `1376113` is the vertical version: do not order.
+## Connectors
+
+All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
+
+| Connector | Marking | Available equivalent |
+|---|---|---|
+| M67 | `GT25-40DP-2.2H` | `GT25H2-40DP-2.2H(10)`: in the Dec. 2026 catalogue |
+| M68 | `GT17HN-16DP` | `GT17HN-16DP-2H(58)` listed in stock; other suffixes obsolete `[TO CONFIRM: suffix meaning]` |
+| M113 | `GT16C-1P-H` | (A) and (B) variants exist `[TO CONFIRM: difference, stock]` |
+
+### M67 replacement: `GT25H2-40DP-2.2H(10)`
+
+| | Original (caliper) | GT25H2 (Hirose drawing) |
+|---|---|---|
+| Housing width | 48.3 mm | **50.1 ± 0.7 mm** |
+| Housing height | 12.5 mm | 13.0 ± 0.5 mm |
+| Lead row, first to last | 42.9 mm (photo) | 42.9 mm, 40 leads at 1.1 mm |
+| Temperature | unknown | -40 to +105 °C |
+
+- **Width**: same as the case opening, so no clearance. Expect to file roughly
+  0.5 to 0.8 mm off each side, after measuring the part received.
+- **Height**: about 0.7 mm clearance, 0.2 mm in the worst case.
+- **Mating**: same keying ribs as the original `[VERIFIED: visual comparison]`.
+  Fit in the car harness is `[TO MEASURE: test fit]`. **Order no PCB before it.**
+- **Assembly**: surface-mount leads plus through-hole retention tabs, reflow at
+  250 °C peak, 1.6 mm PCB recommended.
+
+Lead order from the drawing, component side up, connector edge at the bottom,
+left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. Counting **from the right**, pin
+*n* (1 to 20) is lead 2*n*, and pin 20 + *n* is lead 2*n* - 1:
+
+| Pin | Expected signal | Lead from the right |
+|---|---|---|
+| 1 | B+ | 2 |
+| 2 | GND | 4 |
+| 3 | ACC | 6 |
+| 4 | IGN | 8 |
+| 9 | EV-CAN H | 18 |
+| 10 | EV-CAN L | 20 |
+| 11 | Activation request (hypothesis) | 22 |
+
+This assumes that Nissan numbers the terminals like Hirose, and that the original
+has the same lead order `[TO MEASURE: continuity from pin 2 to ground]`.
+
+### Fallbacks
+
+- Surplus `GT25-40DP-2.2H(55)`: probably the closest to the original, but no longer
+  in the Dec. 2026 catalogue `[TO CONFIRM: drawing, stock]`.
+- TE `1318384-2`: same keying, 49.4 mm wide, but 15.5 mm tall because of 2 mm feet.
+  It would need slots in the PCB, and is rated only down to -30 °C.
+- M67 desoldered from the original board.
 
 Pinouts published for second-generation Leafs also call this connector M67 but
 assign the pins differently. Use only [pinout.md](pinout.md).
 
-**M68**: 2 × 8 pins with shield springs on one side `[VERIFIED: photo]`; part
-unknown. Only needed for Phase 2.
-
-**M113**: single coaxial contact in a rectangular shroud `[VERIFIED: photo]`,
-consistent with the Hirose GT16 family `[TO CONFIRM]`. Not needed if a separate
-LTE antenna is used.
-
 ## Design implications (proposals)
 
 - **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
-  Candidate: TCAN1043A-Q1 `[TO CONFIRM: package, availability]`, in place of the
-  SN65HVD230 in [hardware.md](hardware.md).
+  Candidate: TCAN1043A-Q1 `[TO CONFIRM: package, availability]`, see
+  [hardware.md](hardware.md).
 - **Switched 12 V output**: reserve a protected high-side driver, off by default.
 - **Input**: TVS, reverse protection and a regulator rated above the TVS clamp.
 
@@ -113,6 +159,6 @@ LTE antenna is used.
 - [ ] Continuity from those two legs to M67-9 / M67-10
 - [ ] Continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
-- [ ] M67 lead pitch, lead width, retention-tab positions and drill size
+- [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
 - [ ] Board thickness, hole diameters, clearance under the case lid
-- [ ] Moulded part numbers on M67, M68 and M113
+- [x] Moulded part numbers on M67, M68 and M113
