@@ -58,3 +58,6 @@ tools/ghidra_proj/
 *.gpr
 *.rep
 decomp_*.txt
+tools/tcu_re_scripts/out/
+tcu_re_proj/
+*.idx
