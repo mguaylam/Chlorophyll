@@ -138,8 +138,8 @@ if (POW_MAX_NAD_ACTIVATIONS != 0xffff && activationCounter >= max) shutdownFlag 
 - Always-on time: obj+0xf0 (remaining) / obj+0xf4 (coded) in ms = minutes × 60000 (multiplier
   0xea60 [D: 0xa02e6db4]); valid 1..65535, invalid → 0xffff (disabled) [D: sub_a02e6a50].
   If the coded value fails a secondary validity test, it is replaced by
-  `60000 × minNaomTable[POWER_MODE]` (4-entry table at RAM 0xB00128B4; values not recoverable,
-  RW-init image unknown [?]). Countdown while off: NVM record 0x45 "OFF TIMER SAVE"
+  `60000 × minNaomTable[POWER_MODE]` (4-entry table at RAM 0xB00128B4; values 20160, 2880, 43200, 65535, see NOTES §17)
+  [D]; the test is "coded value == 0xFFFF" [D: 0xa02e6be0]). Countdown while off: NVM record 0x45 "OFF TIMER SAVE"
   (12 B: u32 magic 0x12345678 + u32 remaining minutes [D: 0xa02e7ef0/0xa025e54c]):
   - evReset in NOM: remaining -= elapsed minutes ("Reset----rest time:%d,diff_time: %d",
     "offdata:rest_timer_count(%d) > diff_min(%d)"); ≤ 0 → clear magic
