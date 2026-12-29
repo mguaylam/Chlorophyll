@@ -15,21 +15,23 @@ car behind **MQTT** ([docs/mqtt.md](docs/mqtt.md)); the overall architecture is
 
 ## Target architecture
 
-```
-                 ┌──────────────────────── Vehicle ─────────────────────────┐
-                 │                                                          │
- ┌────────────┐  │  USB 1.0 (M68)   ┌──────────────────────┐   EV-CAN       │
- │  AV unit   │◄─┼─────────────────►│      Chlorophyll      │◄──────────────┼──► VCM / HVBAT / OBC
- │ (navi)     │  │  AT +XNAD_*      │  ESP32-S3 + LTE modem │   (TWAI)      │
- └────────────┘  │                  └──────────┬───────────┘                │
-                 │       12V (M67) ────────────┤                            │
-                 └──────────────────────────── │ ──────────────────────────-┘
-                                               │ LTE (MQTT + TLS)
-                                               ▼
-                                  ┌─────────────────────────┐
-                                  │ MQTT broker, self-hosted│
-                                  │      (under review)     │
-                                  └─────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph CAR["Nissan Leaf"]
+        BAT["12 V battery"]
+        NAV["Navigation unit"]
+        ECU["Vehicle computers<br/>VCM, HVBAT, OBC"]
+        TCU["Chlorophyll<br/>ESP32-S3 + LTE modem"]
+    end
+    SRV["MQTT broker, self-hosted<br/>(under review)"]
+
+    BAT -->|"12 V (M67)"| TCU
+    ECU <-->|"EV-CAN (M67)"| TCU
+    NAV <-.->|"USB (M68), phase 2"| TCU
+    TCU <-->|"LTE, MQTT + TLS"| SRV
+
+    style CAR fill:transparent,stroke:#2da44e,stroke-width:2px
+    style TCU stroke:#2da44e,stroke-width:3px
 ```
 
 Details: [docs/architecture.md](docs/architecture.md)
