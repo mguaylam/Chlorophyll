@@ -97,8 +97,16 @@ Builders elsewhere: substitute the regional variant.
   battery**, assuming an 80 % efficient converter at that load. The < 5 mA target is
   plausible `[TO MEASURE on the real build]`. PSM draws less but the modem can no
   longer be reached by SMS.
-- Confirm that Bell/Telus/Rogers **accept this modem** on the chosen plan
-  `[TO CONFIRM: carrier]`.
+- Confirm that the carrier **accepts this modem** on the chosen plan
+  `[TO CONFIRM: carrier]`. Candidate: Fizz (Quebec), about CA$20/month for 2 GB with
+  unlimited texts and Canada-wide coverage on 2026-12-29. Fizz requires phones to be
+  VoLTE-certified on its network; whether a modem registers and receives SMS is
+  `[TO MEASURE: bench test]`.
+- The SIM7600NA-H-PCIE is listed with IC and PTCRB certification
+  `[TO CONFIRM: ISED and PTCRB databases]`.
+- **Without SMS**, a connection kept open to the server could carry the wake-up: the
+  SIM7600 can receive TCP/UDP in sleep mode `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`.
+  It needs server-side support and costs standby current `[TO MEASURE]`.
 - Remote wake-up is **SMS-based** in OpenCARWINGS (the server texts the SIM,
   the TCU then phones home) `[VERIFIED: opencarwings@3927dad — see
   protocol-server.md]`. Consequence: the modem must receive SMS while the

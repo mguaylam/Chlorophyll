@@ -137,7 +137,8 @@ has the same lead order `[TO MEASURE: continuity from pin 2 to ground]`.
 ### Fallbacks
 
 - Surplus `GT25-40DP-2.2H(55)`: probably the closest to the original, but no longer
-  in the Dec. 2026 catalogue `[TO CONFIRM: drawing, stock]`.
+  in the Dec. 2026 catalogue. 12 pieces listed at an unauthorized reseller (UnikeyIC)
+  on 2026-12-29, none at authorized distributors `[TO CONFIRM: drawing]`.
 - TE `1318384-2`: same keying, 49.4 mm wide, but 15.5 mm tall because of 2 mm feet.
   It would need slots in the PCB, and is rated only down to -30 °C.
 - M67 desoldered from the original board.
