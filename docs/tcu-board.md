@@ -5,7 +5,8 @@ CAN"; silkscreen `333751-02`, © Continental 2010). Photos are **not committed**
 they show part of the SIM number.
 
 `[VERIFIED: photo]` means the marking is legible on the board. The *function* of
-a part is only verified where stated: **no net has been traced yet**.
+a part is only verified where stated. The only nets checked so far are listed under
+[Measured at the connectors](#measured-at-the-connectors).
 
 ## Identified parts
 
@@ -62,6 +63,40 @@ Origin: top-left corner, component side with the connectors at the bottom.
 | Small hole, right edge | 146.5 | 12.3 |
 | M67 solder leads, first to last | 57.7 to 100.6 | about 67 |
 
+### Caliper readings
+
+Read by the owner on the bare board, 2026-12-29. **They replace the photo values above
+where both exist.** Hole centres are computed from edge-to-edge readings.
+
+| Item | Value |
+|---|---|
+| Board thickness | **1.0 mm** |
+| Corner and centre holes, diameter | 4.3 mm |
+| Small hole, bottom edge, diameter | 3.8 mm |
+| M68 shell: width / depth / height above the board | 22.6 / 12.2 / 13.3 mm |
+| M68 lead row | 15.4 mm; suggests a 1.0 mm pitch if read over the outer edges of the leads `[TO CONFIRM: drawing]` |
+| Left board edge to the right side of M68, clips included | 26.9 mm |
+| Left board edge to the right side of M67, clips included | 105.3 mm |
+| Right board edge to the left side of M113, clips included | 17.6 mm |
+| Overhang past the bottom edge: M68 / M67 / M113 | 2.1 / 2.2 / 2.9 mm |
+
+Hole centres, from a least-squares fit of the edge-to-edge caliper readings. All readings
+agree within 0.02 mm, but the fit still leans on the photo where no reading exists:
+
+| Hole | X (mm) | Y (mm) | Diameter (mm) |
+|---|---|---|---|
+| **Locating, right edge** | 146.6 | 12.3 | 3.6 |
+| **Locating, bottom edge** | 40.0 | 81.4 | 3.8 |
+| Top left | 4.5 | 5.8 | 4.3 |
+| Top right | 145.0 | 6.1 (photo) | 4.3 |
+| Bottom left | 5.0 | 67.2 | 4.3 |
+| Bottom right | 145.0 | 66.3 (photo) | 4.3 |
+| Centre left | 59.4 | 61.4 | 4.3 |
+| Centre right | 99.9 | 61.2 (photo) | 4.3 |
+
+Estimated uncertainty: 0.15 to 0.4 mm, about 0.7 mm for values marked (photo).
+`[TO MEASURE: 1:1 print on the two pins of the case]` before ordering.
+
 Connectors, on the bottom edge from left to right: M68, M67, M113.
 
 - **M67**: 40 leads formed into a single surface-mount row, pitch about
@@ -90,6 +125,11 @@ number, so these photos are not committed either.
 - **Label side** (board X from about 70 mm): deep, room for a socketed module.
 - **SIM side** (board X about 22 to 69 mm): the ceiling is lower, and the SIM
   door frame comes down close to the board. Only the SIM and very low parts fit.
+- **Board support**: posts at all the holes, in both halves, clamp the board. Two separate
+  pins, 3.0 mm in diameter, locate it through the **small holes** (bottom edge and right
+  edge) `[VERIFIED: owner, photo]`. The bottom one is 3.8 mm wide, so the position may be
+  off by about 0.4 mm at most. Keep parts
+  and exposed copper away from the holes on both sides.
 - **End walls**: brass inserts protrude inwards. Keep tall parts and antennas away.
 
 ## Connectors
@@ -119,23 +159,34 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
   Fit in the car harness is `[TO MEASURE: test fit]`. **Order no PCB before it.**
 - **Assembly**: surface-mount leads plus through-hole retention tabs, reflow at
   250 °C peak, 1.6 mm PCB recommended.
+- **PCB thickness: 1.0 mm**, like the original, although Hirose recommends 1.6 mm. Both
+  case halves clamp the board at its holes, so a 1.6 mm board would hold them 0.6 mm
+  apart. Retention tabs are 1.4 mm long, enough for 1.0 mm.
 
 Lead order from the drawing, component side up, connector edge at the bottom,
-left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. Counting **from the right**, pin
-*n* (1 to 20) is lead 2*n*, and pin 20 + *n* is lead 2*n* - 1:
+left to right: 20, 40, 19, 39, ... 2, 22, 1, 21. These are **Hirose** numbers.
 
-| Pin | Expected signal | Lead from the right |
-|---|---|---|
-| 1 | B+ | 2 |
-| 2 | GND | 4 |
-| 3 | ACC | 6 |
-| 4 | IGN | 8 |
-| 9 | EV-CAN H | 18 |
-| 10 | EV-CAN L | 20 |
-| 11 | Activation request on 2011-2012 cars, most likely unused on 2015 | 22 |
+**Nissan numbers the terminals differently** (corrected 2026-12: this page used to
+assume the same numbering, and counted the leads from the wrong end). The manual
+shows even terminals 2 to 40 on the lock side and odd terminals 1 to 39 below, left
+to right, seen from the wire side `[VERIFIED: SM AV-527, AV-538]`. That is also the
+view into the TCU connector. Counting leads **from the left**, Nissan terminal 2*k*
+is lead 2*k* - 1, and terminal 2*k* - 1 is lead 2*k*:
 
-This assumes that Nissan numbers the terminals like Hirose, and that the original
-has the same lead order `[TO MEASURE: continuity from pin 2 to ground]`.
+| Nissan terminal | Signal | Lead from the left | Hirose pin |
+|---|---|---|---|
+| 1 | B+ | 2 | 40 |
+| 2 | GND | 1 | 20 |
+| 3 | ACC | 4 | 39 |
+| 4 | IGN | 3 | 19 |
+| 9 | EV-CAN H | 10 | 36 |
+| 10 | EV-CAN L | 9 | 16 |
+| 11 | Activation request on 2011-2012 cars, most likely unused on 2015 | 12 | 35 |
+
+Photos support this: a pair of three-pin protection parts sits right above leads 9
+and 10 from the left, and the TJA1041AT is at that end of M67. The original is
+assumed to have the same lead order as the GT25H2 `[TO MEASURE: continuity from
+lead 1 to ground, and from leads 10 and 9 to TJA1041AT pins 13 and 12]`.
 
 ### Fallbacks
 
@@ -153,16 +204,42 @@ assign the pins differently. Use only [pinout.md](pinout.md).
 
 - **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
   Candidates: TJA1043T or TCAN1043A-Q1, see [hardware.md](hardware.md).
+- **CAN termination**: not fitted by default, like the original. Keep a 120 Ω footprint
+  behind an open jumper for bench work.
 - **Switched 12 V output**: footprint only, unpopulated on a 2015 car.
 - **Input**: TVS, reverse protection and a regulator rated above the TVS clamp.
 
+## Measured at the connectors
+
+Owner's unit, unplugged, multimeter on the connector pins, 2026-12-29. The board is
+coated, so probes make no contact on the solder leads.
+
+| Between | Result | Meaning |
+|---|---|---|
+| M67-9 and M67-10 | 14.24 kΩ (20 kΩ range) | **No 120 Ω termination** on this pair. Does not prove by itself that it is the CAN pair |
+| M67-2 and M68-55 | Continuity | Common ground: terminal 2 is where the manual puts it |
+| M67-40 and M68-55 | No continuity | The opposite corner is not ground |
+| M67-1 and M67-2 | No continuity | B+ is not shorted to ground |
+| M67-9 and M67-2 | Open (20 kΩ range) | See below |
+| M67-10 and M67-2 | Open (20 kΩ range) | See below |
+| M67-7 and M67-8 | About 0.4 Ω | Joined on the board |
+| M67-7 and M67-2 | Continuity | Terminals 7 and 8 are grounded on the board; the manual lists both as unused in the car |
+
+Terminals 9 and 10 are linked to each other but not to ground, and behave alike. That
+fits a differential pair on an unpowered transceiver, without proving it.
+
 ## To measure (board unplugged)
 
-- [ ] Resistance between CANH and CANL (TJA1041AT pins 13 and 12): bus terminated
-  here or not
-- [ ] Continuity from those two legs to M67-9 / M67-10
+- [x] CAN termination at M67-9 / M67-10: none
+- [x] M67-9 and M67-10 to ground: both open
+- [x] M67-7 to M67-2: terminals 7 and 8 are grounded
+- [x] Case: locating pins, 3.0 mm, in the two small holes
+- [x] Caliper position of the two small holes, and diameter of the right one
+- [ ] 1:1 paper template on the two locating pins
+- [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
-- [ ] Board thickness, hole diameters, clearance under the case lid
+- [x] Board thickness and hole diameters
+- [ ] Clearance under the case lid
 - [x] Moulded part numbers on M67, M68 and M113
