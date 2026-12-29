@@ -36,7 +36,7 @@ hirose = lambda n: 21 - n // 2 if n % 2 == 0 else 41 - (n + 1) // 2
 M67SIG = {1: "B+", 2: "GND", 3: "ACC", 4: "IGN", 9: "EVCAN_H", 10: "EVCAN_L", 11: "EV_ACT"}
 m67 = lambda ns: [(hirose(n), f"N{n}" + (f" {M67SIG[n]}" if n in M67SIG else ""), "passive") for n in ns]
 M68SIG = {41: "U_VOICE", 42: "VOICE_GND", 46: "MFR", 47: "VBUS", 48: "D-", 49: "D_VOICE", 55: "GND", 56: "D+", 57: "SHELL"}
-m68 = lambda ns: [(n, f"{n}" + (f" {M68SIG[n]}" if n in M68SIG else ""), "passive") for n in ns]
+m68 = lambda ns: [("SH" if n == 57 else n - 40, f"{n}" + (f" {M68SIG[n]}" if n in M68SIG else ""), "passive") for n in ns]
 CUSTOM = {
     "M67_GT25H2-40DP": box_symbol("M67_GT25H2-40DP", "J", m67(range(1, 21)), m67(range(21, 41)), 35.56,
         "Vehicle connector. Pin numbers are Hirose pads, N-names are Nissan terminals"),
@@ -122,7 +122,7 @@ P = {
     "HSD": ("Chlorophyll", "VN800PS", "VN800PSTR-E", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C2688489"),
     "LED": ("Device", "LED", "red", "LED_SMD:LED_0603_1608Metric", "C2286"),
     "M67": ("Chlorophyll", "M67_GT25H2-40DP", "GT25H2-40DP-2.2H(10)", "", ""),
-    "M68": ("Chlorophyll", "M68_GT17HN-16DP", "GT17HN-16DP-2H", "", ""),
+    "M68": ("Chlorophyll", "M68_GT17HN-16DP", "GT17HN-16DP-2H(56)", "Chlorophyll:Hirose_GT17HN-16DP-2H", ""),
     "HDR": ("Connector_Generic", "Conn_01x06", "PROG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ""),
     "UFL": ("Connector", "Conn_Coaxial", "U.FL", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", ""),
     "M113": ("Connector", "Conn_Coaxial", "GT16C-1P-H", "", ""),
@@ -180,10 +180,10 @@ sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "M67 pin numbers are Hirose pads; N-names are Nissan terminals (docs/tcu-board.md). Terminals 9/10 are EV-CAN: manual, plus one CAN protector per line on the original board.",
     "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H, CAN_L and TXD isolate the block for bring-up.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
-    "M68: Hirose pad numbers and footprint TO CONFIRM from the drawing."])
+    "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57."])
 nets67 = {hirose(1): "+12V_IN", hirose(2): "GND", hirose(3): "ACC_12V", hirose(4): "IGN_12V", hirose(9): "BUS_CANH", hirose(10): "BUS_CANL", hirose(11): "EV_ACT_12V"}
 part("vehicle", "J1", "M67", 30, 38, nets67)
-part("vehicle", "J2", "M68", 30, 78, {47: "USB_VBUS", 48: "USB_BUS_DN", 55: "GND", 56: "USB_BUS_DP", 57: "USB_SHELL"})
+part("vehicle", "J2", "M68", 30, 78, {7: "USB_VBUS", 8: "USB_BUS_DN", 15: "GND", 16: "USB_BUS_DP", "SH": "USB_SHELL"})
 part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD", 2: "GND", 3: "+5V", 4: "CAN_RXD", 5: "+3V3", 6: "CAN_EN", 8: "CAN_ERR_N", 9: "GND", 10: "+12V_P", 12: "CAN_L", 13: "CAN_H", 14: "CAN_STB_N"})
 part("vehicle", "D10", "NUP", 104, 42, {1: "BUS_CANH", 2: "BUS_CANL", 3: "GND"})
 row("vehicle", 17, [("0R", "CAN_TXD_MCU", "CAN_TXD"), ("0R", "CAN_H", "BUS_CANH"), ("0R", "CAN_L", "BUS_CANL"), ("120R", "BUS_CANH", "CAN_TERM"), ("JP", "CAN_TERM", "BUS_CANL"),
@@ -286,6 +286,7 @@ Path(f"{PROJ}.kicad_sch").write_text(
     f'(title_block (title "Chlorophyll TCU") (date "2026-12-29") (rev "A draft"))\n(lib_symbols)\n{boxes}'
     f'(sheet_instances (path "/" (page "1"))))\n')
 Path("Chlorophyll.kicad_sym").write_text('(kicad_symbol_lib (version 20231120) (generator "chlorophyll")\n' + "".join(CUSTOM.values()) + ")\n")
+Path("fp-lib-table").write_text('(fp_lib_table (version 7)\n (lib (name "Chlorophyll")(type "KiCad")(uri "${KIPRJMOD}/Chlorophyll.pretty")(options "")(descr "")))\n')
 Path("sym-lib-table").write_text('(sym_lib_table (version 7)\n (lib (name "Chlorophyll")(type "KiCad")(uri "${KIPRJMOD}/Chlorophyll.kicad_sym")(options "")(descr "")))\n')
 if not Path(f"{PROJ}.kicad_pro").exists():
     Path(f"{PROJ}.kicad_pro").write_text(json.dumps({"meta": {"filename": f"{PROJ}.kicad_pro", "version": 1}}, indent=2) + "\n")
