@@ -1,7 +1,8 @@
 # MQTT design
 
-**Status: design proposal (2026-12-29), nothing implemented or measured yet.**
-Chlorophyll will talk **MQTT directly** instead of the original CARWINGS protocol on
+**Status: idea under review (2026-12-29). The overall architecture will be rethought
+before anything here is settled.** Nothing is implemented or measured. The idea is that
+Chlorophyll talks **MQTT directly** instead of the original CARWINGS protocol on
 port 55230. The car is hidden entirely behind MQTT topics: the server and the apps
 never see a CAN frame. The original protocol stays documented in
 [protocol-server.md](protocol-server.md) as a reference.
@@ -132,17 +133,14 @@ They hold even if the server is wrong or compromised:
 
 ## Server side
 
-- **First**: Mosquitto and Home Assistant.
-- **OpenCARWINGS**: it has no MQTT support as of commit `0307653`. The proposal is
-  an MQTT bridge built together with its author, who suggested MQTT
-  ([issue #1](https://github.com/mguaylam/Chlorophyll/issues/1)), rather than a new
-  server.
+- Mosquitto and Home Assistant are enough to try the idea.
+- What the server becomes is part of the architecture review `[TBD]`.
 - The navigation unit's own online services are separate: it expects an internet
   connection through the TCU ([protocol-navi-usb.md](protocol-navi-usb.md)).
 
 ## Next steps
 
-1. Agree on topics and payloads with OpenCARWINGS.
+1. Review the overall architecture.
 2. Write a simulated car in Python that replays the 2015 captures.
 3. Measure a real check-in: duration, current, and data used `[TO MEASURE]`.
 4. Write the ESP32-S3 firmware against the same messages.

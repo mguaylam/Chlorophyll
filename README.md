@@ -8,12 +8,10 @@ and the Nissan CARWINGS / NissanConnect EV backend it talked to is gone — so
 the factory telematics are dead either way. This project replaces the modem
 with LTE and the backend with self-hosted, open software.
 
-Goal: a home-built TCU that puts the car behind **MQTT** over LTE, usable from Home
-Assistant and, through a bridge to be built, from
-[OpenCARWINGS](https://github.com/developerfromjokela/opencarwings), while
-remaining compatible with the original navigation unit. The design is in
-[docs/mqtt.md](docs/mqtt.md) (update 2026-12: MQTT replaces the original CARWINGS
-protocol as the target).
+Goal: a home-built TCU with remote climate, charging and battery status over LTE, while
+remaining compatible with the original navigation unit. The current idea is to put the
+car behind **MQTT** ([docs/mqtt.md](docs/mqtt.md)); the overall architecture is
+**under review** (update 2026-12).
 
 ## Target architecture
 
@@ -30,7 +28,7 @@ protocol as the target).
                                                ▼
                                   ┌─────────────────────────┐
                                   │ MQTT broker, self-hosted│
-                                  │ Home Assistant, bridges │
+                                  │      (under review)     │
                                   └─────────────────────────┘
 ```
 
