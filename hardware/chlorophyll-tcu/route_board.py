@@ -18,19 +18,21 @@ box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
 POURS = [
     ("+12V_IN", [(67.4, 62.9), (73.0, 62.9), (73.0, 65.6), (67.4, 65.6)]),
     ("+12V_F", [(67.4, 58.2), (82.4, 58.2), (82.4, 61.1), (77.2, 61.1), (77.2, 65.6), (73.4, 65.6), (73.4, 61.3), (67.4, 61.3)]),
-    (V12, [(79.6, 61.8), (83.0, 61.8), (83.0, 53.6), (80.2, 53.6), (80.2, 50.6), (85.9, 50.6), (85.9, 47.4), (90.3, 47.4), (90.3, 49.0), (87.9, 49.0), (87.9, 51.7), (85.7, 51.7), (85.7, 60.6), (90.0, 60.6), (90.0, 65.7), (79.6, 65.7)]),
+    (V12, [(79.6, 61.8), (82.6, 61.8), (82.6, 49.9), (80.0, 49.9), (80.0, 47.9), (83.2, 47.9), (83.2, 47.0), (87.9, 47.0), (87.9, 47.9), (90.3, 47.9), (90.3, 48.85), (88.0, 48.85), (88.0, 50.2), (84.1, 50.2), (84.1, 60.6), (90.0, 60.6), (90.0, 65.7), (79.6, 65.7)]),
     ("BUCK_SW", [(93.6, 46.5), (96.6, 46.2), (100.8, 46.2), (100.8, 42.5), (103.5, 42.5), (103.5, 50.3), (100.8, 50.3), (100.8, 49.2), (97.0, 49.2), (97.0, 47.7), (93.6, 47.7)]),
     (G3, [(106.9, 42.5), (109.6, 42.5), (109.6, 46.8), (119.2, 46.8), (119.2, 50.4), (113.0, 50.4), (113.0, 52.3), (111.0, 52.3), (111.0, 50.4), (106.9, 50.4)]),
     (G3, box(90.4, 40.15, 97.3, 42.2)),
     (VM, box(73.4, 39.9, 85.4, 42.4)), (VM, box(92.5, 37.0, 95.2, 40.0)), (VM, box(97.1, 37.0, 100.6, 40.0)),
 ]
 # rows of vias inside those areas: net, area, pitch
-STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (V12, box(83.2, 50.7, 84.0, 60.0), .9), (V12, box(86.0, 47.4, 88.1, 48.9), .8), (V12, box(83.0, 62.0, 86.6, 65.5), 1.1),
+STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (V12, box(83.0, 50.7, 83.8, 60.0), .9), (V12, box(83.3, 47.05, 87.9, 47.9), .9), (V12, box(83.0, 62.0, 86.6, 65.5), 1.1),
           (G3, box(107, 48.8, 119, 50.3), 1.3), (G3, box(90.5, 41.2, 97.3, 42.2), .9), (VM, box(73.4, 41.55, 85.4, 42.2), 1.2), (VM, box(92.5, 37.0, 95.2, 39.2), .9), (VM, box(97.1, 37.0, 99.3, 39.2), .9),
           ("GND", box(73.6, 53.4, 77, 55.7), 1.0), ("GND", box(97.2, 41.2, 99.6, 42.3), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(73.8, 36.2, 85, 37.3), 1.1)]
 PLANES = {"GND": ([(1, 1, W - 1, H - 1)], []), V12: ([(66.5, 43.6, 90.3, 65.8)], []), VM: ([(72.6, 7.5, 88.8, 42.2), (88.8, 7.5, 100.8, 40.4)], []),
           G3: ([(1, 1, W - 1, H - 1)], [(65.5, 42.6, 91.3, 66.8), (71.6, 6.5, 101.8, 43.2)])}
 POURED = {V12: "C3 C4 C5 D2 C2 U1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 C9 Q1 Q2 TP2"}       # pads inside a copper area
+SOLID = "U1 U2 C2 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
+PAIRS = [("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
 WIDTH = {"EV_ACT_12V": .8, "+5V": .5, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "+1V8": .25}
 
 
@@ -44,6 +46,8 @@ def main():
             q = p.GetBoundingBox(); t = pcbnew.ToMM; npth = p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH; g = .1 if npth else 0
             m = 3 if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH) else 1 if p.IsOnLayer(F) else 0
             if m: pads.append((t(q.GetLeft()) - OX - g, t(q.GetTop()) - OY - g, t(q.GetRight()) - OX + g, t(q.GetBottom()) - OY + g, m, -1 if npth or not p.GetNetname() else p.GetNetCode(), f.GetReference(), p.GetNumber(), p.GetNetname()))
+    for r in SOLID:
+        for p in b.FindFootprintByReference(r).Pads(): p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     vias, tracks = [], []
 
     def track(x1, y1, x2, y2, w, layer, net):
@@ -73,9 +77,9 @@ def main():
     zone(V12, box(66, 43.1, 90.8, 66.3), [I2], 5, True)
     zone(VM, [(72.1, 7), (101.3, 7), (101.3, 40.9), (89.3, 40.9), (89.3, 42.7), (72.1, 42.7)], [I2], 6, True)
     # 12 V from the M67 lead to the fuse, on the back, under the connector
-    track(58.8, 69.5, 58.8, 72.6, .75, F, "+12V_IN")
-    for x, y in ((58.8, 70.8), (58.8, 71.7), (58.8, 72.6)): via(x, y, "+12V_IN")
-    for a, c in zip([(58.8, 70.8), (58.8, 72.2), (71.0, 72.2), (72.2, 71.0)], [(58.8, 72.2), (71.0, 72.2), (72.2, 71.0), (72.2, 63.6)]): track(*a, *c, 1.5, B, "+12V_IN")
+    track(58.8, 69.5, 58.8, 74.4, .75, F, "+12V_IN")
+    for y in (70.8, 71.7, 72.6, 73.5, 74.4): via(58.8, y, "+12V_IN")
+    for a, c in (((58.8, 70.8), (58.8, 74.4)), ((58.8, 72.6), (70.6, 72.6)), ((70.6, 72.6), (72.2, 71.0)), ((72.2, 71.0), (72.2, 63.6))): track(*a, *c, 1.5, B, "+12V_IN")
     for x in (91.4, 92.6):                                 # under the exposed pad of the buck converter
         for y in (47.8, 49.0, 50.2): via(x, y, "GND")
     for net, a, pitch in STITCH:
@@ -106,10 +110,11 @@ def main():
         for i in range(k + 1): x, y = x1 + (x2 - x1) * i / k, y1 + (y2 - y1) * i / k; out.append(f"R {u(x - w / 2)} {u(y - w / 2)} {u(x + w / 2)} {u(y + w / 2)} {1 if l == F else 2} {code(n)}")
     u3 = [p for p in pads if p[6] == "U3"]; ax = max(p[2] for p in u3 if p[7] in ("1", "40")) + .3
     out.append(f"R {u(ax)} {u(24)} {u(W)} {u(69)} 3 -1")                                # antenna of the ESP32
-    for x1, y1, x2, y2 in [(79.6, 48, 90, 65.7), (67.4, 58.2, 82.4, 65.6), (93.6, 42.5, 103.5, 50.3), (106.9, 42.5, 119.2, 50.4), (73.4, 39.9, 85.4, 42.2), (90.4, 37, 100.6, 42.2)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 1")
+    for x1, y1, x2, y2 in [(80, 47, 90.3, 50.2), (82.5, 50, 84.2, 62), (79.6, 61.8, 90, 65.7), (67.4, 58.2, 82.4, 65.6), (93.6, 42.5, 103.5, 50.3), (106.9, 42.5, 119.2, 50.4), (73.4, 39.9, 85.4, 42.2), (90.4, 37, 100.6, 42.2)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 1")
     for n, (inc, exc) in PLANES.items():
         for k, l in (("P", inc), ("X", exc)):
             for r in l: out.append(f"{k} {code(n)} " + " ".join(u(v) for v in r))
+    for n, k in PAIRS: out.append(f"G {code(n)} {code(k)}")
     nets = {}
     for p in pads:
         if p[5] > 0: nets.setdefault(p[8], []).append(p)
@@ -137,7 +142,12 @@ def main():
         elif k == "T": track(v[1] / 10, v[2] / 10, v[3] / 10, v[4] / 10, c[3], (F, B)[v[0]], c[2])
         else: via(v[0] / 10, v[1] / 10, c[2])
     print(len(conns), "connections,", len(fail), "not routed:", fail)
-    pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(path, b)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    for z in b.Zones():                                    # a power area cut in two still passes KiCad's checks, through a few vias
+        if not z.GetIsRuleArea() and z.GetNetname() != "GND":
+            for l in z.GetLayerSet().Seq():
+                if z.GetFilledPolysList(l).OutlineCount() != 1: print("SPLIT AREA", z.GetNetname(), b.GetLayerName(l), z.GetFilledPolysList(l).OutlineCount())
+    pcbnew.SaveBoard(path, b)
 
 
 if __name__ == "__main__":

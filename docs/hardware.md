@@ -19,7 +19,7 @@ redesigning the board.
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
 | CAN transceiver | TJA1043T (SO-14), or TCAN1043A-Q1 | Sleep and bus wake, like the original TJA1041AT. The TCAN1043A-Q1 was pre-order only at JLCPCB on 2026-12-29 | Proposal `[TO CONFIRM: JLCPCB stock]` |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(56)` or `(58)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal; drawing matches the original `[TO MEASURE: fit in the harness]` |
-| Cellular antenna | New LTE antenna on the modem card; M113 footprint kept, unpopulated | `GT16C-1P-H` had no stock at authorized distributors on 2026-12-29 | Proposal |
+| Cellular antenna | New LTE antenna on the modem card; place kept for M113, no footprint yet | `GT16C-1P-H` had no stock at authorized distributors on 2026-12-29 | Proposal |
 | 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
 | Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump, with a very low no-load current | `[TBD: automotive-rated buck, TVS]` |
 | 5 V rail | Small always-on LDO for the CAN transceiver (15 µA) | Its VCC needs 4.5 to 5.5 V; its I/O side runs at 3.3 V `[VERIFIED: TI TCAN1043A-Q1 datasheet]` `[TO CONFIRM: TJA1043T]` | `[TBD: part]` |
@@ -70,7 +70,8 @@ Board coordinates as in [tcu-board.md](tcu-board.md), about ±1 mm.
 
 - Modem and socket: X 73 to 133, Y 5 to 36 mm, under the label. About 10 mm tall
   `[TO CONFIRM: socket height]` for about 19 mm free.
-- SIM holder: under the door, X 31 to 48, Y 21 to 50 mm.
+- SIM holder: under the door, X 31 to 48, Y 21 to 50 mm, long side along Y, hinge at the top like
+  the original.
 - ESP32: away from the end-wall inserts, or the WROOM-1**U** version with an external
   antenna.
 
