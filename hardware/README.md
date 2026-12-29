@@ -4,7 +4,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 [chlorophyll-tcu.pdf](chlorophyll-tcu/chlorophyll-tcu.pdf). Parts: [bom.csv](chlorophyll-tcu/bom.csv).
 
 > **Draft: not reviewed by anyone else, not simulated, nothing built.** The PCB has the
-> outline, the holes and a first placement. **No tracks yet: do not order it.**
+> parts placed and a first automatic routing. **Do not order it**: see the checklist.
 
 | Sheet | Content |
 |---|---|
@@ -32,6 +32,8 @@ board: stop using it once routing starts in KiCad.
 - **Height limits**, estimated from the case photos: 2 mm for X 22 to 50, 3 mm for X 50 to
   70 `[TO MEASURE: case]`. Under the modem card: 1.2 mm.
 - **ESP32-S3**: antenna end at the right edge, between the case inserts.
+- **Routing**: `route_board.py` draws the power areas, then `maze.cpp` routes the signals.
+  It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture).
 - The script reports parts that overlap, sit on a post, or are too tall for their zone.
 
 ## Choices worth a second look
@@ -50,6 +52,9 @@ board: stop using it once routing starts in KiCad.
 - [x] M68 (`GT17HN-16DP-2H`): drawing, pad numbers, footprint
 - [x] M67: footprint from the Hirose drawing
 - [x] mini PCIe socket and SIM holder: footprints against the TE and Same Sky drawings
+- [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
+- [ ] Review of the routing by a person: buck converter loop, modem current path, CAN and USB pairs
+      (D+ and D− are routed separately, for 12 Mbit/s only)
 - [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation

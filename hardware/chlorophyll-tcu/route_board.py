@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Draft routing of chlorophyll-tcu.kicad_pcb. Run generate_board.py first: it starts from a board without tracks.
+
+Power is drawn by hand below (copper areas, rows of vias); the signals are routed by maze.cpp.
+WARNING: it overwrites the board. Stop using it once somebody edits the tracks in KiCad.
+Layers: front = parts, signals, power areas / In1 = ground / In2 = 3.3 V, with a 12 V and a modem area / back = signals, ground.
+"""
+import math, subprocess, sys, tempfile
+from pathlib import Path
+import pcbnew
+from generate_board import HERE, PROJ, W, H, OX, OY, HOLES, KEEP, P, mm
+
+F, B, I1, I2 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu
+CL, VIA, DRILL = 0.15, 0.6, 0.3
+G3, VM, V12 = "+3V3", "+3V3_MODEM", "+12V_P"
+box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
+# front copper areas: net, outline
+POURS = [
+    ("+12V_IN", [(67.4, 62.9), (73.0, 62.9), (73.0, 65.6), (67.4, 65.6)]),
+    ("+12V_F", [(67.4, 58.2), (82.4, 58.2), (82.4, 61.1), (77.2, 61.1), (77.2, 65.6), (73.4, 65.6), (73.4, 61.3), (67.4, 61.3)]),
+    (V12, [(79.6, 61.8), (83.0, 61.8), (83.0, 53.6), (80.2, 53.6), (80.2, 50.6), (85.9, 50.6), (85.9, 47.4), (90.3, 47.4), (90.3, 49.0), (87.9, 49.0), (87.9, 51.7), (85.7, 51.7), (85.7, 60.6), (90.0, 60.6), (90.0, 65.7), (79.6, 65.7)]),
+    ("BUCK_SW", [(93.6, 46.5), (96.6, 46.2), (100.8, 46.2), (100.8, 42.5), (103.5, 42.5), (103.5, 50.3), (100.8, 50.3), (100.8, 49.2), (97.0, 49.2), (97.0, 47.7), (93.6, 47.7)]),
+    (G3, [(106.9, 42.5), (109.6, 42.5), (109.6, 46.8), (119.2, 46.8), (119.2, 50.4), (113.0, 50.4), (113.0, 52.3), (111.0, 52.3), (111.0, 50.4), (106.9, 50.4)]),
+    (G3, box(90.4, 40.15, 97.3, 42.2)),
+    (VM, box(73.4, 39.9, 85.4, 42.4)), (VM, box(92.5, 37.0, 95.2, 40.0)), (VM, box(97.1, 37.0, 100.6, 40.0)),
+]
+# rows of vias inside those areas: net, area, pitch
+STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (V12, box(83.2, 50.7, 84.0, 60.0), .9), (V12, box(86.0, 47.4, 88.1, 48.9), .8), (V12, box(83.0, 62.0, 86.6, 65.5), 1.1),
+          (G3, box(107, 48.8, 119, 50.3), 1.3), (G3, box(90.5, 41.2, 97.3, 42.2), .9), (VM, box(73.4, 41.55, 85.4, 42.2), 1.2), (VM, box(92.5, 37.0, 95.2, 39.2), .9), (VM, box(97.1, 37.0, 99.3, 39.2), .9),
+          ("GND", box(73.6, 53.4, 77, 55.7), 1.0), ("GND", box(97.2, 41.2, 99.6, 42.3), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(73.8, 36.2, 85, 37.3), 1.1)]
+PLANES = {"GND": ([(1, 1, W - 1, H - 1)], []), V12: ([(66.5, 43.6, 90.3, 65.8)], []), VM: ([(72.6, 7.5, 88.8, 42.2), (88.8, 7.5, 100.8, 40.4)], []),
+          G3: ([(1, 1, W - 1, H - 1)], [(65.5, 42.6, 91.3, 66.8), (71.6, 6.5, 101.8, 43.2)])}
+POURED = {V12: "C3 C4 C5 D2 C2 U1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 C9 Q1 Q2 TP2"}       # pads inside a copper area
+WIDTH = {"EV_ACT_12V": .8, "+5V": .5, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "+1V8": .25}
+
+
+def main():
+    path = str(HERE / f"{PROJ}.kicad_pcb"); b = pcbnew.LoadBoard(path)
+    if b.GetTracks(): sys.exit("this board already has tracks: run generate_board.py first")
+    code = lambda n: b.FindNet(n).GetNetCode()
+    pads = []                                              # x1 y1 x2 y2 mask net ref number name
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            q = p.GetBoundingBox(); t = pcbnew.ToMM; npth = p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH; g = .1 if npth else 0
+            m = 3 if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH) else 1 if p.IsOnLayer(F) else 0
+            if m: pads.append((t(q.GetLeft()) - OX - g, t(q.GetTop()) - OY - g, t(q.GetRight()) - OX + g, t(q.GetBottom()) - OY + g, m, -1 if npth or not p.GetNetname() else p.GetNetCode(), f.GetReference(), p.GetNumber(), p.GetNetname()))
+    vias, tracks = [], []
+
+    def track(x1, y1, x2, y2, w, layer, net):
+        s = pcbnew.PCB_TRACK(b); s.SetStart(P(x1, y1)); s.SetEnd(P(x2, y2)); s.SetWidth(mm(w)); s.SetLayer(layer); s.SetNetCode(code(net)); b.Add(s); tracks.append((x1, y1, x2, y2, w, layer, net))
+
+    def via(x, y, net):
+        v = pcbnew.PCB_VIA(b); v.SetPosition(P(x, y)); v.SetWidth(mm(VIA)); v.SetDrill(mm(DRILL)); v.SetNetCode(code(net)); b.Add(v); vias.append((x, y, net))
+
+    def zone(net, pts, layers, prio, solid=False):
+        z = pcbnew.ZONE(b); s = pcbnew.LSET()
+        for l in layers: s.AddLayer(l)
+        z.SetLayerSet(s); z.SetNetCode(code(net)); z.SetAssignedPriority(prio); z.SetLocalClearance(mm(.2)); z.SetMinThickness(mm(.2)); z.SetThermalReliefGap(mm(.25)); z.SetThermalReliefSpokeWidth(mm(.35))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if solid else pcbnew.ZONE_CONNECTION_THERMAL); z.SetZoneName(f"{net} area"); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        o = z.Outline(); o.NewOutline()
+        for x, y in pts: q = P(x, y); o.Append(q.x, q.y)
+        b.Add(z)
+
+    def free(x, y, net):
+        r = VIA / 2
+        for x1, y1, x2, y2, m, n, *_ in pads:
+            if math.hypot(max(x1 - x, 0, x - x2), max(y1 - y, 0, y - y2)) < r + (.05 if n == code(net) else .2): return False
+        return all(math.hypot(x - a, y - c) > .78 for a, c, _ in vias) and all(math.hypot(x - hx, y - hy) > KEEP / 2 + r for _, hx, hy, d in HOLES if d == 4.3)
+
+    for i, (net, pts) in enumerate(POURS): zone(net, pts, [F], 20 + i, True)
+    edge = box(.5, .5, W - .5, H - .5)
+    zone("GND", edge, [I1], 0); zone("GND", edge, [F, B], 0); zone(G3, edge, [I2], 0)
+    zone(V12, box(66, 43.1, 90.8, 66.3), [I2], 5, True)
+    zone(VM, [(72.1, 7), (101.3, 7), (101.3, 40.9), (89.3, 40.9), (89.3, 42.7), (72.1, 42.7)], [I2], 6, True)
+    # 12 V from the M67 lead to the fuse, on the back, under the connector
+    track(58.8, 69.5, 58.8, 72.6, .75, F, "+12V_IN")
+    for x, y in ((58.8, 70.8), (58.8, 71.7), (58.8, 72.6)): via(x, y, "+12V_IN")
+    for a, c in zip([(58.8, 70.8), (58.8, 72.2), (71.0, 72.2), (72.2, 71.0)], [(58.8, 72.2), (71.0, 72.2), (72.2, 71.0), (72.2, 63.6)]): track(*a, *c, 1.5, B, "+12V_IN")
+    for x in (91.4, 92.6):                                 # under the exposed pad of the buck converter
+        for y in (47.8, 49.0, 50.2): via(x, y, "GND")
+    for net, a, pitch in STITCH:
+        (x1, y1), (x2, y2) = a[0], a[2]; y = y1 + .35; n = len(vias)
+        while y <= y2 - .25:
+            x = x1 + .35
+            while x <= x2 - .3:
+                if free(x, y, net): via(round(x, 1), round(y, 1), net)
+                x += pitch
+            y += pitch
+        print(f"{len(vias) - n:3d} vias  {net} {a[0]}")
+
+    # input of the maze router
+    u = lambda v: f"{v * 10:.2f}"; out = [f"{round(W * 10) + 1} {round(H * 10) + 1} {CL * 10} {VIA * 5}"]; names = []
+    for p in pads:
+        g = .06 if p[6] == "U1" else 0                     # this footprint asks for 0.2 mm around its pads
+        out.append(f"R {u(p[0] - g)} {u(p[1] - g)} {u(p[2] + g)} {u(p[3] + g)} {p[4]} {p[5]}")
+    for f in b.GetFootprints():
+        for z in f.Zones():
+            if z.GetIsRuleArea() and z.GetDoNotAllowTracks() and f.GetReference() != "U3":
+                q = z.GetBoundingBox(); t = pcbnew.ToMM; out.append(f"R {u(t(q.GetLeft()) - OX + .1)} {u(t(q.GetTop()) - OY + .1)} {u(t(q.GetRight()) - OX - .1)} {u(t(q.GetBottom()) - OY - .1)} 1 -1")
+    for _, x, y, d in HOLES: out.append(f"K {u(x)} {u(y)} {u(KEEP / 2 if d == 4.3 else d / 2 + .6)}")
+    j3 = [p for p in pads if p[6] == "J3" and abs(p[2] - p[0] - 2.4) < .05]
+    for p in j3: out.append(f"K {u((p[0] + p[2]) / 2)} {u((p[1] + p[3]) / 2)} 28")      # screws of the modem card
+    for x, y, n in vias: out.append(f"R {u(x - .27)} {u(y - .27)} {u(x + .27)} {u(y + .27)} 3 {code(n)}")
+    for x1, y1, x2, y2, w, l, n in tracks:
+        k = max(1, int(math.hypot(x2 - x1, y2 - y1) / .3))
+        for i in range(k + 1): x, y = x1 + (x2 - x1) * i / k, y1 + (y2 - y1) * i / k; out.append(f"R {u(x - w / 2)} {u(y - w / 2)} {u(x + w / 2)} {u(y + w / 2)} {1 if l == F else 2} {code(n)}")
+    u3 = [p for p in pads if p[6] == "U3"]; ax = max(p[2] for p in u3 if p[7] in ("1", "40")) + .3
+    out.append(f"R {u(ax)} {u(24)} {u(W)} {u(69)} 3 -1")                                # antenna of the ESP32
+    for x1, y1, x2, y2 in [(79.6, 48, 90, 65.7), (67.4, 58.2, 82.4, 65.6), (93.6, 42.5, 103.5, 50.3), (106.9, 42.5, 119.2, 50.4), (73.4, 39.9, 85.4, 42.2), (90.4, 37, 100.6, 42.2)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 1")
+    for n, (inc, exc) in PLANES.items():
+        for k, l in (("P", inc), ("X", exc)):
+            for r in l: out.append(f"{k} {code(n)} " + " ".join(u(v) for v in r))
+    nets = {}
+    for p in pads:
+        if p[5] > 0: nets.setdefault(p[8], []).append(p)
+    conns = []
+    for n, ps in nets.items():
+        rec = lambda p: f"{u(p[0])} {u(p[1])} {u(p[2])} {u(p[3])} {p[4]}"
+        if n in PLANES:
+            for p in ps:
+                if p[4] == 3 or p[6] in POURED.get(n, "").split() or (p[6], p[7]) in (("U1", "9"), ("U3", "41")): continue
+                side = min(p[2] - p[0], p[3] - p[1]); area = (p[2] - p[0]) * (p[3] - p[1]); w = .2 if side < .45 else .3 if side < .8 else .5
+                if n == V12 and p[6] == "U6": w = .6
+                for _ in range(4 if area > 6 else 2 if p[6] in ("J3", "J1") and n in (VM, "GND") and p[6] == "J1" or n == VM and p[6] == "J3" or area > 1.8 else 1): conns.append((side, f"V {code(n)} {u(w)} {rec(p)}", n, w, p[6] + "." + p[7]))
+        elif n not in ("+12V_IN",) and len(ps) > 1 and not n.startswith("unconnected"):
+            skip = {"BUCK_SW": ("D3", "L1"), "+12V_F": ("D1", "D2")}.get(n, ()); ps = [p for p in ps if p[6] not in skip]; w = WIDTH.get(n, .2)
+            ps.sort(key=lambda p: (p[0], p[1])); d = math.hypot(ps[0][0] - ps[-1][0], ps[0][1] - ps[-1][1])
+            conns.append((10 + d, f"C {code(n)} {u(w)} {len(ps)} " + " ".join(rec(p) for p in ps), n, w, "all"))
+    conns.sort(key=lambda c: c[0]); out += [c[1] for c in conns]
+    with tempfile.TemporaryDirectory() as t:
+        exe = f"{t}/maze"; subprocess.run(["g++", "-O2", "-std=c++20", "-o", exe, str(HERE / "maze.cpp")], check=True)
+        res = subprocess.run([exe], input="\n".join(out), text=True, stdout=subprocess.PIPE, check=True).stdout
+    fail = []
+    for line in res.splitlines():
+        k, i, *v = line.split(); c = conns[int(i)]; v = [int(x) for x in v]
+        if k == "F": fail.append(f"{c[2]} {c[4]}")
+        elif k == "T": track(v[1] / 10, v[2] / 10, v[3] / 10, v[4] / 10, c[3], (F, B)[v[0]], c[2])
+        else: via(v[0] / 10, v[1] / 10, c[2])
+    print(len(conns), "connections,", len(fail), "not routed:", fail)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(path, b)
+
+
+if __name__ == "__main__":
+    main()
