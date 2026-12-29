@@ -80,7 +80,9 @@ Module fit for Canada `[VERIFIED: SIMCom band lists]`:
 
 - **SIM7600G-H (global Cat-4)**: B1/2/3/4/5/7/8/12/13/18/19/20/25/26/28/66 plus TDD
   34/38/39/40/41, integrated GNSS. **No B71** (600 MHz), weaker in some rural areas.
-- **SIM7600NA-H (North America)**: adds **B71** and B14.
+- **SIM7600NA-H (North America)**: B2/4/5/12/13/14/25/26/66/71 plus TDD 41. It adds
+  **B71** and B14 but **loses B7** (2600 MHz), which Canadian carriers use
+  `[TO CONFIRM: distributor listing; check the datasheet of the mini PCIe variant]`.
 - **A7670G (global Cat-1)**: same LTE-FDD bands as the SIM7600G-H, no B71. Use the
   **`-G`** variant; `-E`/`-SA` are Europe/LATAM band sets.
 
@@ -88,7 +90,8 @@ Builders elsewhere: substitute the regional variant.
 
 ### Open questions on the modem
 
-- **B71**: SIM7600G-H or SIM7600NA-H `[decision: coverage, availability as a mini
+- **B71 or B7**: SIM7600NA-H has B71 but not B7, SIM7600G-H the reverse
+  `[decision: coverage, availability as a mini
   PCIe card]`.
 - **Standby**: the datasheet's 4.6 mA at 3.3 V is about **1.6 mA from the 12 V
   battery**, assuming an 80 % efficient converter at that load. The < 5 mA target is
@@ -136,7 +139,7 @@ replace with a standalone LTE antenna]`.
 ## To verify
 
 - [x] Canadian LTE bands identified `[VERIFIED: carrier band lists + SIMCom]`
-- [ ] SIM7600G-H or SIM7600NA-H (B71) `[decision]`
+- [ ] SIM7600G-H (B7) or SIM7600NA-H (B71) `[decision]`
 - [ ] Bell/Telus/Rogers plan accepts the modem and inbound SMS `[TO CONFIRM]`
 - [ ] M67 connector test fit in the harness and in the case `[TO MEASURE]`
 - [ ] Real standby consumption of the chosen modem `[TO MEASURE]`
