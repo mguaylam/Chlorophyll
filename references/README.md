@@ -42,7 +42,7 @@ repository.
 | Resource | Link | Notes |
 |---|---|---|
 | ESP32-S3-WROOM-1 | https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf | MCU module |
-| Quectel EG915Q-NA Mini PCIe, hardware design | https://manuals.plus/quectel/eg915q-na-mini-pcle-manual | LTE modem chosen (copy of the manual; the original needs a Quectel account) |
+| Quectel EG915Q-NA Mini PCIe, hardware design | https://www.quectel.com/product/lte-cat-1-bis-eg915q-na-mini-pcie/ | LTE modem chosen. V1.2, also covers the EG916Q-GL; needs a Quectel account, like the 3D model ([copy of the manual](https://manuals.plus/quectel/eg915q-na-mini-pcle-manual)) |
 | Quectel EG915Q series, specification V1.6 | https://quectel.com/content/uploads/2024/03/Quectel_EG915Q_Series_LTE_Standard_Specification_V1.6.pdf | Bands, certifications |
 | Quectel EG2x-GL Mini PCIe, hardware design V1.1 | https://www.quectel.com/content/uploads/2025/04/Quectel_EG2x-GL_Mini_PCIe_Hardware_Design_V1.1.pdf | Spare modem EG25-GL, card dimensions |
 | Quectel product brochure V8.6 (2026) | https://www.quectel.com/content/uploads/2026/05/Quectel_Product_Brochure_V8.6.pdf | Carrier approvals, currents |

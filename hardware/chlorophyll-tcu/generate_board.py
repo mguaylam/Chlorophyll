@@ -36,7 +36,7 @@ PLACE = {
     # modem switch and bulk capacitors
     "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "R9": (104.2, 37.2, 0), "R10": (104.2, 39.0, 0),
     "Q3": (108.2, 38.0, 0), "R11": (104.2, 35.4, 0),
-    "C23": (74.8, 39.4, 90), "C24": (77.8, 39.4, 90), "C25": (80.8, 39.4, 90), "C26": (83.8, 39.4, 90),
+    "C23": (74.8, 39.4, 90), "C24": (77.8, 39.4, 90), "C25": (80.8, 39.4, 90), "C26": (83.8, 39.4, 90), "C38": (78.5, 45.2, 0),
     "C27": (86.4, 32.0, 90), "C28": (86.4, 9.2, 90), "C29": (88.4, 32.0, 90),
     # CAN
     "D10": (65.3, 57.6, 90), "R16": (62.6, 54.6, 90), "R17": (64.4, 53.6, 90),
@@ -66,7 +66,7 @@ PLACE = {
 }
 # part heights above the board, mm: maximum values from datasheets or body codes
 HEIGHT = {"D_SMB": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
-          "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "C_0805_2012Metric": 1.45,
+          "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "CP_EIA-7343-31_Kemet-D": 3.0, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
           "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
 # name, x1, y1, x2, y2, highest part allowed (estimates from the case photos and the modem drawing)

@@ -1,7 +1,7 @@
 # LTE modem: choice and first tests
 
-**Chosen card (2026-12-30): Quectel EG915Q-NA Mini PCIe**, LTE Cat 1 bis. Spare choice with the same pins:
-Quectel EG25-GL Mini PCIe. Nothing has been bought or measured yet.
+**Chosen card (2026-12-30): Quectel EG915Q-NA Mini PCIe**, LTE Cat 1 bis. Spare choices with the same pins:
+Quectel EG25-GL and EG916Q-GL Mini PCIe. Nothing has been bought or measured yet.
 
 ## Why this one
 
@@ -33,6 +33,14 @@ a command by up to 80 s. For an answer in seconds it uses about as much as the E
 | Telus and Bell | Listed by the 2026 brochure for the EG915Q family, without the version `[TO CONFIRM]` |
 | Rogers | Not listed `[TO CONFIRM]` |
 | Sleeps with a connection open, and data wakes the microcontroller | Reported by one user of an EG915 of unknown version ([14166](https://forums.quectel.com/t/14166)) `[TO MEASURE]` |
+
+Checked again on 2026-12-30 against the official hardware design V1.2: every pin the board uses matches.
+
+- The EG916Q-GL has the same pin table, in the same document `[VERIFIED: V1.2, table 5]`.
+- Quectel asks for at least **470 µF, low ESR**, on the 3.3 V input (V1.2, 3.4). C38 does it: Panasonic `6TPE470MI`,
+  polymer, 18 mΩ. The 347 µF of ceramic stay next to it; ceramic alone loses capacity under voltage. The highest average current is 780 mA.
+- Table 23 gives 1.8 V logic levels without naming the pins, while the UART section says 3.3 V twice
+  `[TO MEASURE: level of TXD on the card, before connecting it]`.
 
 Known problems, on its sister the EG916Q-GL:
 

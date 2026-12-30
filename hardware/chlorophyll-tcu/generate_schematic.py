@@ -99,6 +99,7 @@ P = {
     "10u": cap("10u 25V", "C15850", "0805"), "4u7_50": cap("4.7u 50V", "C29823", "1206"), "10u_50": cap("10u 50V", "C13585", "1206"),
     "47u": cap("47u 10V", "C96123", "1206"),
     "100u": cap("100u 6.3V", "C15008", "1206"),
+    "470u": ("Device", "C_Polarized", "470u 6.3V 18m", "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", "C402828"),      # Panasonic 6TPE470MI, polymer
     "PTC": ("Device", "Polyfuse", "2A hold 30V", "Fuse:Fuse_1812_4532Metric", "C5188720"),
     "TVS": ("Device", "D_TVS", "SMBJ24CA", "Diode_SMD:D_SMB", "C19077579"),
     "SS36": ("Device", "D_Schottky", "SS36", "Diode_SMD:D_SMA", "C7420367"),
@@ -203,12 +204,14 @@ sheet("modem", "LTE modem and SIM", [
     "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself.",
     "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms.",
     "R42: pull-up of the SIM data line, as in Quectel's reference circuit. Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
-    "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm."])
+    "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm.",
+    "C38: 470 uF low ESR, as Quectel asks. The ceramic capacitors alone are 347 uF nominal, less at 3.3 V."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
 part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 39, 41, 52)},
     1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 11: "M_RXD", 13: "M_TXD", 17: "MODEM_RI", 31: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
 row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("-", "C"),
     ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
+two("modem", "470u", "+3V3_MODEM", "GND", 115, 17, ref="C38")
 # resistors in series: they limit the current if a pin of the ESP32 is left high while the modem is off
 row("modem", 62, [("120R", "MODEM_RXD_MCU", "M_RXD"), ("120R", "MODEM_DTR", "M_DTR"), ("120R", "M_TXD", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
     ("100k", "MODEM_RST", "GND"), ("100n", "M_PERST_N", "GND"), ("22R", "M_SIM_IO", "SIM_IO"), ("22R", "M_SIM_CLK", "SIM_CLK"), ("22R", "M_SIM_RST", "SIM_RST"), ("100n", "SIM_VDD", "GND")], x0=62)

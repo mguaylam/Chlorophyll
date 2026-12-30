@@ -6,6 +6,7 @@ Comment,Designator,Footprint,LCSC,Qty,Fitted by
 1u 50V,"C17,C29",C_0603_1608Metric,C15849,2,factory
 10u 50V,"C2,C3,C4,C37",C_1206_3216Metric,C13585,4,factory
 100u 6.3V,"C23,C24,C25",C_1206_3216Metric,C15008,3,factory
+470u 6.3V 18m,C38,CP_EIA-7343-31_Kemet-D,C402828,1,factory
 47u 10V,"C7,C8,C9,C26",C_1206_3216Metric,C96123,4,factory
 SMBJ24CA,D1,D_SMB,C19077579,1,factory
 H24VNT2B,D10,SOT-23,C20615827,1,factory
