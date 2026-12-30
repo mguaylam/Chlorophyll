@@ -15,7 +15,7 @@ red,D4,LED_0603_1608Metric,C2286,1,factory
 2A hold 30V,F1,Fuse_1812_4532Metric,C5188720,1,hand
 GT25H2-40DP-2.2H(10),J1,Hirose_GT25H2-40DP-2.2H,,1,hand
 GT17HN-16DP-2H(56),J2,Hirose_GT17HN-16DP-2H,,1,hand
-1775838-2 mini PCIe,J3,MiniPCIe_TE_1775838-2_FullCard,C91936,1,hand
+1775838-2 mini PCIe,J3,MiniPCIe_TE_1775838-2_FullCard,C91936,1,factory
 PROG,J4,PinHeader_1x06_P2.54mm_Vertical,,1,hand
 NSIM-2-C nano SIM,J5,nanoSIM_Hinged_CUI_NSIM-2-C,C29799059,1,hand
 U.FL,J6,U.FL_Hirose_U.FL-R-SMT-1_Vertical,C88374,1,hand

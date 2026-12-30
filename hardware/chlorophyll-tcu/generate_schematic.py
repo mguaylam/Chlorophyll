@@ -126,7 +126,7 @@ P = {
 }
 
 # Carries a JLCPCB "extended" fee (about C$4.44 per type) and is easy enough to solder by hand
-HAND = {"ESP", "MPCIE", "SIM", "UFL", "L10", "PTC", "100u_50", "NUP"}
+HAND = {"ESP", "SIM", "UFL", "L10", "PTC", "100u_50", "NUP"}
 
 SHEETS = {}
 def sheet(name, title, notes): SHEETS[name] = dict(title=title, notes=notes, parts=[])

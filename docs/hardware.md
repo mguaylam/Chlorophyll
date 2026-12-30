@@ -37,8 +37,8 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 
 | Who | What |
 |---|---|
-| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, most protections |
-| By hand | M67, M68, M113, ESP32-S3 module, mini PCIe socket, SIM holder, U.FL, and a few power parts |
+| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, most protections, mini PCIe socket |
+| By hand | M67, M68, M113, ESP32-S3 module, SIM holder, U.FL, and a few power parts |
 | Plugged in | LTE modem card and its antennas |
 
 - **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds
