@@ -9,7 +9,7 @@ when a message arrives. If it fails, the same board still works with periodic ch
 
 | Point | State |
 |---|---|
-| Asleep, the card still receives TCP and UDP | `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`, but SIMCom's sleep notes only list calls and SMS |
+| Asleep, the card still receives TCP and UDP | `[VERIFIED: SIMCom PCIE V1.03, 5.3.3 and SIM7600 V1.09, 5.3.2]`, but the SIM7600G-H manual V1.07 and SIMCom's sleep note only list paging, calls and SMS |
 | 4.6 mA asleep on LTE, 17.5 mA awake and idle, at 3.3 V | `[VERIFIED: SIMCom PCIE V1.03]`, without mention of an open connection |
 | Built-in MQTT client: TLS up to 1.2, several topics, keepalive sent by the modem | `[VERIFIED: SIMCom MQTT manual V1.01, AT manual V3.00]` |
 | RI pulses on any message of the modem once `AT+CFGRI=1` is set (off by default) | `[VERIFIED: AT manual V3.00]` |
@@ -18,9 +18,17 @@ when a message arrives. If it fails, the same board still works with periodic ch
 | Time before the carrier drops a silent connection | Not published in Canada `[TO MEASURE]` |
 
 **Main risk:** the card ties the modem's USB supply to its own supply, so it cannot be cut.
-SIMCom's sleep note asks to cut it when the USB host cannot suspend. A LilyGO board with the
-same connection stayed at 20 to 25 mA until its owner removed one part. If the card behaves
-that way, standby goes over the 5 mA target.
+SIMCom's sleep note asks to cut it when the USB host cannot suspend. LilyGO's T-SIM7600
+board has the same connection (schematic V1.3: USB_VBUS to the modem supply through bead
+8FB2), and two owners report about 20 mA asleep
+([13](https://github.com/Xinyuan-LilyGO/T-SIM7600X/issues/13),
+[142](https://github.com/Xinyuan-LilyGO/T-SIM7600X/issues/142)). In the first case, removing
+one part shown by LilyGO brought the current down as expected. **Expect the same on our card**:
+standby would then go over the 5 mA target, unless the equivalent part is removed from the card.
+
+**Do not trust the signs of sleep.** The modem can stop answering and turn NETLIGHT off while it
+still draws 20 mA: NETLIGHT ignores the USB state (SIMCom sleep note V3.00, chapter 6). Only the
+current meter tells.
 
 ## Equipment
 
@@ -40,6 +48,7 @@ current of the PCIE card.
 Stop at the first failure: each step depends on the one before.
 
 1. **Sleep, no connection.** USB lines open, `AT+CSCLK=1`, DTR high. Pass: 6 mA or less at 3.3 V.
+   If it stays near 20 mA: try `AT+CUSBADB=0`, then find and remove the part that feeds USB_VBUS on the card, and repeat.
 2. **Sleep, connection open.** Once with the modem's MQTT client subscribed to `cmd`, once with
    a plain TCP connection. Average over 30 min or more. Pass: 8 mA or less at 3.3 V.
 3. **Wake-up.** `AT+CFGRI=1`. Publish after 1, 5, 30, 60 and 120 min of silence; record RI, WAKE#
