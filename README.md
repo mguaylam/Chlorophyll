@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-wordmark-dark.svg">
-    <img src="docs/images/logo-wordmark-light.svg" alt="Chlorophyll" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/logo-dark.svg">
+    <img src="brand/svg/logo-light.svg" alt="Chlorophyll" width="520">
   </picture>
 </p>
 
@@ -95,6 +95,7 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 | [tcu-board.md](docs/tcu-board.md) | Original board: parts, dimensions, open measurements |
 | [firmware-findings.md](docs/firmware-findings.md) | What the firmware dump reveals (strings + decompilation log) |
 | [reverse-engineering.md](docs/reverse-engineering.md) | Methodology and credits |
+| [brand/](brand/README.md) | Logo, colours and typeface, ready to reuse |
 
 **Epistemic stance**: every technical claim in this documentation carries a
 status marker — `[VERIFIED: source]`, `[TO CONFIRM: source]`, `[TO MEASURE]`
