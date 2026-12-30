@@ -30,6 +30,19 @@ standby would then go over the 5 mA target, unless the equivalent part is remove
 still draws 20 mA: NETLIGHT ignores the USB state (SIMCom sleep note V3.00, chapter 6). Only the
 current meter tells.
 
+## Second candidate: Quectel EG25-GL Mini PCIe
+
+| Point | State |
+|---|---|
+| Asleep, still receives TCP and UDP | `[VERIFIED: Quectel EG2x-GL Mini PCIe V1.1, 3.4]` |
+| About 4.6 mA asleep on LTE (0.64 s paging) | `[VERIFIED: same manual]`, but measured with the USB host suspended |
+| Sleeps with USB unplugged | Reported for the older EC25 Mini PCIe ([7536](https://forums.quectel.com/t/7536)) `[TO MEASURE]` |
+| Sleeps with a TCP connection open, and data wakes the microcontroller | Reported for a Quectel EG915, through its TX line and not RI ([14166](https://forums.quectel.com/t/14166)) `[TO MEASURE]` |
+| Certified in Canada (IC), PTCRB, approved by Telus | `[VERIFIED: Quectel specification V1.3]` |
+
+It does **not** fit the present board: UART on pins 11 and 13, RI on 17, DTR on 31, all at 3.3 V.
+The same steps apply, with `AT+QSCLK=1` and `AT+QCFG="risignaltype","physical"`.
+
 ## Equipment
 
 | Item | Approximate price, US$ |
