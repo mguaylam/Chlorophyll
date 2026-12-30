@@ -2,7 +2,7 @@
 
 ![3D view of the draft circuit board: vehicle connectors at the front, LTE modem card and ESP32-S3 at the back](docs/images/board-3d.png)
 
-*Computer rendering of the draft board (rev A). It has not been built yet. The modem card is drawn as a simple shape.*
+*Computer rendering of the draft board (rev A). It has not been built yet.*
 
 **Status: very early / WIP — nothing works yet. Documentation under verification.**
 
@@ -14,8 +14,9 @@ with LTE and the backend with self-hosted, open software.
 
 Goal: a home-built TCU with remote climate, charging and battery status over LTE, while
 remaining compatible with the original navigation unit. The car is
-reached through **MQTT** ([docs/mqtt.md](docs/mqtt.md)), and the navigation unit's online
-services through an **HTTPS gateway** ([docs/radio-gateway.md](docs/radio-gateway.md)).
+reached through **MQTT** ([docs/mqtt.md](docs/mqtt.md)), even parked: the modem stays connected and
+wakes the TCU when a command arrives ([docs/cellular-wake.md](docs/cellular-wake.md)). The navigation unit's online
+services go through an **HTTPS gateway** ([docs/radio-gateway.md](docs/radio-gateway.md)).
 
 ## Target architecture
 
@@ -25,7 +26,7 @@ flowchart TB
         BAT["12 V battery"]
         NAV["Navigation unit"]
         ECU["Vehicle computers<br/>VCM, HVBAT, OBC"]
-        TCU["Chlorophyll<br/>ESP32-S3 + LTE modem"]
+        TCU["Chlorophyll<br/>ESP32-S3 + LTE modem<br/>EG916Q-GL"]
     end
     SRV["MQTT broker"]
     OCW["OpenCARWINGS<br/>and other sites"]
@@ -69,7 +70,8 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 |---|---|
 | [architecture.md](docs/architecture.md) | System overview |
 | [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, waking the parked car |
-| [modem.md](docs/modem.md) | LTE modem: why the Quectel EG915Q-NA, where to buy it, tests on the first board |
+| [cellular-wake.md](docs/cellular-wake.md) | **How a message wakes the parked car**: doorbell, states, failures, plan B, updates and recovery |
+| [modem.md](docs/modem.md) | LTE modem: why the Quectel EG916Q-GL, where to buy it, tests on the first board |
 | [radio-gateway.md](docs/radio-gateway.md) | Navigation unit online: CARWINGS and new software over HTTPS |
 | [protocol-server.md](docs/protocol-server.md) | Original TCU ↔ server protocol (port 55230), reference |
 | [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |

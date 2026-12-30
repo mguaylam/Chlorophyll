@@ -1,62 +1,71 @@
 # LTE modem: choice and first tests
 
-**Chosen card (2026-12-30): Quectel EG915Q-NA Mini PCIe**, LTE Cat 1 bis. Spare choices with the same pins:
-Quectel EG25-GL and EG916Q-GL Mini PCIe. Nothing has been bought or measured yet.
+**Chosen card (2026-12-30): Quectel EG916Q-GL Mini PCIe**, LTE Cat 1 bis, worldwide bands, version **with GNSS**.
+Spare choices with the same pins and holes: EG915Q-NA (North America only) and EG25-GL.
+Nothing has been bought or measured yet. How it wakes the car: [cellular-wake.md](cellular-wake.md).
 
 ## Why this one
 
-It is the only card found that stays near the 5 mA standby target **even if it never sleeps**. The design
-([mqtt.md](mqtt.md)) no longer depends on a point that nobody seems to have measured: a modem asleep
-with an MQTT connection open.
+- It stays near the 5 mA standby target **even if it never sleeps**. The bell does not depend on modem sleep, a point
+  that nobody seems to have measured with an MQTT connection open.
+- One card for every region: the same board can serve Leafs in North America, Europe or Japan
+  `[TO CONFIRM: connectors of the cars sold elsewhere]`.
+- It is sold as a plug-in card at a low price. If it disappoints, another card goes in the same socket.
 
 | Card, at 3.3 V | Asleep on LTE | Awake, idle | Remarks |
 |---|---|---|---|
-| **EG915Q-NA** `[VERIFIED: Quectel Mini PCIe hardware design]` | 1.4 to 1.8 mA | **8.1 mA** | Measured with USB disconnected, as on our board |
-| EG25-GL `[VERIFIED: Quectel brochure V8.6]` | 2.4 mA | 22 mA | Must sleep. The hardware design gives 4.6 mA with USB suspended |
-| SIM7600G-H `[VERIFIED: SIMCom PCIE V1.03]` | 4.6 mA | 17.5 mA | Must sleep; two owners of a board wired in a similar way were stuck at about 20 mA ([13](https://github.com/Xinyuan-LilyGO/T-SIM7600X/issues/13), [142](https://github.com/Xinyuan-LilyGO/T-SIM7600X/issues/142)) |
+| **EG916Q-GL** `[VERIFIED: Quectel hardware design V1.2]` | 1.3 to 1.8 mA | **8.7 mA** | Worldwide. Measured with USB disconnected, as on our board |
+| EG915Q-NA `[VERIFIED: same document]` | 1.4 to 1.8 mA | 8.1 mA | North America. Telus and Bell listed for its family |
+| EG25-GL `[VERIFIED: Quectel brochure V8.6]` | 2.4 mA | 22 mA | Worldwide, with 3G and 2G. Lists Telus. Must sleep. The hardware design gives 4.6 mA with USB suspended |
+| SIM7600G-H `[VERIFIED: SIMCom PCIE V1.03]` | 4.6 mA | 17.5 mA | Does not fit this board. Must sleep; two owners of a board wired in a similar way were stuck at about 20 mA ([13](https://github.com/Xinyuan-LilyGO/T-SIM7600X/issues/13), [142](https://github.com/Xinyuan-LilyGO/T-SIM7600X/issues/142)) |
 | Telit LE910Q1 | `[TBD]` | `[TBD]` | About US$29, in stock, more bands. Not chosen: guide not public, UART probably on other pins at 1.8 V, as on the LE910Cx |
 
 **LTE-M** (Quectel BG95, Walter board) was considered. It saves much only when the modem listens less often, which delays
-a command by up to 80 s. For an answer in seconds it uses about as much as the EG915Q-NA.
+a command by up to 80 s. For an answer in seconds it uses about as much as the chosen card.
 
-## What is known about the EG915Q-NA
+## What is known about the EG916Q-GL
 
 | Point | State |
 |---|---|
-| Asleep, still receives TCP and UDP | `[VERIFIED: Quectel Mini PCIe hardware design, 3.3]` |
+| Asleep, still receives TCP and UDP | `[VERIFIED: Quectel hardware design V1.2, 3.1]` |
 | Built-in MQTT and TLS | `[VERIFIED: same document]` |
-| RI and WAKE# pulse low for 120 ms on a message, with `AT+QCFG="risignaltype","physical"` | `[VERIFIED: same document, 3.10]` |
-| Sleep: `AT+QSCLK=1`, DTR high or open, no active USB | `[VERIFIED: same document, 3.4.1]` |
-| LTE bands 2, 4, 5, 12, 13, 66. No 7, no 71 | `[VERIFIED: Quectel specification]` |
-| Certified in Canada (IC) and the USA (FCC), PTCRB | `[VERIFIED: Quectel specification V1.6]` |
-| Verizon, AT&T, T-Mobile | `[VERIFIED: Quectel specification V1.6]` |
-| Telus and Bell | Listed by the 2026 brochure for the EG915Q family, without the version `[TO CONFIRM]` |
-| Rogers | Not listed `[TO CONFIRM]` |
+| RI and WAKE# pulse low for 120 ms on a message, with `AT+QCFG="risignaltype","physical"` | `[VERIFIED: same document, 4.5]` |
+| Sleep: `AT+QSCLK=1`, DTR high or open, no active USB | `[VERIFIED: same document, 3.2]` |
+| Pins: same table as the EG915Q-NA; every pin the board uses matches | `[VERIFIED: same document, table 5]` |
+| LTE bands 1, 2, 3, 4, 5, 7, 8, 12, 13, 18, 19, 20, 25, 26, 28, 66 and 34, 38, 39, 40, 41. No 71 | `[VERIFIED: Quectel specification]` |
+| IC (Canada), FCC, PTCRB, GCF | `[VERIFIED: specification of the bare module]`, card `[TO CONFIRM]` |
+| Verizon, AT&T, T-Mobile | `[VERIFIED: Quectel brochure V8.6]` |
+| **Telus, Bell, Rogers** | **Not listed** `[TO CONFIRM: try the SIM card]` |
 | Sleeps with a connection open, and data wakes the microcontroller | Reported by one user of an EG915 of unknown version ([14166](https://forums.quectel.com/t/14166)) `[TO MEASURE]` |
 
-Checked again on 2026-12-30 against the official hardware design V1.2: every pin the board uses matches.
-
-- The EG916Q-GL has the same pin table, in the same document `[VERIFIED: V1.2, table 5]`.
 - Quectel asks for at least **470 µF, low ESR**, on the 3.3 V input (V1.2, 3.4). C38 does it: Panasonic `6TPE470MI`,
-  polymer, 18 mΩ. The 347 µF of ceramic stay next to it; ceramic alone loses capacity under voltage. The highest average current is 780 mA.
+  polymer, 18 mΩ. The 347 µF of ceramic stay next to it; ceramic alone loses capacity under voltage.
 - Table 23 gives 1.8 V logic levels without naming the pins, while the UART section says 3.3 V twice
   `[TO MEASURE: level of TXD on the card, before connecting it]`.
 
-Known problems, on its sister the EG916Q-GL:
+Known problems:
 
-- TLS failing with error 579, solved by a newer firmware ([55800](https://forums.quectel.com/t/55800)). Ask for a recent one.
-  Otherwise the ESP32 can do the TLS itself.
-- Waking it with DTR reported as unreliable ([52617](https://forums.quectel.com/t/52617)). The firmware must be able to
-  reset the modem (PERST#) or cut its supply; the board allows both.
+| Problem | Way out |
+|---|---|
+| TLS failing with error 579 on firmware `EG916QGLLGR01A05M04`; Quectel answered with a newer one ([55800](https://forums.quectel.com/t/55800)) | Ask for a newer firmware, update it, or let the ESP32 do the TLS ([plan B](cellular-wake.md#plan-b-all-of-mqtt-in-the-esp32)) |
+| Waking it with DTR reported as failing, no published solution ([52617](https://forums.quectel.com/t/52617)) | Leave it awake. The board can also reset it (PERST#) or cut its supply |
 
 ## Buying it
 
-On 2026-12-30 Quectel's own page showed no stock at Future, Mouser, DigiKey, Avnet and SOS electronic.
-[Wivia](https://www.wivia.com/p/productid-661/quectel-eg915q-na-minipcie) (part number
-`EG915QNALG-N03-MN0AA`, price on request) and [YCICT](https://www.ycict.com/eg915q-na-mini-pcie.html)
-($62.18) showed it in stock `[TO CONFIRM: seller reliability, version with GNSS, firmware]`.
+Read on 2026-12-30:
 
-**Have the card in hand before ordering the PCB.**
+| Seller | Card | Price |
+|---|---|---|
+| [HiTech Wireless, AliExpress](https://www.aliexpress.com/item/1005011832310300.html) | EG916Q-GL, choose "MINI PCIE" and "with GNSS" | CA$54.68, shipping to Canada included, before taxes |
+| [Wireless Netware](https://www.shop.wirelessnetware.ca/quectel/596-eg25-gl-mini-pcie-4752224002587.html) (Canada) | EG25-GL, the spare choice | US$95, 165 in stock |
+| [Wivia](https://www.wivia.com/p/productid-661/quectel-eg915q-na-minipcie) | EG915Q-NA, `EG915QNALG-N03-MN0AA` | On request |
+
+- The expected part number is `EG916QGLLG-N03-MN0AA` `[TO CONFIRM: seller]`. `SGNSA` and `SNNSA` are chips to solder: they do not fit.
+- AliExpress sellers are not authorised distributors. Check the model and firmware on arrival (`ATI`, `AT+QGMR`).
+- A **mini PCIe to USB adapter with a SIM slot** (a few dollars) checks the card, the firmware and the SIM card from a computer.
+  It is also the easiest way to load a firmware.
+
+**Have the card in hand, and checked, before ordering the PCB.**
 
 ## Tests on the first board
 
@@ -66,12 +75,12 @@ enough for the currents.
 1. **Network.** The modem registers with the chosen SIM card. Note the firmware version (`AT+QGMR`).
 2. **Awake.** Parked, connected to the broker, sleep off, ESP32 asleep. Expected: about 5 mA at 12 V.
 3. **Asleep.** Same with `AT+QSCLK=1`, over 30 min or more. Expected: about 2.5 mA at 12 V.
-4. **Wake-up.** Publish after 1, 5, 30 and 120 min of silence. Pass: every message in less than 10 s.
+4. **Wake-up.** Publish after 1, 5, 30 and 120 min of silence. Pass: every message in less than 10 s. Do it with sleep off, then on.
 5. **Carrier.** Keepalive of 5, 10 then 15 min, one night each. Pass: no lost connection at 10 min.
 6. **Failures.** 6 h without network, then one week unattended. Pass: it recovers alone.
 
 | If this fails | Then |
 |---|---|
+| 1 | Try the EG915Q-NA or the EG25-GL, same board |
 | 3 | Leave the modem awake |
-| 4 | Check-ins at a fixed interval, about every 10 min |
-| 1 | Try the EG25-GL, same board |
+| 4, with sleep off | Plan B: MQTT in the ESP32. Then check-ins at a fixed interval, about every 10 min |

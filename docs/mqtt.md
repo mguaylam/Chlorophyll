@@ -27,20 +27,12 @@ Home Assistant ── climate_on ──► broker ──► modem: wakes the ESP
                                     └─────► ESP32: reads the command and runs it
 ```
 
-While parked, the modem and the ESP32 sleep. They are **two separate MQTT clients**:
+The modem keeps one MQTT connection open while parked and only rings. The ESP32 then connects as a **second client**, with a
+persistent session, and finds the command waiting in the broker. Wires, states, failures, plan B and updates:
+**[cellular-wake.md](cellular-wake.md)**.
 
-| Client | Role | Account |
-|---|---|---|
-| **Doorbell**: MQTT client built into the modem | Stays connected while asleep, subscribed to `cmd` only. Any message pulls RI and WAKE#, which wakes the ESP32. It cannot filter on the content | May only read `cmd` |
-| **Car**: the ESP32 | Connects when woken, with a **persistent session**: the broker kept its own copy of the command. It decides, acts and publishes | Its own topics |
-
-- The message received by the modem is only a bell. It may be lost while the ESP32 starts:
-  nothing depends on it.
-- The doorbell must **not** subscribe to `#`: the car would wake itself up with its own `state` and `link`.
-- The modem sends its keepalive alone. It does not reconnect alone: it tells the ESP32, which
-  reconnects it, waiting longer after each failure so that a dead server does not drain the battery.
-- **Safety net**: the ESP32 also connects by itself at a fixed interval, in case the bell was
-  missed. Keep it shorter than the usual expiry of a command.
+- The doorbell account may only read `cmd`. It must **not** subscribe to `#`: the car would wake itself up with its own `state` and `link`.
+- **Safety net**: the ESP32 also connects by itself at a fixed interval. Keep it shorter than the usual expiry of a command.
 
 | Situation | Connection |
 |---|---|
@@ -50,18 +42,15 @@ While parked, the modem and the ESP32 sleep. They are **two separate MQTT client
 
 **Neither the doorbell nor a check-in touches the CAN bus.** Only a real command wakes the car.
 
-Expected delay: 1 to 4 s to reach the sleeping modem, then 3 to 7 s for the ESP32 to connect.
+Expected delay: 1 to 4 s to reach the modem, then 3 to 7 s for the ESP32 to connect.
 Both are estimates `[TO MEASURE]`. A connection that died without notice is only seen after up
 to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget).
-
-**Not proven yet**: whether the modem really sleeps while connected. The design does not depend on it: awake,
-the chosen modem should still keep the whole board near 5 mA. See [modem.md](modem.md).
 
 ### Alternatives
 
 | Option | Why it is not the first choice |
 |---|---|
-| Modem holds a plain TCP connection, ESP32 does TLS and MQTT over it (light sleep) | Faster reaction and all keys in the ESP32, but the ESP32 must wake for every keepalive. **Second choice, same board**: test both |
+| All of MQTT and TLS in the ESP32, the modem only holds the TCP connection | The ESP32 must wake for every keepalive. **Plan B, same board** |
 | Modem's MQTT client alone, message passed to the ESP32 | The command is lost if the ESP32 is still starting |
 | Check-ins only | Up to one interval of delay. **Fallback** if the doorbell proves unreliable |
 | SMS as a bell | Needs a plan with SMS |
