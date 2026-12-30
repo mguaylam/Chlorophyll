@@ -24,8 +24,8 @@ POURS = [
     (G3, [(90.4, 40.15), (109.6, 40.15), (109.6, 46.8), (119.2, 46.8), (119.2, 50.4), (113.0, 50.4), (113.0, 52.3), (111.0, 52.3), (111.0, 50.4), (106.9, 50.4), (106.9, 42.2), (90.4, 42.2)]),
     (VM, [(73.4, 39.9), (85.4, 39.9), (85.4, 42.4), (77.0, 42.4), (77.0, 46.7), (73.4, 46.7)]), (VM, box(92.5, 37.0, 95.2, 40.0)), (VM, box(97.1, 37.0, 100.6, 40.0)),
 ]
-# heart of the power areas on the front: no other signal may cut it
-WHOLE = [(VM, 92.7, 37.1, 95.0, 39.1), (V12, 82.8, 50.4, 83.9, 61.5), (V12, 79.8, 62.0, 89.8, 65.5), (V12, 80.2, 47.2, 87.7, 48.0), (V12, 87.0, 48.1, 90.0, 48.7), ("+12V_F", 67.6, 59.7, 82.2, 60.9), (G3, 97.0, 40.4, 109.4, 41.9), (G3, 107.1, 42.0, 109.4, 50.0), ("BUCK_SW", 97.0, 47.0, 103.3, 49.0)]
+# heart of the power areas on the front, and the way of the feedback line: no other signal may cut it
+WHOLE = [("BUCK_FB", 95.6, 51.2, 97.0, 51.9), (VM, 92.7, 37.1, 95.0, 39.1), (V12, 82.8, 50.4, 83.9, 61.5), (V12, 79.8, 62.0, 89.8, 65.5), (V12, 80.2, 47.2, 87.7, 48.0), (V12, 87.0, 48.1, 90.0, 48.7), ("+12V_F", 67.6, 59.7, 82.2, 60.9), (G3, 97.0, 40.4, 109.4, 41.9), (G3, 107.1, 42.0, 109.4, 50.0), ("BUCK_SW", 97.0, 47.0, 103.3, 49.0)]
 VM_BACK = [(75.6, 7), (81.2, 7), (81.2, 37.0), (100.9, 37.0), (100.9, 40.4), (86.0, 40.4), (86.0, 42.7), (72.8, 42.7), (72.8, 39.0), (75.6, 39.0)]      # modem supply on the back
 # rows of vias inside those areas: net, area, pitch
 STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (VM, box(73.4, 41.55, 85.4, 42.2), 1.2), (VM, box(92.5, 37.0, 95.2, 39.2), .9), (VM, box(97.1, 37.0, 99.3, 39.2), .9),
@@ -34,7 +34,7 @@ STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (VM, box(73.4, 41.55, 8
 PLANES = {"GND": ([(1, 1, W - 1, H - 1)], [(74.9, 6.3, 81.9, 43.4), (72.1, 38.3, 86.7, 43.4), (81, 36.3, 101.6, 41.1)]), VM: ([(76.1, 7.5, 80.7, 42.2), (81, 37.5, 100.4, 39.9)], [])}
 POURED = {V12: "C37 C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 C38 Q1 Q2 C14", G3: "L1 C7 C8 Q1 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
 SOLID = "U1 C2 C37 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 C38 D1 D3".split()      # full copper contact with the ground areas: current or heat
-PAIRS = [("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
+PAIRS = [("M_USB_DP", "M_USB_DN"), ("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
 WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5}
 
 
@@ -163,6 +163,9 @@ def main():
             if clear(x, y) and all(math.hypot(x - c, y - d) > r + .3 for c, d, r in screws) and not any(z.Outline().Collide(P(x, y), mm(.55)) for z in areas): via(x, y, "GND")
     print(len(vias) - n, "ground vias added")
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    fills = [z.GetFilledPolysList(l) for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() == "GND" for l in (F, B)]
+    for v in [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]:      # a ground via that no ground area reaches is useless
+        if not any(s.Collide(v.GetPosition(), mm(VIA / 2)) for s in fills): print("removed, alone:", [round(pcbnew.ToMM(c) - 50, 1) for c in v.GetPosition()]); b.Delete(v)
     for z in b.Zones():                                    # a power area cut in two still passes KiCad's checks, through a few vias
         if not z.GetIsRuleArea() and z.GetNetname() != "GND":
             for l in z.GetLayerSet().Seq():

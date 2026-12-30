@@ -1,0 +1,157 @@
+# Waking the parked car over cellular
+
+**Status: chosen architecture (2026-12-30). Nothing is implemented or measured yet.**
+
+This page describes how an MQTT message reaches a parked, sleeping TCU. The messages themselves are in
+[mqtt.md](mqtt.md), the modem in [modem.md](modem.md), the currents in [hardware.md](hardware.md#power-budget).
+
+## The idea
+
+The cellular modem never leaves the network. It holds one MQTT connection open, like a phone waiting for a
+notification. Any message on that connection pulls a wire, and the wire wakes the ESP32.
+
+```mermaid
+sequenceDiagram
+    participant A as App
+    participant B as MQTT broker
+    participant M as Modem EG916Q-GL
+    participant E as ESP32-S3
+    participant C as Car (EV-CAN)
+
+    Note over M: Doorbell connected
+    Note over E: Deep sleep
+    A->>B: publish climate_on on cmd
+    B->>M: message (doorbell client)
+    M->>E: RI and WAKE# low for 120 ms
+    Note over E: Wakes up
+    E->>B: connects through the modem, own client, persistent session
+    B->>E: climate_on, kept by the broker
+    E->>B: result: received
+    E->>C: wakes the car, sends the command
+    C->>E: climate is on
+    E->>B: result: confirmed, state
+    Note over E: Back to deep sleep
+```
+
+The sender only publishes the command. It never needs to know whether the car sleeps. No SMS, no logic in the broker.
+
+## Who does what
+
+There are **two MQTT clients**, and both use the same modem and SIM card.
+
+| | Doorbell | Car |
+|---|---|---|
+| MQTT and TLS run in | the modem | the ESP32 |
+| Path through the modem | its built-in MQTT client | a plain TCP connection; the modem only carries encrypted bytes |
+| Connected | all the time while parked | only when awake |
+| Subscribed to | `cmd` | `cmd` |
+| Broker session | clean | persistent: QoS 1 commands wait for it |
+| What a message does | rings, nothing more | is stored, acknowledged and run |
+| Secrets it holds | an account that can only read `cmd` | the car's own account |
+
+A bell that is lost, repeated or early does no harm: the command is waiting in the broker for the second client.
+
+## What stays on while parked
+
+| Part | State | Wakes up on |
+|---|---|---|
+| Modem | Registered on LTE, connected to the broker. **Awake** (8.7 mA at 3.3 V) or asleep (1.8 mA) `[VERIFIED: Quectel hardware design V1.2]` | Network paging, or DTR low |
+| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, CAN, ACC, IGN, timer |
+| CAN transceiver | Standby, still listening | Any traffic on the bus |
+
+**Start with the modem awake.** The bell then depends on nothing unproven: about 5 mA for the whole board at 12 V
+(estimate). Modem sleep is an optimisation, turned on only after the
+[tests](modem.md#tests-on-the-first-board) pass, because one owner could not wake this model with DTR
+([52617](https://forums.quectel.com/t/52617)).
+
+## Wires between the modem and the ESP32
+
+| Signal | Card pin | ESP32 | Use |
+|---|---|---|---|
+| RI | 17 | GPIO11 | Bell, 120 ms low pulse |
+| WAKE# | 1 | GPIO9 | Same bell, second path |
+| TXD / RXD | 13 / 11 | GPIO18 / GPIO17 | Commands and data, 3.3 V |
+| DTR | 31 | GPIO12 | Low: wakes the modem |
+| PERST# | 22 | GPIO13, through Q6 | Hardware reset |
+| 3.3 V supply | 2, 39, 41, 52 | GPIO10, through Q3, Q1 and Q2 | Cuts the modem completely |
+
+RI and WAKE# pulse only after `AT+QCFG="risignaltype","physical"` `[VERIFIED: Quectel hardware design V1.2]`.
+
+## Life of a parked TCU
+
+```mermaid
+stateDiagram-v2
+    [*] --> Online: car on or charging
+    Online --> Parked: car asleep, state published, doorbell connected
+    Parked --> Awake: bell, check-in timer, CAN, ACC or IGN
+    Awake --> Parked: queue empty
+    Awake --> Online: car on or charging
+    Awake --> Saving: 12 V low, long parking or no network
+    Saving --> Awake: check-in timer, CAN, ACC or IGN
+```
+
+- **Online**: the ESP32 client stays connected, commands are immediate. No doorbell.
+- **Parked**: only the doorbell is connected. The modem sends its own keepalive, about every 10 min `[TO MEASURE: carrier]`.
+- **Awake**: the ESP32 connects, empties its queue, runs the commands, checks that the doorbell is still
+  connected, then sleeps.
+- **Saving**: modem supply cut. The TCU is only reachable at its check-ins, announced in `link`.
+
+Before each deep sleep, in this order: publish `state` and `link`, confirm that the doorbell is connected and subscribed,
+check that RI and WAKE# are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
+
+## When something fails
+
+| Failure | What covers it |
+|---|---|
+| Bell missed | Check-in about every 15 min: the command waited in the broker |
+| Doorbell disconnected, and the modem knows it | It tells the ESP32, which reconnects it, waiting longer after each failure |
+| Connection dead, nobody knows | Seen at the next keepalive or check-in |
+| Modem does not answer | DTR low, then PERST#, then supply cut for some seconds |
+| Modem TLS broken (error 579 on old firmware) | Update the modem, or use plan B below |
+| Broker down | Longer and longer waits, so the 12 V battery is not drained |
+| ESP32 firmware stuck | Hardware watchdog |
+| Failed update | See [Updates and recovery](#updates-and-recovery) |
+
+## Plan B: all of MQTT in the ESP32
+
+If the modem's own MQTT or TLS client proves unreliable, the ESP32 can do **everything**: MQTT, TLS and the keys. The
+modem is then only a radio that holds one TCP connection. One client instead of two, on the same board: only firmware changes.
+
+| | Doorbell (first choice) | Plan B |
+|---|---|---|
+| ESP32 while parked | Deep sleep | Light sleep: the TLS session must stay in memory |
+| Keepalive | Sent by the modem alone | ESP32 wakes for each one |
+| Delay after the message arrives | A new connection, 3 to 7 s (estimate) | Almost none |
+| Extra current | None | About 0.1 to 0.2 mA at 12 V (estimate) |
+| Depends on the modem's MQTT and TLS | Yes | **No** |
+
+Both are to be tried on the first board `[TO MEASURE]`.
+
+## Updates and recovery
+
+| What | Normal way | Emergency way |
+|---|---|---|
+| **ESP32** | Wi-Fi or LTE, signed images, two slots with return to the previous one | Header **J4**: serial port, EN and IO0. The chip's boot loader is in ROM, so this works even with an empty or broken flash |
+| **Modem** | Difference package from Quectel (DFOTA): the ESP32 receives it over Wi-Fi and passes it on through the serial port, or the modem downloads it over LTE | USB, on holes **J8**, or on a mini PCIe to USB adapter after removing the card |
+
+About the modem:
+
+- **The modem has no Wi-Fi link of its own.** "Over Wi-Fi" means that the ESP32 receives the file. Quectel's guide for this family
+  describes loading a package from the host with `AT+QFOTADL` `[TO CONFIRM: read in extracts only, and test on the card]`.
+- Quectel makes a package for **one exact pair** of old and new versions, on request to its support. There is no public
+  download page known to us.
+- Its guide warns that a failed update may not be recoverable. The ESP32 must check the package, the starting version
+  (`AT+QGMR`) and the 12 V voltage first, and never cut the supply during the update. Do it rarely, and next to the car.
+- A complete image is loaded over USB, from a computer. The ESP32 cannot do that on this board.
+- **Limit**: the module's forced download pin (`USB_BOOT`) is not on the mini PCIe connector
+  `[VERIFIED: hardware design V1.2, table 5]`. If the modem no longer starts far enough to be seen on USB, replace the card.
+
+**J8**, five holes left empty next to the socket, reachable with the card in place:
+
+| J8 | Signal | Level |
+|---|---|---|
+| 1 | GND | |
+| 2 / 3 | USB D− / D+ | USB |
+| 4 / 5 | Modem debug TX / RX | **1.8 V only: 3.3 V may damage the modem** |
+
+Do not connect the 5 V of a USB cable: the board feeds the modem from its own 12 V input, and the ESP32 must be running to switch it on.

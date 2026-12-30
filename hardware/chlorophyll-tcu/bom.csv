@@ -20,6 +20,7 @@ PROG,J4,PinHeader_1x06_P2.54mm_Vertical,,1,hand
 NSIM-2-C nano SIM,J5,nanoSIM_Hinged_CUI_NSIM-2-C,C29799059,1,factory
 U.FL,J6,U.FL_Hirose_U.FL-R-SMT-1_Vertical,C88374,1,factory
 GT16C-1P-DS,J7,Hirose_GT16C-1P-DS,,1,hand
+MODEM RECOVERY,J8,PinHeader_1x05_P2.54mm_Vertical,,1,not fitted
 open,JP1,SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm,,1,-
 10u 3.3A,L1,L_Sunlord_SWPA8040S,C37429,1,factory
 AO3401A,"Q1,Q2",SOT-23,C15127,2,factory

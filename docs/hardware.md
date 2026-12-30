@@ -15,7 +15,7 @@ redesigning the board.
 |---|---|---|---|
 | Vehicle connector | Hirose `GT25H2-40DP-2.2H(10)` | Current equivalent of the original M67, see [tcu-board.md](tcu-board.md) | Proposal, test fit first |
 | MCU | ESP32-S3-WROOM-1 **N8** or N16, soldered | Native USB OTG (Phase 2), TWAI/CAN, deep sleep. Without PSRAM it is rated to 85 °C, against 65 °C for the N16R8 `[VERIFIED: Espressif datasheet]` | Proposal |
-| LTE modem | **Quectel EG915Q-NA Mini PCIe** (LTE Cat 1 bis) | 51 × 30 mm card with UART on the edge connector, so the MCU's USB stays free for the navi. Low current even when it does not sleep | Chosen, see [modem.md](modem.md); not bought |
+| LTE modem | **Quectel EG916Q-GL Mini PCIe** (LTE Cat 1 bis, worldwide) | 51 × 30 mm card with UART on the edge connector, so the MCU's USB stays free for the navi. Low current even when it does not sleep | Chosen, see [modem.md](modem.md); not bought |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
 | CAN transceiver | SN65HVD230 (SO-8) | Cheapest at JLCPCB, runs on 3.3 V, still listens in standby (0.37 mA). Less robust than the original TJA1041AT: bus pins −4 to 16 V. The TJA1043T is the sturdier, dearer alternative | Proposal, see [Cost](../hardware/README.md#cost) |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(56)` or `(58)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal; drawing matches the original `[TO MEASURE: fit in the harness]` |
@@ -52,15 +52,16 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 
 ### Modem electrical notes
 
-From the Quectel EG915Q-NA Mini PCIe hardware design.
+From the Quectel hardware design V1.2, common to the EG915Q-NA and EG916Q-GL Mini PCIe.
 
 - Supply 3.0 to 3.6 V, 2 A capability. It starts when 3.3 V appears: the MCU must be
   able to cut that rail.
 - UART on edge pins 11 RXD, 13 TXD, 17 RI, 31 DTR, plus 1 WAKE#. Levels are
   **3.3 V**, like the ESP32: no level shifter.
 - SIM signals on pins 8, 10, 12 and 14.
-- **LTE sleep: 1.4 to 1.8 mA at 3.3 V**, USB disconnected, while still receiving SMS, TCP and UDP.
-  Idle without sleep: 8.1 mA.
+- **LTE sleep: 1.3 to 1.8 mA at 3.3 V**, USB disconnected, while still receiving SMS, TCP and UDP.
+  Idle without sleep: 8.7 mA.
+- Debug UART on pins 28 and 48 (**1.8 V**) and USB on 36 and 38 go to the recovery holes J8 ([cellular-wake.md](cellular-wake.md#updates-and-recovery)).
 - Normal operation -35 to +75 °C, extended -40 °C to +80 or +85 °C (Quectel's documents differ).
 
 ### Placement
@@ -81,11 +82,11 @@ Board coordinates as in [tcu-board.md](tcu-board.md), about ±1 mm.
 - **A7670G**: the first reference. Dropped because the swappable format matters more.
 - **SIM7600G-H mini PCIe**: the second one. It uses twice the current when it does not sleep, and its sleep is doubtful ([modem.md](modem.md)).
 
-### Modem choice: international design, regional part
+### Modem choice: one card for every region
 
 Chlorophyll is meant to be **international**: nothing in the protocol or firmware
-logic is modem-specific, and each builder picks a card whose LTE bands match
-their region.
+logic is modem-specific, and the chosen card covers the main LTE bands
+worldwide.
 
 **Why LTE, not 5G or 2G/3G:**
 
@@ -106,11 +107,11 @@ The modem must cover the operator's LTE bands. Canada (the maintainer's unit):
 
 Fit for Canada and the USA `[VERIFIED: Quectel band lists]`:
 
-- **EG915Q-NA** (chosen): B2/4/5/12/13/66. **No B7** (2600 MHz) and **no B71** (600 MHz, useful in some rural areas).
-- **EG25-GL** (same pins, spare choice): adds B7 and others, still no B71.
+- **EG916Q-GL** (chosen): B2/4/5/7/12/13/66 and the main bands of the other regions. **No B71** (600 MHz, useful in some rural areas).
+- **EG25-GL** (same pins, spare choice): same LTE bands, plus 3G and 2G.
+- **EG915Q-NA** (same pins, spare choice): B2/4/5/12/13/66 only.
 
-Builders elsewhere: pick a Quectel mini PCIe card for the region, and check its pins against the
-[schematic](../hardware/README.md).
+Builders elsewhere: the same card should do. Check the bands of the local carrier.
 
 ### Open questions on the modem
 
@@ -119,7 +120,7 @@ Builders elsewhere: pick a Quectel mini PCIe card for the region, and check its 
   Videotron at CA$0.02 per day plus CA$0.03 per MB (read 2026-12-30), about CA$1 to 2 per month here
   `[TO CONFIRM: sale to individuals]`.
 - **GNSS**: optional on this card, with its own antenna socket. It would give a position without the navigation
-  unit ([mqtt.md](mqtt.md), `location`) `[TO CONFIRM: exact part number with GNSS]`.
+  unit ([mqtt.md](mqtt.md), `location`) `[TO CONFIRM: seller, part number with GNSS]`.
 - **SMS is not needed**: a connection kept open serves as the doorbell ([mqtt.md](mqtt.md)).
 
 ## Power budget
@@ -181,7 +182,7 @@ The connector itself is rated to 3 GHz, enough up to B7.
 ## To verify
 
 - [x] Canadian LTE bands identified `[VERIFIED: carrier band lists]`
-- [x] Modem: EG915Q-NA ([modem.md](modem.md))
+- [x] Modem: EG916Q-GL ([modem.md](modem.md))
 - [ ] The chosen plan accepts the modem `[TO CONFIRM]`
 - [ ] M67 connector test fit in the harness and in the case `[TO MEASURE]`
 - [ ] Standby current with a connection open, wake-up by message: [modem.md](modem.md) `[TO MEASURE]`

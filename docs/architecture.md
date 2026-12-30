@@ -46,7 +46,7 @@ flowchart LR
 
 | Path | Carries | Page |
 |---|---|---|
-| MQTT over TLS | Battery, charging, climate, timers, alerts, position | [mqtt.md](mqtt.md) |
+| MQTT over TLS | Battery, charging, climate, timers, alerts, position | [mqtt.md](mqtt.md), [cellular-wake.md](cellular-wake.md) |
 | HTTP turned into HTTPS | CARWINGS and new Clarion software | [radio-gateway.md](radio-gateway.md) |
 
 The two are independent: the car works over MQTT without the navigation unit,
@@ -76,7 +76,8 @@ wake sequence for a 2015 car are listed there too. A capture at M67 is useful bu
 ### 3. Cellular (LTE)
 
 The 2G modem is replaced by an LTE modem on a plug-in mini PCIe card (see [hardware.md](hardware.md)).
-It carries MQTT over TLS, staying reachable while parked ([mqtt.md](mqtt.md)), and
+The chosen card is the Quectel EG916Q-GL ([modem.md](modem.md)). It carries MQTT over TLS, stays connected while parked and
+wakes the ESP32 when a message arrives ([cellular-wake.md](cellular-wake.md)). It also carries
 the navigation unit's HTTPS ([radio-gateway.md](radio-gateway.md)). The original protocol used port 55230
 `[TO CONFIRM: opencarwings code]`. Protocol: [protocol-server.md](protocol-server.md).
 The original roof antenna (M113) is the main one, with a small LTE antenna in the case as the

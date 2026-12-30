@@ -2887,12 +2887,9 @@
 			)
 		)
 		(embedded_fonts no)
-	)(symbol "Connector:TestPoint"
-		(pin_numbers
-			(hide yes)
-		)
+	)(symbol "Connector_Generic:Conn_01x05"
 		(pin_names
-			(offset 0.762)
+			(offset 1.016)
 			(hide yes)
 		)
 		(exclude_from_sim no)
@@ -2900,8 +2897,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "TP"
-			(at 0 6.858 0)
+		(property "Reference" "J"
+			(at 0 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2910,8 +2907,8 @@
 				)
 			)
 		)
-		(property "Value" "TestPoint"
-			(at 0 5.08 0)
+		(property "Value" "Conn_01x05"
+			(at 0 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2921,7 +2918,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 5.08 0 0)
+			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -2932,17 +2929,6 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 5.08 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2953,7 +2939,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "test point tp"
+		(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2964,7 +2950,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Pin* Test*"
+		(property "ki_keywords" "connector"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2975,24 +2961,88 @@
 				)
 			)
 		)
-		(symbol "TestPoint_0_1"
-			(circle
-				(center 0 3.302)
-				(radius 0.762)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Conn_01x05_1_1"
+			(rectangle
+				(start -1.27 6.35)
+				(end 1.27 -6.35)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 5.207)
+				(end 0 4.953)
+				(stroke
+					(width 0.1524)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-		)
-		(symbol "TestPoint_1_1"
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin passive line
-				(at 0 0 90)
-				(length 2.54)
-				(name "1"
+				(at -5.08 5.08 0)
+				(length 3.81)
+				(name "Pin_1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3000,6 +3050,78 @@
 					)
 				)
 				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3295,7 +3417,8 @@
 (no_connect (at 63.50 119.38) (uuid "217fe166-2791-5312-9488-62a6fe4898f5"))
 (no_connect (at 73.66 88.90) (uuid "04f3fa80-405f-57f0-a0a3-46b02752aad0"))
 (no_connect (at 63.50 116.84) (uuid "007de782-e192-50a8-ba79-a74ef0e3dd02"))
-(no_connect (at 88.90 88.90) (uuid "1b94ab10-6b4a-5008-a53b-acbc70a3d3b1"))
+(wire (pts (xy 88.90 88.90) (xy 88.90 86.36)) (stroke (width 0) (type default)) (uuid "96afbd41-fff7-5d53-a5c9-0266717f41ff"))
+(global_label "M_DBG_RXD" (shape passive) (at 88.90 86.36 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "8a9bca5b-cda8-5539-849c-b5a9509d0db2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 88.90 86.36 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (no_connect (at 63.50 134.62) (uuid "77cffbfd-a7bf-5331-be5f-e388942144e3"))
 (wire (pts (xy 63.50 114.30) (xy 60.96 114.30)) (stroke (width 0) (type default)) (uuid "37de55cc-3505-548e-b9e7-9c1a54f888bc"))
 (global_label "M_DTR" (shape passive) (at 60.96 114.30 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f20e1bbb-ec38-5a7e-8ec8-2d8fadc82476") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 60.96 114.30 0) (effects (font (size 1.27 1.27)) (hide yes))))
@@ -3314,7 +3437,8 @@
 (no_connect (at 99.06 119.38) (uuid "1301ef8c-ad2b-5f6b-8fb1-0e1d358af77c"))
 (no_connect (at 99.06 101.60) (uuid "46abd623-32f4-5bbe-9c66-1bdae73d9959"))
 (no_connect (at 99.06 121.92) (uuid "d0a70b95-cd1a-584d-847b-b9a9aa59ce19"))
-(no_connect (at 91.44 88.90) (uuid "0c5455da-92d3-5397-8c60-c0fac9aed9ef"))
+(wire (pts (xy 91.44 88.90) (xy 91.44 86.36)) (stroke (width 0) (type default)) (uuid "f56a765a-7d1e-50e8-954b-8436e3415c89"))
+(global_label "M_DBG_TXD" (shape passive) (at 91.44 86.36 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e8c623e5-30d4-5603-9726-bf564e19161a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 86.36 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (no_connect (at 99.06 124.46) (uuid "dbc89ff7-15c6-585a-9952-3e9910e925a2"))
 (no_connect (at 99.06 127.00) (uuid "c10baebf-e57d-59cd-947a-97d337adeede"))
 (wire (pts (xy 81.28 88.90) (xy 81.28 86.36)) (stroke (width 0) (type default)) (uuid "5d979ac2-7852-580e-952d-ab9ae2280149"))
@@ -3783,26 +3907,28 @@
 (wire (pts (xy 233.68 210.82) (xy 233.68 208.28)) (stroke (width 0) (type default)) (uuid "f74572bf-4118-5f0b-b5b4-6da8d76186fe"))
 (global_label "SIM_VDD" (shape passive) (at 233.68 208.28 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1bbb15b4-e02d-53c8-b3da-b5740be2f4eb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 233.68 208.28 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (no_connect (at 246.38 226.06) (uuid "03a28d13-64ed-5d0c-b9a9-8bff618dd8e5"))
-(symbol (lib_id "Connector:TestPoint") (at 35.56 228.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4d60c0b1-f104-5933-98d9-95bfd48ed680")
-(property "Reference" "TP6" (at 38.10 227.33 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "TP" (at 38.10 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 35.56 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Datasheet" "" (at 35.56 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Description" "" (at 35.56 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "2be01c6d-6933-5867-ad68-e75bf1c3b9d7"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "TP6") (unit 1)))))
-(wire (pts (xy 35.56 228.60) (xy 35.56 231.14)) (stroke (width 0) (type default)) (uuid "ad9d8469-fa26-5eba-ac54-61fe6da02dba"))
-(global_label "M_USB_DN" (shape passive) (at 35.56 231.14 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8f3e11a4-8b84-5130-b965-994e81e3fe35") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 35.56 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(symbol (lib_id "Connector:TestPoint") (at 60.96 228.60 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "ea587ea2-9f0b-50b6-8d4e-cdf44f8be432")
-(property "Reference" "TP7" (at 63.50 227.33 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "TP" (at 63.50 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 60.96 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Datasheet" "" (at 60.96 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Description" "" (at 60.96 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "1d0be1f6-c62e-559b-94c2-5780b5b25b43"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "TP7") (unit 1)))))
-(wire (pts (xy 60.96 228.60) (xy 60.96 231.14)) (stroke (width 0) (type default)) (uuid "df6e33f8-17cc-5b06-ac4c-5f686c479ccd"))
-(global_label "M_USB_DP" (shape passive) (at 60.96 231.14 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "87ee5596-ab9d-5a3b-92f2-1ff42fe98d9f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 60.96 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector_Generic:Conn_01x05") (at 45.72 228.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes) (uuid "751813be-0348-5016-8af4-61fb48b1124d")
+(property "Reference" "J8" (at 43.18 215.90 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "MODEM RECOVERY" (at 43.18 218.44 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical" (at 45.72 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 45.72 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 45.72 228.60 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "9c2a2d69-2423-5754-8bbf-dd1f3c489f44"))
+(pin "2" (uuid "02fef975-6c89-50dc-8d30-4fb6e1ed461d"))
+(pin "3" (uuid "66537d5a-930c-5805-a04d-2d5bec979c84"))
+(pin "4" (uuid "2ad15ea5-bb7a-5524-8d3c-c1fd3b7adf94"))
+(pin "5" (uuid "20d72dee-645c-51c1-a2f9-502d82f18c1d"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "J8") (unit 1)))))
+(wire (pts (xy 40.64 223.52) (xy 38.10 223.52)) (stroke (width 0) (type default)) (uuid "2ca0e175-d20d-5179-ae73-97aa28f82f9b"))
+(global_label "GND" (shape passive) (at 38.10 223.52 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7e686a48-ae55-5637-957f-2f91cfc1287a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.10 223.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 40.64 226.06) (xy 38.10 226.06)) (stroke (width 0) (type default)) (uuid "abdc7811-5d7d-5dcb-b7e2-726967b85dc5"))
+(global_label "M_USB_DN" (shape passive) (at 38.10 226.06 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "2afa6d28-370b-58e9-93bb-4613cf0669a5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.10 226.06 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 40.64 228.60) (xy 38.10 228.60)) (stroke (width 0) (type default)) (uuid "21781074-5dc8-5541-a2b9-f24e9d8ca9d2"))
+(global_label "M_USB_DP" (shape passive) (at 38.10 228.60 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a5752eb4-c3a1-572e-8d63-6e4aa5055e9a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.10 228.60 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 40.64 231.14) (xy 38.10 231.14)) (stroke (width 0) (type default)) (uuid "365e7d8f-fe76-513e-a251-2f6f58375305"))
+(global_label "M_DBG_TXD" (shape passive) (at 38.10 231.14 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "42b22bb5-ff14-5d8e-8f20-9343eafb5bdb") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.10 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 40.64 233.68) (xy 38.10 233.68)) (stroke (width 0) (type default)) (uuid "84fe3d9b-0bcd-53de-8b3a-4adde1b45a62"))
+(global_label "M_DBG_RXD" (shape passive) (at 38.10 233.68 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "54880d4e-c9fd-543a-b284-60c1e95a2ad4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.10 233.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Connector:Conn_Coaxial") (at 91.44 228.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3f530fbc-f467-5d9b-9cdb-188ba9a49406")
 (property "Reference" "J6" (at 93.98 227.33 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "U.FL" (at 93.98 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -3844,11 +3970,12 @@
 (property "Description" "" (at 127.00 236.22 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (pin "1" (uuid "1f0dbcec-47d2-5ce1-892a-5b456daf99de"))
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "#PWR517") (unit 1)))))
-(text "Quectel mini PCIe card: EG915Q-NA (LTE Cat 1 bis). Same pins on EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46." (exclude_from_sim no) (at 12.7 262 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "38b92cf9-ba59-51b1-8fb5-efb980c355d2"))
+(text "Quectel mini PCIe card: EG916Q-GL (LTE Cat 1 bis, worldwide). Same pins on EG915Q-NA and EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46." (exclude_from_sim no) (at 12.7 262 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "38b92cf9-ba59-51b1-8fb5-efb980c355d2"))
 (text "Socket pin names are the generic PCIe ones. Quectel: 11 RXD in, 13 TXD out, 17 RI, 31 DTR, 1 WAKE#, all at 3.3 V: no level shifter." (exclude_from_sim no) (at 12.7 266 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "ee0402be-91a9-5bb2-9a0f-aa7d9cadec64"))
 (text "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "bec96933-1ac9-5f5c-8374-e61080e67cc4"))
 (text "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms." (exclude_from_sim no) (at 12.7 274 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "01710cce-e859-5f6c-9080-850ae69c5274"))
-(text "R42: pull-up of the SIM data line, as in Quectel's reference circuit. Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used." (exclude_from_sim no) (at 12.7 278 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "7c020f3e-5542-5f49-8a59-6dd0baae7705"))
-(text "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm." (exclude_from_sim no) (at 12.7 282 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "8e00d73f-f0dc-502a-bf01-fecbac446d77"))
-(text "C38: 470 uF low ESR, as Quectel asks. The ceramic capacitors alone are 347 uF nominal, less at 3.3 V." (exclude_from_sim no) (at 12.7 286 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "52c6c52d-0f4a-515c-8c18-636fad59f31f"))
+(text "R42: pull-up of the SIM data line, as in Quectel's reference circuit. SIM detect is not used." (exclude_from_sim no) (at 12.7 278 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "7c020f3e-5542-5f49-8a59-6dd0baae7705"))
+(text "J8, holes left empty: recovery of the modem. 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it." (exclude_from_sim no) (at 12.7 282 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "8e00d73f-f0dc-502a-bf01-fecbac446d77"))
+(text "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm." (exclude_from_sim no) (at 12.7 286 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "52c6c52d-0f4a-515c-8c18-636fad59f31f"))
+(text "C38: 470 uF low ESR, as Quectel asks. The ceramic capacitors alone are 347 uF nominal, less at 3.3 V." (exclude_from_sim no) (at 12.7 290 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "9a0a3830-314e-5cb0-bcb5-b6e49717e933"))
 )

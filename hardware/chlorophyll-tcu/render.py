@@ -22,7 +22,7 @@ SOCKET = [(-14.95, -3.76, 4.21, 14.95, 1.8, 5.6, BLACK), (-14.95, -3.76, 0, 14.9
 SOCKET_BODY = list(SOCKET)
 SOCKET += [(x - .11, -4.58, 0, x + .11, -3.7, .25, GOLD) for g in ODD for x in g] + [(x - .11, 3.9, 0, x + .11, 4.6, .25, GOLD) for g in EVEN for x in g]
 SOCKET += [(x - .15, 1.7, 4.16, x + .15, 3.1, 4.5, GOLD) for g in ODD for x in g] + [(x - .18, -4.58, 0, x + .18, -3.7, 1.5, METAL) for x in (-14.15, 14.15)]
-# Quectel EG915Q-NA Mini PCIe: outline, holes, fingers and antenna sockets from the Quectel EG2x-GL Mini PCIe drawing (same card format),
+# Quectel EG916Q-GL Mini PCIe (same card as the EG915Q-NA): outline, holes, fingers and antenna sockets from the Quectel EG2x-GL Mini PCIe drawing (same card format),
 # size of the module (23.6 x 19.9 x 2.4 mm) from its datasheet; its place and the small parts are read on Quectel's picture
 Z = 4.15; GREEN = (.01, .2, .13); CREAM = (.85, .84, .8); TOP = 50.95
 CARD = [(-15, 3.3, Z - 1, 15, 45.05, Z, GREEN), (-9.1, 45.05, Z - 1, 9.1, TOP, Z, GREEN), (-12.85, 0, Z - 1, -4.6, 3.3, Z, GREEN), (-3.1, 0, Z - 1, 12.85, 3.3, Z, GREEN),
@@ -83,7 +83,15 @@ def recolour(src, dst):
     def f(m):
         c = [float(v) for v in m[1].split(",")]
         return next((f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in n)})" for o, n in new.items() if all(abs(a - b) < .002 for a, b in zip(o, c))), m[0])
-    Path(dst).write_text(re.sub(r"COLOUR_RGB\('',([^)]*)\)", f, Path(src).read_text(errors="ignore")))
+    s = re.sub(r"COLOUR_RGB\('',([^)]*)\)", f, Path(src).read_text(errors="ignore"))
+    for name, col in (("cyan", SILVER), ("yellow", GOLD)):   # the shield and the gold corners use named colours
+        s = s.replace(f"DRAUGHTING_PRE_DEFINED_COLOUR('{name}')", f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in col)})")
+    Path(dst).write_text(s)
+
+
+def blacken(src, dst):
+    """Hirose's model of M67 is light blue; its drawing says black plastic."""
+    Path(dst).write_text(re.sub(r"COLOUR_RGB\('',[^)]*\)", f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in BLACK)})", Path(src).read_text(errors="ignore")))
 
 
 def main():
@@ -92,12 +100,14 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         m113 = MAKERS / "gt16c-1p-ds.step"; card = MAKERS / "eg915q-na-minipcie.stp"; fuse = MAKERS / "1812l200-12dr.step"
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
+        m67 = PDF / "hirose-gt25h2-40dp-2.2h-10.stp"
+        if m67.exists(): blacken(m67, f"{t}/m67.stp")
         if card.exists(): recolour(card, f"{t}/quectel.stp")
         if real: paint(te, f"{t}/socket.stp", BLACK)
         wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
         use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
                "F1": (fuse, (-90, 0, 0), (0, 0, 0)) if fuse.exists() else (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
-               "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
+               "J1": (f"{t}/m67.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()
             for i, (path, rot, off) in enumerate(u for u in ([use[r]] if type(use.get(r)) is tuple else use.get(r, [])) if Path(u[0]).exists()):
