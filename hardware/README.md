@@ -61,8 +61,10 @@ ground. Accepted for now: signals on the back cross the gaps between the In2 pow
 - **Modem power**: 2 A available on 3.3 V, cut by two P-MOSFETs in parallel, off at reset.
 - **Wake sources**: ACC, IGN, CAN and modem RI, all active low on RTC GPIOs.
 - **CAN termination**: fitted but disconnected (solder jumper open), like the original.
-- **Not fitted**: 12 V activation output (2011-2012 cars), M113 and its U.FL link.
-- **Assembly cost**: 14 part types carry the JLCPCB "extended" fee, about US$43 at US$3.07
+- **Not fitted**: 12 V activation output (2011-2012 cars).
+- **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
+  the same place as the original. Its two screw ears make it 18.2 mm wide, against about 13.
+- **Assembly cost**: 15 part types carry the JLCPCB "extended" fee, about US$46 at US$3.07
   each, plus US$9.71 setup and stencil `[TO CONFIRM: quote]`. Parts, boards and shipping excluded.
   Stock and prices read through jlcsearch.tscircuit.com on 2026-12-29.
 
@@ -73,6 +75,7 @@ ground. Accepted for now: signals on the back cross the gaps between the In2 pow
 - [x] mini PCIe socket and SIM holder: footprints against the TE and Same Sky drawings
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
+- [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
 - [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation

@@ -3,7 +3,7 @@
 
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
 Hirose's models (references/pdf/, not in the repository) are used when present. The modem card, its
-socket and the fuse have no model: simple boxes stand in for them.
+socket, M113 and the fuse have no model: simple boxes stand in for them.
 """
 import os, subprocess, sys, tempfile
 from pathlib import Path
@@ -19,6 +19,10 @@ CARD = [(-15, -.9, 3.1, 15, 50.8, 4.1, BLUE), (-13.4, 9, 4.1, 13.4, 41, 6.5, MET
         (-7, 43, 4.1, -4, 46, 5.3, GOLD), (0, 43, 4.1, 3, 46, 5.3, GOLD), (5, 43, 4.1, 8, 46, 5.3, GOLD)]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
 
+HOUSING = (.62, .62, .64)
+M113 = [(-4.8, -10, 0, 4.8, 1, 8.65, HOUSING), (-9.1, -9.1, 0, 9.1, -4.1, 4, HOUSING), (-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2, HOUSING),
+        (-4.8, -14.1, 11.2, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 0, 4.8, -3, 1, HOUSING), (-2.3, -13, 2.3, 2.3, -10, 6.9, METAL), (-1.6, -13.1, 3, 1.6, -13, 6.2, BLACK), (-.4, -13.6, 4.2, .4, -13, 5, GOLD)]
+
 
 def wrl(path, boxes):
     out = "#VRML V2.0 utf8\n"
@@ -32,8 +36,8 @@ def main():
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
     env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
     with tempfile.TemporaryDirectory() as t:
-        wrl(f"{t}/modem.wrl", SOCKET + CARD); wrl(f"{t}/fuse.wrl", FUSE)
-        use = {"J3": (f"{t}/modem.wrl", (0, 0, 0), (0, 0, 0)), "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)),
+        wrl(f"{t}/modem.wrl", SOCKET + CARD); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113)
+        use = {"J3": (f"{t}/modem.wrl", (0, 0, 0), (0, 0, 0)), "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()

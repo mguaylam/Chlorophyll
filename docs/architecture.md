@@ -79,8 +79,8 @@ The 2G modem is replaced by an LTE modem on a plug-in mini PCIe card (see [hardw
 It carries MQTT over TLS, with periodic check-ins while parked ([mqtt.md](mqtt.md)), and
 the navigation unit's HTTPS ([radio-gateway.md](radio-gateway.md)). The original protocol used port 55230
 `[TO CONFIRM: opencarwings code]`. Protocol: [protocol-server.md](protocol-server.md).
-The first version uses a new LTE antenna; whether the original one (M113) is
-reusable is `[TO MEASURE]`.
+The original roof antenna (M113) is the main one, with a small LTE antenna in the case as the
+second. Reception in LTE is `[TO MEASURE]`.
 
 ### 4. Navigation unit (USB, M68 connector)
 

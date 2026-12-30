@@ -64,6 +64,13 @@ write("Hirose_GT25H2-40DP-2.2H", "Hirose GT25H2-40DP-2.2H(10), 40-pin right-angl
       + [rect(-25.05, 2.35, 25.05, 18.7, "F.Fab", 0.1), rect(-27.6, -2.05, 27.6, 18.95, "F.CrtYd", 0.05), dot(x[1], -2.4)]
       + edge(28.5, 15.525), -3.5, 6)
 
+# M113: Hirose GT16 catalogue, page 53. Two M3 screws (diameter 2.5 mm in the plastic) come from under the board.
+write("Hirose_GT16C-1P-DS", "Hirose GT16C-1P-DS, antenna connector, right-angle, GT16 catalogue p. 53. Origin = centre pin. Two M3 screws from below. Hirose shows a 1.6 mm PCB.",
+      [tht("1", 0, 0, 1.7, 1.7, 1)] + [tht("2", sx, -0.9, 1.7, 1.7, 1) for sx in (-2.05, 2.05)] + [hole(sx, 6.575, 3.5) for sx in (-6.6, 6.6)]
+      + [rect(-4.8, -1.0, 4.8, 14.075, "F.Fab", 0.1), rect(-9.1, 4.075, 9.1, 9.075, "F.Fab", 0.1), rect(-9.35, -1.95, 9.35, 14.3, "F.CrtYd", 0.05)]
+      + [rect(sx - 3, 3.575, sx + 3, 9.575, "B.CrtYd", 0.05) for sx in (-6.6, 6.6)]
+      + edge(9, 11.175), -3, 5)
+
 # Modem: TE 1775838-2 pads as in KiCad (checked against C-1775838 rev H), plus the full-card screw holes.
 s = Path("/usr/share/kicad/footprints/Connector_PCBEdge.pretty/BUS_PCI_Express_Mini.kicad_mod").read_text().rstrip()
 assert s.endswith(")")

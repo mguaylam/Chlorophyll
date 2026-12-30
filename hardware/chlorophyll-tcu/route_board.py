@@ -27,13 +27,13 @@ POURS = [
 # rows of vias inside those areas: net, area, pitch
 STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (V12, box(83.0, 50.7, 83.8, 60.0), .9), (V12, box(83.3, 47.05, 87.9, 47.9), .9), (V12, box(83.0, 62.0, 86.6, 65.5), 1.1),
           (G3, box(107, 48.8, 119, 50.3), 1.3), (G3, box(90.5, 41.2, 97.3, 42.2), .9), (VM, box(73.4, 41.55, 85.4, 42.2), 1.2), (VM, box(92.5, 37.0, 95.2, 39.2), .9), (VM, box(97.1, 37.0, 99.3, 39.2), .9),
-          ("GND", box(73.6, 53.4, 77, 55.7), 1.0), ("GND", box(97.2, 41.2, 99.6, 42.3), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(73.8, 36.2, 85, 37.3), 1.1)]
+          ("GND", box(73.6, 53.4, 77, 55.7), 1.0), ("GND", box(97.2, 41.2, 99.6, 42.3), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(73.8, 36.2, 85, 37.3), 1.1), ("GND", box(136.6, 66.4, 139.8, 68.2), 1.0), ("GND", box(140.0, 70.0, 142.6, 71.5), 1.0)]
 PLANES = {"GND": ([(1, 1, W - 1, H - 1)], []), V12: ([(66.5, 43.6, 90.3, 65.8)], []), VM: ([(72.6, 7.5, 88.8, 42.2), (88.8, 7.5, 100.8, 40.4)], []),
           G3: ([(1, 1, W - 1, H - 1)], [(65.5, 42.6, 91.3, 66.8), (71.6, 6.5, 101.8, 43.2)])}
 POURED = {V12: "C3 C4 C5 D2 C2 U1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 C9 Q1 Q2 TP2"}       # pads inside a copper area
 SOLID = "U1 U2 C2 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
 PAIRS = [("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
-WIDTH = {"EV_ACT_12V": .8, "+5V": .5, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "+1V8": .25}
+WIDTH = {"ANT": .36, "EV_ACT_12V": .8, "+5V": .5, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "+1V8": .25}
 
 
 def main():
@@ -104,6 +104,8 @@ def main():
     for _, x, y, d in HOLES: out.append(f"K {u(x)} {u(y)} {u(KEEP / 2 if d == 4.3 else d / 2 + .6)}")
     j3 = [p for p in pads if p[6] == "J3" and abs(p[2] - p[0] - 2.4) < .05]
     for p in j3: out.append(f"K {u((p[0] + p[2]) / 2)} {u((p[1] + p[3]) / 2)} 28")      # screws of the modem card
+    for p in pads:
+        if p[6] == "J7" and p[5] == -1: out.append(f"K {u((p[0] + p[2]) / 2)} {u((p[1] + p[3]) / 2)} 32")      # screw heads under M113
     for x, y, n in vias: out.append(f"R {u(x - .27)} {u(y - .27)} {u(x + .27)} {u(y + .27)} 3 {code(n)}")
     for x1, y1, x2, y2, w, l, n in tracks:
         k = max(1, int(math.hypot(x2 - x1, y2 - y1) / .3))
