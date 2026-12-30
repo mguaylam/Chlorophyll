@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-wordmark-dark.svg">
+    <img src="docs/images/logo-wordmark-light.svg" alt="Chlorophyll" width="480">
+  </picture>
+</p>
+
 # Chlorophyll — Open-source TCU for the Nissan Leaf AZE0 (2015)
 
 ![3D view of the draft circuit board: vehicle connectors at the front, LTE modem card and ESP32-S3 at the back](docs/images/board-3d.png)
