@@ -35,7 +35,8 @@ board: stop using it once routing starts in KiCad.
   antenna and beside it (X 143.7 to the edge, Y 33 to 59.5), as Espressif recommends.
 - **Routing**: `route_board.py` draws the power areas, then `maze.cpp` routes the signals.
   It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture),
-  `fabrication.py` (Gerbers, parts and positions for JLCPCB, in `hardware/fabrication/`, not in git).
+  `fabrication.py` (Gerbers, parts and positions for JLCPCB, in `hardware/fabrication/`, not in git),
+  `check_placement.py` (every part on its pads and the right way round, against JLCPCB's own footprints).
 - The script reports parts that overlap, sit on a post, or are too tall for their zone.
 
 ### Routing review, 2026-12-29 (4-layer version)
@@ -127,13 +128,15 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch)
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes
 - [x] Modem supply: C38, 470 µF low ESR, as Quectel asks. Computed phase margin of the 3.3 V supply: about 80° or more, with or without the modem; real check on the bench
-- [ ] JLCPCB preview: **polarity of C38**, + towards the SIM holder (left). Fitted backwards, it can fail short
-- [ ] C38: leakage current, it adds to the consumption while the modem sleeps
+- [x] Every factory part against JLCPCB's own footprints (`check_placement.py`): C38 was backwards, U.FL J6 a quarter turn off, SIM holder J5 0.35 mm off. All three corrected
+- [ ] JLCPCB preview, last look before paying: C38, + towards the SIM holder (left)
+- [x] C38 leakage: 0.3 mA at most at 3.3 V (RS listing), so about 0.1 mA at 12 V
 - [ ] Buck compensation and input stage: bench check or simulation
-- [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
+- [x] SN65HVD230: in standby the receiver stays active, so CAN traffic shows on RXD (TI datasheet SLOS346)
+- [ ] SN65HVD230: surge protection with a 16 V limit on the bus pins
 - [ ] Modem card in hand before ordering: none of the large distributors had the EG915Q-NA card in stock on 2026-12-30
 - [ ] Modem sleep with a connection open, and wake-up by RI and WAKE#
 - [x] JLCPCB preview: transistors, chips, D2, D3 and D10 the right way round
-- [ ] JLCPCB preview: LED D4, U.FL J6 and exact position of the modem socket J3
+- [x] LED D4 and modem socket J3: right place and right way round (`check_placement.py`)
 - [ ] SIM holder under the original door: the original takes a full mini-SIM, this one a nano
 - [ ] M67 and M68 test fit in the car harness, before ordering any PCB
