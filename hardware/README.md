@@ -125,7 +125,8 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
 - [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch)
-- [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
+- [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes
+- [ ] Modem supply: 470 µF low ESR asked by Quectel, 347 µF nominal fitted, see [modem.md](../docs/modem.md)
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
 - [ ] Modem card in hand before ordering: none of the large distributors had the EG915Q-NA card in stock on 2026-12-30

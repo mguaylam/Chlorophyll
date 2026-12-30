@@ -4,7 +4,7 @@
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
 The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
 The modem socket (TE) and M113 (from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets.
-The modem card is always drawn here: Quectel only gives its 3D model to registered users. The fuse is a simple shape.
+Same for the modem card (Quectel, account needed) and the fuse (SnapMagic: a 12 V part of the same 1812 size, for the picture only).
 """
 import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -77,16 +77,26 @@ def paint(src, dst, col):
     i = s.rindex("ENDSEC;"); Path(dst).write_text(s[:i] + "".join(f"#{n + k}={e};\n" for k, e in enumerate(new)) + s[i:])
 
 
+def recolour(src, dst):
+    """Quectel's CAD colours (bright green, cyan, pink, blue) to those of the real card."""
+    new = {(0, .608, 0): GREEN, (0, .608, .608): SILVER, (1, .608, 1): GOLD, (.392, .392, 1): SILVER}
+    def f(m):
+        c = [float(v) for v in m[1].split(",")]
+        return next((f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in n)})" for o, n in new.items() if all(abs(a - b) < .002 for a, b in zip(o, c))), m[0])
+    Path(dst).write_text(re.sub(r"COLOUR_RGB\('',([^)]*)\)", f, Path(src).read_text(errors="ignore")))
+
+
 def main():
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
     env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
     with tempfile.TemporaryDirectory() as t:
+        m113 = MAKERS / "gt16c-1p-ds.step"; card = MAKERS / "eg915q-na-minipcie.stp"; fuse = MAKERS / "1812l200-12dr.step"
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
+        if card.exists(): recolour(card, f"{t}/quectel.stp")
         if real: paint(te, f"{t}/socket.stp", BLACK)
-        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
-        m113 = MAKERS / "gt16c-1p-ds.step"
-        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
-               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
+        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
+               "F1": (fuse, (-90, 0, 0), (0, 0, 0)) if fuse.exists() else (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()
