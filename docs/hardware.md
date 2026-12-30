@@ -14,7 +14,7 @@ redesigning the board.
 | Function | Part | Rationale | Status |
 |---|---|---|---|
 | Vehicle connector | Hirose `GT25H2-40DP-2.2H(10)` | Current equivalent of the original M67, see [tcu-board.md](tcu-board.md) | Proposal, test fit first |
-| MCU | ESP32-S3-WROOM-1 **N8** or N16, soldered | Native USB OTG (Phase 2), TWAI/CAN, deep sleep. Without PSRAM it is rated to 85 °C, against 65 °C for the N16R8. If memory runs short, the N8R2 (2 MB of PSRAM, 85 °C) fits the same pads `[VERIFIED: Espressif datasheet]` | Proposal |
+| MCU | ESP32-S3-WROOM-1-**N16R8**, soldered | Two cores at 240 MHz, 16 MB of flash, 8 MB of PSRAM, native USB OTG (Phase 2), TWAI/CAN, deep sleep. **Turn on PSRAM ECC in the firmware**: the limit goes from 65 to 85 °C and 7.5 MB stay usable. The PSRAM takes IO35 to IO37, which the board leaves open, and adds about 0.14 mA in light sleep `[VERIFIED: Espressif datasheet v1.8]`. N8, N16 and N16R2 fit the same pads | Chosen |
 | LTE modem | **Quectel EG916Q-GL Mini PCIe** (LTE Cat 1 bis, worldwide) | 51 × 30 mm card with UART on the edge connector, so the MCU's USB stays free for the navi. Low current even when it does not sleep | Chosen, see [modem.md](modem.md); not bought |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
 | CAN transceiver | SN65HVD230 (SO-8) | Cheapest at JLCPCB, runs on 3.3 V, still listens in standby (0.37 mA). Less robust than the original TJA1041AT: bus pins −4 to 16 V. The TJA1043T is the sturdier, dearer alternative | Proposal, see [Cost](../hardware/README.md#cost) |

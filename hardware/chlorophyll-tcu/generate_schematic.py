@@ -107,7 +107,7 @@ P = {
     "BUCK": ("Regulator_Switching", "TPS54360DDA", "TPS54360BDDA", "Package_SO:TI_SO-PowerPAD-8", "C524806"),
     "PFET": ("Transistor_FET", "AO3401A", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "C15127"),
     "NFET": ("Transistor_FET", "2N7002", "2N7002", "Package_TO_SOT_SMD:SOT-23", "C8545"),
-    "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8", "RF_Module:ESP32-S3-WROOM-1", "C2913198"),
+    "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "C2913202"),
     "CAN": ("Interface_CAN_LIN", "SN65HVD230", "SN65HVD230DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C12084"),
     "NUP": ("Power_Protection", "NUP2105L", "H24VNT2B", "Package_TO_SOT_SMD:SOT-23", "C20615827"),
     "ESD4": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
@@ -164,10 +164,11 @@ part("power", "Q3", "NFET", 138, 72, {1: "MODEM_PWR_EN", 2: "GND", 3: "MODEM_GD"
 for i, n in {1: "+12V_P", 2: "+3V3", 4: "+3V3_MODEM", 5: "GND"}.items(): part("power", f"TP{i}", "TP", 4 + 10 * i, 94, {1: n})
 
 # ================================================================ MCU
-sheet("mcu", "Controller: ESP32-S3-WROOM-1-N8", [
+sheet("mcu", "Controller: ESP32-S3-WROOM-1-N16R8", [
     "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_RXD, MODEM_RI, MODEM_WAKE_N.",
     "VBAT_SENSE = battery / 11 on ADC1. The USB port goes to the car, so programming uses header J4.",
-    "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0."])
+    "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0.",
+    "IO35, IO36 and IO37 are used by the PSRAM inside the N16R8 module: leave them open."])
 part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: "ESP_EN", 27: "ESP_IO0", 39: "VBAT_SENSE", 38: "ACC_N",
     4: "IGN_N", 5: "CAN_RXD", 6: "CAN_TXD_MCU", 7: "CAN_RS", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
     21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",

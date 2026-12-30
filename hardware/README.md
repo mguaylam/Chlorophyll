@@ -9,7 +9,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 | Sheet | Content |
 |---|---|
 | `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
-| `mcu` | ESP32-S3-WROOM-1-N8, programming header, status LED |
+| `mcu` | ESP32-S3-WROOM-1-N16R8 (16 MB of flash, 8 MB of PSRAM), programming header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
 | `modem` | mini PCIe socket for a Quectel card (EG916Q-GL), nano SIM, modem recovery holes |
 

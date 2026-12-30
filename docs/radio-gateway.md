@@ -114,6 +114,6 @@ It is the way to get real alerts on the screen, which CARWINGS cannot do. Its fo
 - The unit's boot sequence, USB port and dialling behaviour: only a recording on the car
   can settle them `[TO MEASURE]`.
 - The CARWINGS host name used by this car's unit `[TO MEASURE]`.
-- Memory and speed of PPP, HTTP and TLS together on an ESP32-S3 without PSRAM
+- Memory and speed of PPP, HTTP and TLS together on the ESP32-S3-WROOM-1-N16R8
   `[TO MEASURE]`. **This can be tested on a desk**, with a computer playing the unit.
-  PSRAM versions have a lower temperature limit ([hardware.md](hardware.md)).
+  Its 8 MB of PSRAM need ECC turned on above 65 °C ([hardware.md](hardware.md)).

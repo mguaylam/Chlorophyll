@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "1c057f8d-8d10-5e5b-a80e-ba1a26f5146a") (paper "A3")
-(title_block (title "Chlorophyll TCU - Controller: ESP32-S3-WROOM-1-N8") (date "2026-12-30") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
+(title_block (title "Chlorophyll TCU - Controller: ESP32-S3-WROOM-1-N16R8") (date "2026-12-30") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
 (lib_symbols
 (symbol "RF_Module:ESP32-S3-WROOM-1"
 		(exclude_from_sim no)
@@ -1745,11 +1745,11 @@
 	))
 (symbol (lib_id "RF_Module:ESP32-S3-WROOM-1") (at 152.40 121.92 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "5f4176b7-f6e5-5c1e-bda2-1fa5b01f2593")
 (property "Reference" "U3" (at 139.70 90.17 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "ESP32-S3-WROOM-1-N8" (at 139.70 92.71 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "ESP32-S3-WROOM-1-N16R8" (at 139.70 92.71 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "RF_Module:ESP32-S3-WROOM-1" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "LCSC" "C2913198" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C2913202" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (pin "1" (uuid "91e067a9-29c2-5f60-8030-18abf252d5c7"))
 (pin "2" (uuid "5486da0b-8c02-55bc-a9be-0399a7238768"))
 (pin "3" (uuid "426b1e06-62e2-5ee1-aedd-07c2db9cc1d9"))
@@ -2010,4 +2010,5 @@
 (text "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_RXD, MODEM_RI, MODEM_WAKE_N." (exclude_from_sim no) (at 12.7 262 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "8e20c725-efb4-5b73-94b1-c2e007f7bf1b"))
 (text "VBAT_SENSE = battery / 11 on ADC1. The USB port goes to the car, so programming uses header J4." (exclude_from_sim no) (at 12.7 266 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "2636467d-2bc7-537c-b02c-923f30ab3d61"))
 (text "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "cea6daa4-f87b-5cd9-bd85-379d63ced1a8"))
+(text "IO35, IO36 and IO37 are used by the PSRAM inside the N16R8 module: leave them open." (exclude_from_sim no) (at 12.7 274 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "ba43a857-9722-554a-ab1b-0ef2dd9ff43e"))
 )

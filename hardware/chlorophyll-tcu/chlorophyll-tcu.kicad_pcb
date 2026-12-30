@@ -14252,7 +14252,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-S3-WROOM-1-N8"
+		(property "Value" "ESP32-S3-WROOM-1-N16R8"
 			(at 0 14.6 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -14290,7 +14290,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2913198"
+		(property "LCSC" "C2913202"
 			(at 0 0 270)
 			(layer "F.SilkS")
 			(hide yes)
