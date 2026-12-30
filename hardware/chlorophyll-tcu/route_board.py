@@ -31,10 +31,10 @@ STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (VM, box(73.4, 41.55, 8
           ("GND", box(73.6, 52.4, 77, 55.0), 1.0), ("GND", box(94.4, 42.6, 96.9, 45.2), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(82.0, 35.4, 86.4, 36.8), 1.1), ("GND", box(71.8, 36.2, 74.8, 37.6), 1.1),
           ("GND", box(136.6, 66.4, 139.8, 68.2), 1.0), ("GND", box(140.0, 70.0, 142.6, 71.5), 1.0)]
 PLANES = {"GND": ([(1, 1, W - 1, H - 1)], [(74.9, 6.3, 81.9, 43.4), (72.1, 38.3, 86.7, 43.4), (81, 36.3, 101.6, 41.1)]), VM: ([(76.1, 7.5, 80.7, 42.2), (81, 37.5, 100.4, 39.9)], [])}
-POURED = {V12: "C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 Q1 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
-SOLID = "U1 C2 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
+POURED = {V12: "C37 C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 Q1 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
+SOLID = "U1 C2 C37 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
 PAIRS = [("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
-WIDTH = {"ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "VREF_M": .25}
+WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "VREF_M": .25}
 
 
 def main():

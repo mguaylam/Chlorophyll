@@ -91,14 +91,13 @@ def cap(v, c, size="0603"):
     m = {"0603": "1608", "0805": "2012", "1206": "3216", "1210": "3225"}[size]
     return ("Device", "C", v, f"Capacitor_SMD:C_{size}_{m}Metric", c)
 P = {
-    "0R": R("0", "C21189"), "22R": R("22", "C23345"), "120R": R("120", "C22787"), "1k": R("1k", "C21190"),
+    "0R": R("0", "C21189"), "1R": R("1", "C22936"), "22R": R("22", "C23345"), "120R": R("120", "C22787"), "1k": R("1k", "C21190"),
     "10k": R("10k", "C25804"), "22k": R("22k", "C31850"), "15k": R("15k", "C22809"), "47k": R("47k", "C25819"), "68k": R("68k", "C23231"),
     "100k": R("100k", "C25803"), "220k": R("220k", "C22961"), "200k": R("200k", "C25811"),
     "470k": R("470k", "C23178"), "1M": R("1M", "C22935"),
     "100p": cap("100p", "C14858"), "22n": cap("22n", "C21122"), "100n": cap("100n 50V", "C14663"), "1u": cap("1u 50V", "C15849"),
     "10u": cap("10u 25V", "C15850", "0805"), "4u7_50": cap("4.7u 50V", "C29823", "1206"), "10u_50": cap("10u 50V", "C13585", "1206"),
     "47u": cap("47u 10V", "C96123", "1206"),
-    "100u_50": ("Device", "C_Polarized", "100u 50V", "Capacitor_SMD:CP_Elec_8x10.5", "C178548"),
     "100u": cap("100u 6.3V", "C15008", "1206"),
     "PTC": ("Device", "Polyfuse", "2A hold 30V", "Fuse:Fuse_1812_4532Metric", "C5188720"),
     "TVS": ("Device", "D_TVS", "SMBJ24CA", "Diode_SMD:D_SMB", "C19077579"),
@@ -109,7 +108,7 @@ P = {
     "NFET": ("Transistor_FET", "2N7002", "2N7002", "Package_TO_SOT_SMD:SOT-23", "C8545"),
     "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8", "RF_Module:ESP32-S3-WROOM-1", "C2913198"),
     "CAN": ("Interface_CAN_LIN", "SN65HVD230", "SN65HVD230DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C12084"),
-    "NUP": ("Power_Protection", "NUP2105L", "NUP2105L", "Package_TO_SOT_SMD:SOT-23", "C14486"),
+    "NUP": ("Power_Protection", "NUP2105L", "H24VNT2B", "Package_TO_SOT_SMD:SOT-23", "C20615827"),
     "ESD4": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
     "NPN": ("Transistor_BJT", "MMBT3904", "MMBT3904", "Package_TO_SOT_SMD:SOT-23", "C20526"),
     "MPCIE": ("Connector", "Bus_PCI_Express_Mini", "1775838-2 mini PCIe", "Chlorophyll:MiniPCIe_TE_1775838-2_FullCard", "C91936"),
@@ -126,7 +125,7 @@ P = {
 }
 
 # Carries a JLCPCB "extended" fee (about C$4.44 per type) and is easy enough to solder by hand
-HAND = {"ESP", "SIM", "UFL", "L10", "PTC", "100u_50", "NUP"}
+HAND = {"ESP"}
 
 SHEETS = {}
 def sheet(name, title, notes): SHEETS[name] = dict(title=title, notes=notes, parts=[])
@@ -146,12 +145,14 @@ def row(sh, y, items, x0=12, dx=9):
 sheet("power", "Power supplies", [
     "+12V_IN (M67 B+) > PTC > TVS > reverse Schottky > +12V_P. The car fuse is 20 A, so the board has its own.",
     "SMBJ24CA clamps at 38.9 V: the buck, rated 60 V, is the only chip on this rail.",
+    "C2, C37 and R49 (1 ohm) damp the ringing of the 12 V wire; they replace a 100 uF electrolytic. TO VERIFY on the bench.",
     "Buck 3.31 V, about 485 kHz (RT 200k). Starts at about 6.3 V, stops at about 4.7 V.",
     "Compensation: 10k + 22n, 100p, computed for about 100 uF effective. TO VERIFY on the bench.",
     "Modem switch: two AO3401A in parallel, off by default, gate slope set by R 22k and C 100n (about 1 V/ms)."])
 row("power", 18, [("PTC", "+12V_IN", "+12V_F"), ("TVS", "+12V_F", "GND"), ("1M", "+12V_F", "VBAT_SENSE"), ("100k", "VBAT_SENSE", "GND"),
-    ("100n", "VBAT_SENSE", "GND"), ("SS36", "+12V_P", "+12V_F"), ("100u_50", "+12V_P", "GND"), ("10u_50", "+12V_P", "GND"), ("10u_50", "+12V_P", "GND"),
-    ("100n", "+12V_P", "GND"), ("470k", "+12V_P", "BUCK_EN"), ("100k", "BUCK_EN", "GND"), ("200k", "BUCK_RT", "GND")])
+    ("100n", "VBAT_SENSE", "GND"), ("SS36", "+12V_P", "+12V_F"), ("10u_50", "+12V_P", "DAMP"), ("10u_50", "+12V_P", "GND"), ("10u_50", "+12V_P", "GND"),
+    ("100n", "+12V_P", "GND"), ("470k", "+12V_P", "BUCK_EN"), ("100k", "BUCK_EN", "GND"), ("200k", "BUCK_RT", "GND"),
+    ("10u_50", "+12V_P", "DAMP", {"ref": "C37"}), ("1R", "DAMP", "GND", {"ref": "R49"})])
 part("power", "U1", "BUCK", 24, 45, {1: "BUCK_BOOT", 2: "+12V_P", 3: "BUCK_EN", 4: "BUCK_RT", 5: "BUCK_FB", 6: "BUCK_COMP", 7: "GND", 8: "BUCK_SW", 9: "GND"})
 row("power", 45, [("100n", "BUCK_BOOT", "BUCK_SW"), ("SS36", "BUCK_SW", "GND"), ("L10", "BUCK_SW", "+3V3"), ("47u", "+3V3", "GND"), ("47u", "+3V3", "GND"),
     ("47u", "+3V3", "GND"), ("47k", "+3V3", "BUCK_FB"), ("15k", "BUCK_FB", "GND"), ("10k", "BUCK_COMP", "BUCK_CZ"), ("22n", "BUCK_CZ", "GND"), ("100p", "BUCK_COMP", "GND")], x0=46)

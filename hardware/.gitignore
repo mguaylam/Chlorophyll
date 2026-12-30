@@ -4,3 +4,4 @@ fp-info-cache
 *.kicad_pcb-bak
 __pycache__/
 fabrication/
+*.lck

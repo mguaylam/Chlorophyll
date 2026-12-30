@@ -24,7 +24,7 @@ PLACE = {
     # modem card lies towards +x; SIM holder under the original door, same way as the original: hinge and contacts at the top
     "J3": (78.0, 20.6, 270), "J5": (39.5, 35.5, 0),
     # 12 V input
-    "F1": (69.4, 61.8, 90), "D1": (75.2, 59.3, 90), "D2": (81.0, 61.6, 90), "C2": (88.0, 59.7, 90),
+    "F1": (69.4, 61.8, 90), "D1": (75.2, 59.3, 90), "D2": (81.0, 61.6, 90), "C2": (86.0, 60.6, 90), "C37": (88.8, 60.6, 90), "R49": (87.4, 57.0, 0),
     "R1": (71.4, 54.0, 0), "R2": (74.9, 54.0, 0), "C1": (140.4, 58.4, 90),
     # 3.3 V buck
     "C3": (85.15, 50.4, 270), "C4": (81.1, 50.4, 270), "C5": (87.15, 50.4, 270),
@@ -66,7 +66,7 @@ PLACE = {
     "TP6": (88.6, 25.6, 0), "TP7": (91.4, 25.6, 0),
 }
 # part heights above the board, mm: maximum values from datasheets or body codes
-HEIGHT = {"CP_Elec_8x10.5": 10.5, "D_SMB": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
+HEIGHT = {"D_SMB": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
           "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
           "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}

@@ -68,17 +68,15 @@ assembly, CA$. **Hand-fitted parts, shipping and taxes are not included.**
 |---|---|---|
 | Boards | 47.32 | 14.67 |
 | Setup and stencil | 14.08 | 14.08 |
-| Components | 27.79 | 9.88 |
-| "Extended" part fees | 62.22 | 4.44 |
-| Soldering | 3.03 | 2.42 |
-| **Total** | **154.42** | **45.49** |
+| Components | 27.79 | 21.00 |
+| "Extended" part fees | 62.22 | 26.66 |
+| Soldering | 3.03 | 2.90 |
+| **Total** | **154.42** | **79.30** |
 
-The quote was read with the modem socket soldered by hand. It has since gone back to the factory:
-about CA$53 expected `[TO CONFIRM: new quote]`.
-
-Part of the saving is only moved: more parts are now bought separately and soldered by hand
-(`hand` in [bom.csv](chlorophyll-tcu/bom.csv)). The factory can fit one again for about
-CA$4.44 per type plus the part, except the ESP32, which needs the dearer Standard assembly.
+By hand: the vehicle connectors, the programming header and the ESP32, which would need the dearer
+Standard assembly. Six part types still carry the fee, with no fee-free equivalent found on
+2026-12-29: buck converter, inductor, fuse, modem socket, SIM holder, U.FL. With only the buck
+converter left and the others soldered by hand, the quote was CA$45.49.
 
 | Change | What it costs in return |
 |---|---|
@@ -86,7 +84,9 @@ CA$4.44 per type plus the part, except the ESP32, which needs the dearer Standar
 | TJA1043T to SN65HVD230 (3.3 V), 5 V regulator removed | Bus pins rated −4 to 16 V instead of ±58 V; 0.37 mA in standby |
 | SMCJ24CA to SMBJ24CA | 600 W instead of 1500 W against surges |
 | Two level shifter chips and a 1.8 V regulator to four MMBT3904 | UART limited to about 115200 baud `[TO CONFIRM: bench]` |
-| ESP32, SIM holder, U.FL, L1, F1, C2, D10 by hand | The ESP32 ground pad, under the module, is the hard one |
+| NUP2105L to H24VNT2B on the CAN lines | Clamps at 55 V instead of about 44 V: less protection for the transceiver |
+| 100 µF electrolytic to 2 × 10 µF ceramic and 1 Ω | Less energy stored on 12 V; damping to check on the bench |
+| ESP32 by hand | Its ground pad, under the module, may stay unsoldered (Espressif): it only helps cooling |
 
 ## Choices worth a second look
 
@@ -113,8 +113,7 @@ CA$4.44 per type plus the part, except the ESP32, which needs the dearer Standar
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
 - [ ] Level shifters: UART with the real modem at 115200 baud
-- [ ] JLCPCB preview: D2 and D3 with the cathode band towards M67 (turned after the first preview,
-      not seen again), LED D4 and
-      the modem socket J3 not checked
+- [x] JLCPCB preview: transistors, chips, D2, D3 and D10 the right way round
+- [ ] JLCPCB preview: LED D4, U.FL J6 and exact position of the modem socket J3
 - [ ] SIM holder under the original door: the original takes a full mini-SIM, this one a nano
 - [ ] M67 and M68 test fit in the car harness, before ordering any PCB
