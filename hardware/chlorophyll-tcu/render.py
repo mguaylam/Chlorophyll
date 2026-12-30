@@ -2,15 +2,15 @@
 """3D picture of the board: writes docs/images/board-3d.png.
 
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
-Hirose's models (references/pdf/, not in the repository) are used when present. The modem card, its
-socket and M113 are drawn here from the dimensions of their datasheets; the fuse is a simple shape.
+The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
+The modem card, M113 and, without TE's model, the modem socket are drawn here from the dimensions of their datasheets; the fuse is a simple shape.
 """
-import math, os, subprocess, sys, tempfile
+import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
 import pcbnew
 from generate_board import HERE, PROJ, mm
 
-ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"
+ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"; MAKERS = ROOT / "references/3dmodels/makers"
 BLACK, GOLD, METAL, BLUE = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45), (.02, .1, .25)
 TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
@@ -18,6 +18,7 @@ TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
 ODD, EVEN = [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.8, 8), (-2.2, 18))], [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.4, 8), (-1.8, 18))]
 SOCKET = [(-14.95, -3.76, 4.21, 14.95, 1.8, 5.6, BLACK), (-14.95, -3.76, 0, 14.95, -.3, 4.21, BLACK), (-14.95, -.3, 0, 14.95, 1.8, 3.0, BLACK), (-12.95, 1.8, 0, 12.95, 4.0, 2.2, BLACK),
           (-14.95, 1.8, 0, -12.95, 4.44, 4.4, BLACK), (12.95, 1.8, 0, 14.95, 4.44, 4.4, BLACK), (-14.95, -.3, 3.0, -12.95, 1.8, 4.21, BLACK), (12.95, -.3, 3.0, 14.95, 1.8, 4.21, BLACK)]
+SOCKET_BODY = list(SOCKET)
 SOCKET += [(x - .11, -4.58, 0, x + .11, -3.7, .25, GOLD) for g in ODD for x in g] + [(x - .11, 3.9, 0, x + .11, 4.6, .25, GOLD) for g in EVEN for x in g]
 SOCKET += [(x - .15, 1.7, 4.16, x + .15, 3.1, 4.5, GOLD) for g in ODD for x in g] + [(x - .18, -4.58, 0, x + .18, -3.7, 1.5, METAL) for x in (-14.15, 14.15)]
 # SIM7600 card, from figure 3 of the SIMCom PCIE hardware design V1.03; the small parts are approximate
@@ -60,17 +61,32 @@ def wrl(path, boxes, rings=()):
     Path(path).write_text(out)
 
 
+def paint(src, dst, col):
+    """Copy of a STEP file made of one solid, in one colour: TE gives no colour."""
+    s = Path(src).read_text(errors="ignore"); solid = re.findall(r"(#\d+)=MANIFOLD_SOLID_BREP", s); ctx = re.search(r"SHAPE_REPRESENTATION\('[^']*',\([^)]*\),(#\d+)\)", s)
+    assert len(solid) == 1 and ctx, "unexpected STEP file"
+    n = max(int(v) for v in re.findall(r"^#(\d+)=", s, re.M)) + 1; rgb = ",".join(f"{c:.4f}" for c in col)
+    new = [f"COLOUR_RGB('',{rgb})", f"FILL_AREA_STYLE_COLOUR('',#{n})", f"FILL_AREA_STYLE('',(#{n + 1}))", f"SURFACE_STYLE_FILL_AREA(#{n + 2})", f"SURFACE_SIDE_STYLE('',(#{n + 3}))", f"SURFACE_STYLE_USAGE(.BOTH.,#{n + 4})",
+           f"PRESENTATION_STYLE_ASSIGNMENT((#{n + 5}))", f"STYLED_ITEM('',(#{n + 6}),{solid[0]})", f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(#{n + 7}),{ctx.group(1)})"]
+    i = s.rindex("ENDSEC;"); Path(dst).write_text(s[:i] + "".join(f"#{n + k}={e};\n" for k, e in enumerate(new)) + s[i:])
+
+
 def main():
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
     env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
     with tempfile.TemporaryDirectory() as t:
-        wrl(f"{t}/modem.wrl", SOCKET + CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
-        use = {"J3": (f"{t}/modem.wrl", (0, 0, 0), (0, 0, 0)), "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
+        te = MAKERS / "te-1775838-2.stp"; real = te.exists()
+        if real: paint(te, f"{t}/socket.stp", BLACK)
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
+        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
+               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()
-            if r in use and Path(use[r][0]).exists():
-                m = pcbnew.FP_3DMODEL(); m.m_Filename = str(use[r][0]); m.m_Rotation = pcbnew.VECTOR3D(*use[r][1]); m.m_Offset = pcbnew.VECTOR3D(*use[r][2]); ms.clear(); ms.push_back(m)
+            for i, (path, rot, off) in enumerate(u for u in ([use[r]] if type(use.get(r)) is tuple else use.get(r, [])) if Path(u[0]).exists()):
+                m = pcbnew.FP_3DMODEL(); m.m_Filename = str(path); m.m_Rotation = pcbnew.VECTOR3D(*rot); m.m_Offset = pcbnew.VECTOR3D(*off)
+                if i == 0: ms.clear()
+                ms.push_back(m)
             if f.IsDNP(): ms.clear()
         pcb = f"{t}/{PROJ}.kicad_pcb"; pcbnew.SaveBoard(pcb, b)
         mask = "".join(f'(layer "{l}" (type "{n} Solder Mask") (color "#0A4A2CF2") (thickness 0.01))' for l, n in (("F.Mask", "Top"), ("B.Mask", "Bottom")))
