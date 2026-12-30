@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "35cb9a06-ea96-527c-ba57-2c26e2842863") (paper "A3")
-(title_block (title "Chlorophyll TCU - Vehicle: M67, M68, CAN, USB") (date "2026-12-29") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
+(title_block (title "Chlorophyll TCU - Vehicle: M67, M68, CAN, USB") (date "2026-12-30") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
 (lib_symbols
 (symbol "Chlorophyll:M67_GT25H2-40DP" (exclude_from_sim no) (in_bom yes) (on_board yes)
 (property "Reference" "J" (at 0 30.48 0) (effects (font (size 1.27 1.27))))

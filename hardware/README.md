@@ -11,7 +11,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 | `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
 | `mcu` | ESP32-S3-WROOM-1-N8, programming header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
-| `modem` | mini PCIe socket, 1.8 V level shifters, nano SIM |
+| `modem` | mini PCIe socket for a Quectel card (EG915Q-NA), nano SIM |
 
 The schematic is written by `generate_schematic.py`: connections are tables in that file.
 Run it from its folder. It **overwrites** the `.kicad_sch` files and `bom.csv`.
@@ -56,7 +56,7 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are about 123 and 125 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are about 121 and 127 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
 a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
@@ -64,7 +64,8 @@ a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
 ## Cost
 
 JLCPCB quote read on 2026-12-29, nothing ordered. 5 boards, 2 of them assembled, Economic
-assembly, CA$. Four small resistors were added since; no new part type. **Hand-fitted parts, shipping and taxes are not included.**
+assembly, CA$. Since then the modem level shifters were removed (89 factory parts instead of 103, one part type less):
+the price should be slightly lower, **not quoted again**. **Hand-fitted parts, shipping and taxes are not included.**
 
 | | 4 layers, before | 2 layers, now |
 |---|---|---|
@@ -85,7 +86,7 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 | 4 layers to 2 | More noise and heat to check around the buck converter |
 | TJA1043T to SN65HVD230 (3.3 V), 5 V regulator removed | Bus pins rated −4 to 16 V instead of ±58 V; 0.37 mA in standby |
 | SMCJ24CA to SMBJ24CA | 600 W instead of 1500 W against surges |
-| Two level shifter chips and a 1.8 V regulator to four MMBT3904 | UART limited to about 115200 baud `[TO CONFIRM: bench]` |
+| Level shifters and 1.8 V regulator removed: the Quectel card works at 3.3 V | SIMCom SIM7600 cards no longer fit |
 | NUP2105L to H24VNT2B on the CAN lines | Clamps at 55 V instead of about 44 V: less protection for the transceiver |
 | 100 µF electrolytic to 2 × 10 µF ceramic and 1 Ω | Less energy stored on 12 V; damping to check on the bench |
 | ESP32 by hand | Its ground pad, under the module, may stay unsoldered (Espressif): it only helps cooling |
@@ -95,11 +96,13 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - **1.0 mm board**: like the original. Hirose specifies M67 and M68 for 1.6 mm (M68: ± 0.2).
 - **Modem power**: 2 A available on 3.3 V, cut by two P-MOSFETs in parallel, off at reset.
 - **Wake sources**: ACC, IGN, CAN and modem RI and WAKE#, all active low on RTC GPIOs.
-  RI only pulses (about 60 ms, once enabled with `AT+CFGRI=1`); WAKE# stays low until the firmware clears it.
-  Use the plain PCIE card: pin 1 is a microphone input on the PCIEA version.
+  RI and WAKE# both pulse low for 120 ms on a message, once `AT+QCFG="risignaltype","physical"` is set.
 - **Modem supply during deep sleep**: the firmware must hold GPIO10 high, or the modem loses power.
-- **Level shifters**: one resistor divider per line, 0.24 mA in all, against 1.65 mA for the former shared one.
-- **Other modem cards**: Quectel mini PCIe cards have the UART on other pins, at 3.3 V. **They do not fit this board.**
+- **Modem signals**: direct, at 3.3 V, through 120 Ω. Before switching the modem off, the firmware must set
+  RXD and DTR low or floating, so that they do not feed an unpowered card.
+- **Other modem cards**: the Quectel EG25-GL has the same pins and screw holes, so it is the spare choice. SIMCom SIM7600
+  cards have the UART on other pins, at 1.8 V: **they do not fit this board**, and neither should Telit's LE910 cards
+  (UART on pins 3 and 5 at 1.8 V on the LE910Cx; LE910Q1 `[TO CONFIRM: its guide needs an account]`).
 - **CAN termination**: fitted but disconnected (solder jumper open), like the original.
 - **Not fitted**: 12 V activation output (2011-2012 cars).
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
@@ -120,7 +123,7 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
-- [ ] Level shifters: UART with the real modem at 115200 baud
+- [ ] Modem card in hand before ordering: none of the large distributors had the EG915Q-NA card in stock on 2026-12-30
 - [ ] Modem sleep with a connection open, and wake-up by RI and WAKE#
 - [x] JLCPCB preview: transistors, chips, D2, D3 and D10 the right way round
 - [ ] JLCPCB preview: LED D4, U.FL J6 and exact position of the modem socket J3

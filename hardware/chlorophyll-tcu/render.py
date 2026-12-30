@@ -3,7 +3,8 @@
 
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
 The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
-The modem socket (TE), the modem card and M113 (both from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets; the fuse is a simple shape.
+The modem socket (TE) and M113 (from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets.
+The modem card is always drawn here: Quectel only gives its 3D model to registered users. The fuse is a simple shape.
 """
 import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -11,7 +12,7 @@ import pcbnew
 from generate_board import HERE, PROJ, mm
 
 ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"; MAKERS = ROOT / "references/3dmodels/makers"
-BLACK, GOLD, METAL, BLUE = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45), (.02, .1, .25)
+BLACK, GOLD, METAL = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45)
 TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
 # mini PCIe socket, from the TE drawing C-1775838
@@ -21,18 +22,21 @@ SOCKET = [(-14.95, -3.76, 4.21, 14.95, 1.8, 5.6, BLACK), (-14.95, -3.76, 0, 14.9
 SOCKET_BODY = list(SOCKET)
 SOCKET += [(x - .11, -4.58, 0, x + .11, -3.7, .25, GOLD) for g in ODD for x in g] + [(x - .11, 3.9, 0, x + .11, 4.6, .25, GOLD) for g in EVEN for x in g]
 SOCKET += [(x - .15, 1.7, 4.16, x + .15, 3.1, 4.5, GOLD) for g in ODD for x in g] + [(x - .18, -4.58, 0, x + .18, -3.7, 1.5, METAL) for x in (-14.15, 14.15)]
-# SIM7600 card, from figure 3 of the SIMCom PCIE hardware design V1.03; the small parts are approximate
-Z = 4.15
-CARD = [(-15.5, 4, 3.15, 15.5, 43.8, Z, BLUE), (-15, 43.8, 3.15, 15, 50.8, Z, BLUE), (-12.85, 0, 3.15, -4.6, 4, Z, BLUE), (-3.1, 0, 3.15, 12.85, 4, Z, BLUE), (-14.2, 6.6, 1.65, 14.2, 43.7, 3.15, SILVER),
-        (-15.1, 13.7, Z + .1, 15.1, 43.1, Z + 1, BLUE), (-14.15, 14.2, Z + 1, 14.15, 42.4, Z + 3, SILVER), (-14.95, 45.3, Z, -9.1, 50.75, Z + .04, GOLD), (9.1, 45.3, Z, 14.95, 50.75, Z + .04, GOLD),
-        (-6.2, 6.1, Z, -1.7, 10, Z + .9, BLACK), (-1.3, 6.4, Z, 1.8, 9.2, Z + .8, BLACK)]
+# Quectel EG915Q-NA Mini PCIe: outline, holes, fingers and antenna sockets from the Quectel EG2x-GL Mini PCIe drawing (same card format),
+# size of the module (23.6 x 19.9 x 2.4 mm) from its datasheet; its place and the small parts are read on Quectel's picture
+Z = 4.15; GREEN = (.01, .2, .13); CREAM = (.85, .84, .8); TOP = 50.95
+CARD = [(-15, 3.3, Z - 1, 15, 45.05, Z, GREEN), (-9.1, 45.05, Z - 1, 9.1, TOP, Z, GREEN), (-12.85, 0, Z - 1, -4.6, 3.3, Z, GREEN), (-3.1, 0, Z - 1, 12.85, 3.3, Z, GREEN),
+        (-9.95, 15.2, Z, 9.95, 38.8, Z + .8, GREEN), (-9.45, 15.7, Z + .8, 9.45, 38.3, Z + 2.4, SILVER),
+        (-8.2, 5.2, Z, -6.2, 6.8, Z + .7, BLACK), (.6, 6.6, Z, 3.2, 8.4, Z + .9, BLACK), (11.6, 17.5, Z, 12.9, 19.3, Z + .8, BLACK)]
+for s in (-1, 1):                                          # gold corners, left open where the screws go
+    CARD += [(min(s * 9.1, s * 10.8), 45.05, Z - 1, max(s * 9.1, s * 10.8), TOP, Z + .02, GOLD), (min(s * 13.4, s * 15), 45.05, Z - 1, max(s * 13.4, s * 15), TOP, Z + .02, GOLD),
+             (min(s * 10.8, s * 13.4), 45.05, Z - 1, max(s * 10.8, s * 13.4), 46.75, Z + .02, GOLD), (min(s * 10.8, s * 13.4), 49.35, Z - 1, max(s * 10.8, s * 13.4), TOP, Z + .02, GOLD)]
 CARD += [(x - .3, .2, Z, x + .3, 2.5, Z + .03, GOLD) for g in ODD for x in g]
-CARD += [(s * 15.14 - .05, y - .3, Z + .05, s * 15.14 + .05, y + .3, Z + 1.02, GOLD) for s in (-1, 1) for y in [17.6 + 1.05 * i for i in range(21)]]
-CARD += [(x - .3, y - .05, Z + .05, x + .3, y + .05, Z + 1.02, GOLD) for y in (13.66, 43.14) for x in [-9.4 + 1.02 * i for i in range(21)]]
-for x in (6.6, 9, 11.2, 13.4): CARD += [(x - .8, 7.4, Z, x + .8, 8.2, Z + 1.3, METAL), (x - .8, 8.2, Z, x + .8, 10.4, Z + 1.3, TAN), (x - .8, 10.4, Z, x + .8, 11.2, Z + 1.3, METAL)]
-for x in (-5.6, .5, 5.5): CARD += [(x - 1.3, 46.1, Z, x + 1.3, 48.7, Z + .35, (.85, .84, .8)), (x - 1.5, 45.8, Z, x - 1.1, 49, Z + .2, GOLD), (x + 1.1, 45.8, Z, x + 1.5, 49, Z + .2, GOLD)]
+CARD += [(x - .5, y - .28, Z, x + .5, y + .28, Z + .5, TAN) for x, y in [(12.6, 22 + 2.4 * i) for i in range(6)] + [(-3 + 1.6 * i, 43.6) for i in range(5)] + [(9.5, 6 + 1.1 * i) for i in range(4)] + [(11.6, 6 + 1.1 * i) for i in range(4)]]
+ANTS = (-6.65, 6.1)                                        # main and GNSS
+for x in ANTS: CARD += [(x - 1.3, 47.6, Z, x + 1.3, 50.2, Z + .35, CREAM), (x - 1.5, 47.3, Z, x - 1.1, 50.5, Z + .2, GOLD), (x + 1.1, 47.3, Z, x + 1.5, 50.5, Z + .2, GOLD)]
 # rings: x y z of the centre, outer radius, inner radius, length, axis, colour
-CARD_RINGS = [(x, 47.4, Z + .8, 1, .8, 1, "z", GOLD) for x in (-5.6, .5, 5.5)] + [(x, 47.4, Z + .6, .25, 0, .8, "z", GOLD) for x in (-5.6, .5, 5.5)]
+CARD_RINGS = [(x, 48.9, Z + .8, 1, .8, 1, "z", GOLD) for x in ANTS] + [(x, 48.9, Z + .6, .25, 0, .8, "z", GOLD) for x in ANTS]
 CARD_RINGS += [(x, 48.05, 1.55, 1.9, 1.1, 3.1, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .7, 1.9, .6, 1.3, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .3, .7, 0, .5, "z", METAL) for x in (-12.1, 12.1)]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
 
@@ -78,8 +82,8 @@ def main():
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
         if real: paint(te, f"{t}/socket.stp", BLACK)
         wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
-        card, m113 = MAKERS / "sim7600g-h-pcie.step", MAKERS / "gt16c-1p-ds.step"
-        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (card, (-90, 0, 0), (0, 25.4, 3.15)) if card.exists() else (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
+        m113 = MAKERS / "gt16c-1p-ds.step"
+        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
                "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():

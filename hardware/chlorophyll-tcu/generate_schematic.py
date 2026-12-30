@@ -110,7 +110,6 @@ P = {
     "CAN": ("Interface_CAN_LIN", "SN65HVD230", "SN65HVD230DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C12084"),
     "NUP": ("Power_Protection", "NUP2105L", "H24VNT2B", "Package_TO_SOT_SMD:SOT-23", "C20615827"),
     "ESD4": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
-    "NPN": ("Transistor_BJT", "MMBT3904", "MMBT3904", "Package_TO_SOT_SMD:SOT-23", "C20526"),
     "MPCIE": ("Connector", "Bus_PCI_Express_Mini", "1775838-2 mini PCIe", "Chlorophyll:MiniPCIe_TE_1775838-2_FullCard", "C91936"),
     "SIM": ("Connector", "SIM_Card_Shielded", "NSIM-2-C nano SIM", "Connector_Card:nanoSIM_Hinged_CUI_NSIM-2-C", "C29799059"),
     "HSD": ("Chlorophyll", "VN800PS", "VN800PSTR-E", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C2688489"),
@@ -199,25 +198,21 @@ row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HS
 
 # ================================================================ MODEM
 sheet("modem", "LTE modem and SIM", [
-    "SIMCom SIM7600 mini PCIe card. Socket pin names are the generic PCIe ones; the SIMCom UART uses pins 17, 19, 44, 46.",
-    "Level shifters: one NPN per line, each base on its own 1.65 V divider from the modem rail (0.24 mA in all). Rail off = transistors off, so nothing feeds the unpowered modem. Up to 115200 baud.",
-    "Q7 and Q8 drive the modem, Q9 and Q10 read it. MODEM_RST high pulls PERST# low.",
-    "WAKE# is an open collector on the card: pulled up to the always-on +3V3, low until the firmware clears it (AT+CRIRS). RI only pulses. Use the plain PCIE card: pin 1 is a microphone input on the PCIEA one.",
-    "Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
+    "Quectel mini PCIe card: EG915Q-NA (LTE Cat 1 bis). Same pins on EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46.",
+    "Socket pin names are the generic PCIe ones. Quectel: 11 RXD in, 13 TXD out, 17 RI, 31 DTR, 1 WAKE#, all at 3.3 V: no level shifter.",
+    "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself.",
+    "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms.",
+    "R42: pull-up of the SIM data line, as in Quectel's reference circuit. Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
     "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
-part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 24, 39, 41, 52)},
-    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 17: "M_RXD", 19: "M_TXD", 44: "M_RI", 46: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
+part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 39, 41, 52)},
+    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 11: "M_RXD", 13: "M_TXD", 17: "MODEM_RI", 31: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
 row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("-", "C"),
     ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
-# to the modem: emitter = ESP32 side, collector = modem side; from the modem: the other way round
-for i, (mcu, m, r) in enumerate((("MODEM_RXD_MCU", "M_RXD", 1), ("MODEM_DTR", "M_DTR", 1), ("MODEM_TXD_MCU", "M_TXD", 0), ("MODEM_RI", "M_RI", 0))):
-    part("modem", f"Q{7+i}", "NPN", 72 + 22 * i, 36, {1: f"LS_B{i+1}", 2: mcu if r else m, 3: m if r else mcu})
-DIVIDERS = [("LS_B1", "100k", 41, 47), ("LS_B2", "100k", 42, 48), ("LS_B3", "22k", 43, 50), ("LS_B4", "100k", 44, 51), ("M_RXD", "22k", 45, 52), ("M_DTR", "47k", 46, 53)]
-row("modem", 46, [(v, "+3V3_MODEM", n, {"ref": f"R{a}"}) for n, v, a, _ in DIVIDERS] + [("100k", "+3V3", "MODEM_WAKE_N", {"ref": "R54"})], x0=70)
-row("modem", 74, [(v, n, "GND", {"ref": f"R{b}"}) for n, v, _, b in DIVIDERS], x0=84.5)
-row("modem", 62, [("100k", "+3V3", "MODEM_RXD_MCU"), ("100k", "+3V3", "MODEM_DTR"), ("10k", "+3V3", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
+# resistors in series: they limit the current if a pin of the ESP32 is left high while the modem is off
+row("modem", 62, [("120R", "MODEM_RXD_MCU", "M_RXD"), ("120R", "MODEM_DTR", "M_DTR"), ("120R", "M_TXD", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
     ("100k", "MODEM_RST", "GND"), ("100n", "M_PERST_N", "GND"), ("22R", "M_SIM_IO", "SIM_IO"), ("22R", "M_SIM_CLK", "SIM_CLK"), ("22R", "M_SIM_RST", "SIM_RST"), ("100n", "SIM_VDD", "GND")], x0=62)
+row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_VDD", "SIM_IO", {"ref": "R42"}), ("100k", "+3V3", "MODEM_WAKE_N", {"ref": "R54"})], x0=62)
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
 part("modem", "D11", "ESD4", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
@@ -277,7 +272,7 @@ def build(sh, page):
         body += f'(text "{t}" (exclude_from_sim no) (at 12.7 {262+4*i} 0) {E(1.6, " (justify left)")} (uuid "{uid("note", sh, i)}"))\n'
     libs = "".join(used.values())
     return (f'(kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "{uid("file", sh)}") (paper "A3")\n'
-            f'(title_block (title "Chlorophyll TCU - {d["title"]}") (date "2026-12-29") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))\n(lib_symbols\n{libs})\n{body})\n')
+            f'(title_block (title "Chlorophyll TCU - {d["title"]}") (date "2026-12-30") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))\n(lib_symbols\n{libs})\n{body})\n')
 
 page = 2; boxes = ""
 for i, sh in enumerate(SHEETS):
@@ -287,7 +282,7 @@ for i, sh in enumerate(SHEETS):
               f'(instances (project "{PROJ}" (path "/{ROOT}" (page "{page}")))))\n'); page += 1
 Path(f"{PROJ}.kicad_sch").write_text(
     f'(kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "{ROOT}") (paper "A4")\n'
-    f'(title_block (title "Chlorophyll TCU") (date "2026-12-29") (rev "A draft"))\n(lib_symbols)\n{boxes}'
+    f'(title_block (title "Chlorophyll TCU") (date "2026-12-30") (rev "A draft"))\n(lib_symbols)\n{boxes}'
     f'(sheet_instances (path "/" (page "1"))))\n')
 Path("Chlorophyll.kicad_sym").write_text('(kicad_symbol_lib (version 20231120) (generator "chlorophyll")\n' + "".join(CUSTOM.values()) + ")\n")
 Path("fp-lib-table").write_text('(fp_lib_table (version 7)\n (lib (name "Chlorophyll")(type "KiCad")(uri "${KIPRJMOD}/Chlorophyll.pretty")(options "")(descr "")))\n')
