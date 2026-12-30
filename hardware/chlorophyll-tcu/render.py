@@ -3,7 +3,7 @@
 
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
 Hirose's models (references/pdf/, not in the repository) are used when present. The modem card, its
-socket, M113 and the fuse have no model: simple shapes stand in for them.
+socket and M113 are drawn here from the dimensions of their datasheets; the fuse is a simple shape.
 """
 import math, os, subprocess, sys, tempfile
 from pathlib import Path
@@ -12,11 +12,27 @@ from generate_board import HERE, PROJ, mm
 
 ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"
 BLACK, GOLD, METAL, BLUE = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45), (.02, .1, .25)
+TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
-SOCKET = [(-15, -4.2, 0, 15, -1, 5.2, BLACK), (-15, -1, 0, 15, 3.4, 1.6, BLACK), (-15, -1, 1.6, -13.4, 3.4, 5.2, BLACK), (13.4, -1, 1.6, 15, 3.4, 5.2, BLACK)]
-CARD = [(-15, -.9, 3.1, 15, 50.8, 4.1, BLUE), (-13.4, 9, 4.1, 13.4, 41, 6.5, METAL), (-14.8, 45.4, 4.1, -9.4, 50.6, 4.14, GOLD), (9.4, 45.4, 4.1, 14.8, 50.6, 4.14, GOLD),
-        (-13.6, 46.5, 0, -10.6, 49.6, 3.1, METAL), (10.6, 46.5, 0, 13.6, 49.6, 3.1, METAL), (-13.8, 46.3, 4.1, -10.4, 49.8, 5.3, METAL), (10.4, 46.3, 4.1, 13.8, 49.8, 5.3, METAL),
-        (-7, 43, 4.1, -4, 46, 5.3, GOLD), (0, 43, 4.1, 3, 46, 5.3, GOLD), (5, 43, 4.1, 8, 46, 5.3, GOLD)]
+# mini PCIe socket, from the TE drawing C-1775838
+ODD, EVEN = [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.8, 8), (-2.2, 18))], [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.4, 8), (-1.8, 18))]
+SOCKET = [(-14.95, -3.76, 4.21, 14.95, 1.8, 5.6, BLACK), (-14.95, -3.76, 0, 14.95, -.3, 4.21, BLACK), (-14.95, -.3, 0, 14.95, 1.8, 3.0, BLACK), (-12.95, 1.8, 0, 12.95, 4.0, 2.2, BLACK),
+          (-14.95, 1.8, 0, -12.95, 4.44, 4.4, BLACK), (12.95, 1.8, 0, 14.95, 4.44, 4.4, BLACK), (-14.95, -.3, 3.0, -12.95, 1.8, 4.21, BLACK), (12.95, -.3, 3.0, 14.95, 1.8, 4.21, BLACK)]
+SOCKET += [(x - .11, -4.58, 0, x + .11, -3.7, .25, GOLD) for g in ODD for x in g] + [(x - .11, 3.9, 0, x + .11, 4.6, .25, GOLD) for g in EVEN for x in g]
+SOCKET += [(x - .15, 1.7, 4.16, x + .15, 3.1, 4.5, GOLD) for g in ODD for x in g] + [(x - .18, -4.58, 0, x + .18, -3.7, 1.5, METAL) for x in (-14.15, 14.15)]
+# SIM7600 card, from figure 3 of the SIMCom PCIE hardware design V1.03; the small parts are approximate
+Z = 4.15
+CARD = [(-15.5, 4, 3.15, 15.5, 43.8, Z, BLUE), (-15, 43.8, 3.15, 15, 50.8, Z, BLUE), (-12.85, 0, 3.15, -4.6, 4, Z, BLUE), (-3.1, 0, 3.15, 12.85, 4, Z, BLUE), (-14.2, 6.6, 1.65, 14.2, 43.7, 3.15, SILVER),
+        (-15.1, 13.7, Z + .1, 15.1, 43.1, Z + 1, BLUE), (-14.15, 14.2, Z + 1, 14.15, 42.4, Z + 3, SILVER), (-14.95, 45.3, Z, -9.1, 50.75, Z + .04, GOLD), (9.1, 45.3, Z, 14.95, 50.75, Z + .04, GOLD),
+        (-6.2, 6.1, Z, -1.7, 10, Z + .9, BLACK), (-1.3, 6.4, Z, 1.8, 9.2, Z + .8, BLACK)]
+CARD += [(x - .3, .2, Z, x + .3, 2.5, Z + .03, GOLD) for g in ODD for x in g]
+CARD += [(s * 15.14 - .05, y - .3, Z + .05, s * 15.14 + .05, y + .3, Z + 1.02, GOLD) for s in (-1, 1) for y in [17.6 + 1.05 * i for i in range(21)]]
+CARD += [(x - .3, y - .05, Z + .05, x + .3, y + .05, Z + 1.02, GOLD) for y in (13.66, 43.14) for x in [-9.4 + 1.02 * i for i in range(21)]]
+for x in (6.6, 9, 11.2, 13.4): CARD += [(x - .8, 7.4, Z, x + .8, 8.2, Z + 1.3, METAL), (x - .8, 8.2, Z, x + .8, 10.4, Z + 1.3, TAN), (x - .8, 10.4, Z, x + .8, 11.2, Z + 1.3, METAL)]
+for x in (-5.6, .5, 5.5): CARD += [(x - 1.3, 46.1, Z, x + 1.3, 48.7, Z + .35, (.85, .84, .8)), (x - 1.5, 45.8, Z, x - 1.1, 49, Z + .2, GOLD), (x + 1.1, 45.8, Z, x + 1.5, 49, Z + .2, GOLD)]
+# rings: x y z of the centre, outer radius, inner radius, length, axis, colour
+CARD_RINGS = [(x, 47.4, Z + .8, 1, .8, 1, "z", GOLD) for x in (-5.6, .5, 5.5)] + [(x, 47.4, Z + .6, .25, 0, .8, "z", GOLD) for x in (-5.6, .5, 5.5)]
+CARD_RINGS += [(x, 48.05, 1.55, 1.9, 1.1, 3.1, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .7, 1.9, .6, 1.3, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .3, .7, 0, .5, "z", METAL) for x in (-12.1, 12.1)]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
 
 HOUSING = (.62, .62, .64)
@@ -24,7 +40,6 @@ HOUSING = (.62, .62, .64)
 M113 = [(-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 11.2, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 0, 4.8, -3, 1, HOUSING),
         (-4.8, -5, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -3, 0, 4.8, 1, 8.65, HOUSING), (-2.4, -13.6, 10, -1.6, -5, 11.2, HOUSING), (1.6, -13.6, 10, 2.4, -5, 11.2, HOUSING),
         (-5.4, -9.075, 0, -4.8, -4.075, 4, HOUSING), (4.8, -9.075, 0, 5.4, -4.075, 4, HOUSING)]
-# rings: x y z of the centre, outer radius, inner radius, length, axis, colour
 M113_RINGS = [(x, -6.575, 2, 2.5, 1.25, 4, "z", HOUSING) for x in (-6.6, 6.6)] + [(0, -8.5, 4.7, 2.7, 2.3, 7, "y", METAL), (0, -7, 4.7, 2.3, .5, 4, "y", (.8, .78, .7)), (0, -8.2, 4.7, .5, 0, 7, "y", GOLD)]
 
 
@@ -49,7 +64,7 @@ def main():
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
     env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
     with tempfile.TemporaryDirectory() as t:
-        wrl(f"{t}/modem.wrl", SOCKET + CARD); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
+        wrl(f"{t}/modem.wrl", SOCKET + CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
         use = {"J3": (f"{t}/modem.wrl", (0, 0, 0), (0, 0, 0)), "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():

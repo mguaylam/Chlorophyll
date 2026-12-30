@@ -56,14 +56,15 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, USB D+ and D− are about 122 and 129 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are about 123 and 125 mm.
+The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
 a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
 
 ## Cost
 
 JLCPCB quote read on 2026-12-29, nothing ordered. 5 boards, 2 of them assembled, Economic
-assembly, CA$. **Hand-fitted parts, shipping and taxes are not included.**
+assembly, CA$. Four small resistors were added since; no new part type. **Hand-fitted parts, shipping and taxes are not included.**
 
 | | 4 layers, before | 2 layers, now |
 |---|---|---|
@@ -93,7 +94,12 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 
 - **1.0 mm board**: like the original. Hirose specifies M67 and M68 for 1.6 mm (M68: ± 0.2).
 - **Modem power**: 2 A available on 3.3 V, cut by two P-MOSFETs in parallel, off at reset.
-- **Wake sources**: ACC, IGN, CAN and modem RI, all active low on RTC GPIOs.
+- **Wake sources**: ACC, IGN, CAN and modem RI and WAKE#, all active low on RTC GPIOs.
+  RI only pulses (about 60 ms, once enabled with `AT+CFGRI=1`); WAKE# stays low until the firmware clears it.
+  Use the plain PCIE card: pin 1 is a microphone input on the PCIEA version.
+- **Modem supply during deep sleep**: the firmware must hold GPIO10 high, or the modem loses power.
+- **Level shifters**: one resistor divider per line, 0.24 mA in all, against 1.65 mA for the former shared one.
+- **Other modem cards**: Quectel mini PCIe cards have the UART on other pins, at 3.3 V. **They do not fit this board.**
 - **CAN termination**: fitted but disconnected (solder jumper open), like the original.
 - **Not fitted**: 12 V activation output (2011-2012 cars).
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
@@ -115,6 +121,7 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
 - [ ] Level shifters: UART with the real modem at 115200 baud
+- [ ] Modem sleep with a connection open, and wake-up by RI and WAKE#
 - [x] JLCPCB preview: transistors, chips, D2, D3 and D10 the right way round
 - [ ] JLCPCB preview: LED D4, U.FL J6 and exact position of the modem socket J3
 - [ ] SIM holder under the original door: the original takes a full mini-SIM, this one a nano
