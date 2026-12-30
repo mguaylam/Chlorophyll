@@ -142,6 +142,21 @@ All three are Hirose. Part numbers read from the housings `[VERIFIED: photo]`:
 | M68 | `GT17HN-16DP` | `GT17HN-16DP-2H`: (56) 200 at JLCPCB, (58) 40 at DigiKey on 2026-12-29. **Not (55)**: it has a screw tab on top, the original has none |
 | M113 | `GT16C-1P-H` | `GT16C-1P-DS`: pre-order at JLCPCB, 3 minimum, on 2026-12-29. Same car plug (`GT16C-1S-HU`), light gray. Not (A) or (B), which are keyed differently. The current version of the original, `GT16C-1P-H(55)`, has no stock and a minimum of 200 |
 
+### Buying them
+
+Stock and prices read on 2026-12-30, one piece, before shipping and taxes:
+
+| Connector | Where | Price | Stock |
+|---|---|---|---|
+| M67 `GT25H2-40DP-2.2H(10)` | [LCSC](https://www.lcsc.com/product-detail/C19188038.html) | US$2.62 | 80 |
+| M68 `GT17HN-16DP-2H(56)` | [LCSC](https://www.lcsc.com/product-detail/C17380083.html) | US$4.62 | 200 |
+| M68 `GT17HN-16DP-2H(58)` | DigiKey | CA$6.26 | 40 |
+| M113 `GT16C-1P-DS` | DigiKey | CA$5.99 | **0**, 50 expected on 2027-03-24 |
+
+- M67 at DigiKey is out of stock too (200 expected on 2027-04-21).
+- M113 is not needed for the first tests: a small LTE antenna can plug straight into the modem card. It can be soldered later.
+- JLCPCB lists M113 for pre-order only, 3 minimum. LCSC and Mouser have none.
+
 ### M68 replacement: `GT17HN-16DP-2H(56)` or `(58)`
 
 Source: Hirose drawings of

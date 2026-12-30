@@ -11,7 +11,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 | `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
 | `mcu` | ESP32-S3-WROOM-1-N16R8 (16 MB of flash, 8 MB of PSRAM), programming header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
-| `modem` | mini PCIe socket for a Quectel card (EG916Q-GL), nano SIM, modem recovery holes |
+| `modem` | mini PCIe socket for a Quectel card (EG916Q-GL), nano SIM, modem recovery header |
 
 The schematic is written by `generate_schematic.py`: connections are tables in that file.
 Run it from its folder. It **overwrites** the `.kicad_sch` files and `bom.csv`.
@@ -57,7 +57,7 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are about 123 and 126 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 122 and 126 mm, the modem recovery USB pair 29 and 27 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
 a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
@@ -79,7 +79,7 @@ Economic assembly, CA$. All 38 part types were available. **The modem card, hand
 The last increase is C38, the 470 µF capacitor that Quectel asks for on the modem supply: the part and one more fee.
 The site asks to confirm the SRV05-4 (U5, D11) by hand in the parts list. If left unticked, it is not fitted.
 
-By hand: the vehicle connectors, the programming header and the ESP32, which would need the dearer
+By hand: the vehicle connectors, the two pin headers and the ESP32, which would need the dearer
 Standard assembly. Seven part types still carry the fee, with no fee-free equivalent found: buck converter, inductor, fuse,
 modem socket, SIM holder, U.FL and C38. On 2026-12-29, before C38, with only the buck converter left and
 the others soldered by hand, the quote was CA$45.49.
@@ -106,9 +106,10 @@ the others soldered by hand, the quote was CA$45.49.
 - **Other modem cards**: the Quectel EG915Q-NA and EG25-GL have the same pins and screw holes, so they are the spare choices. SIMCom SIM7600
   cards have the UART on other pins, at 1.8 V: **they do not fit this board**, and neither should Telit's LE910 cards
   (UART on pins 3 and 5 at 1.8 V on the LE910Cx; LE910Q1 `[TO CONFIRM: its guide needs an account]`).
-- **Recovery**: J4 programs the ESP32 even with an empty flash (serial port, EN, IO0). J8, five holes left empty beside the modem socket,
+- **Recovery**: J4 programs the ESP32 even with an empty flash (serial port, EN, IO0). J8, a five-pin header on the top edge,
   gives the modem's USB and debug UART with the card in place. It replaces TP6 and TP7, which were under the card. Quectel requires
-  access to the debug UART (V1.2, table 5): it was missing. **Pins 4 and 5 of J8 are at 1.8 V.** Details:
+  access to the debug UART (V1.2, table 5): it was missing. J8 is there because the case is too low
+  left of the socket for pins of 11.5 mm. **Pins 4 and 5 of J8 are at 1.8 V.** Details:
   [cellular-wake.md](../docs/cellular-wake.md#updates-and-recovery).
 - **CAN termination**: fitted but disconnected (solder jumper open), like the original.
 - **Not fitted**: 12 V activation output (2011-2012 cars).
