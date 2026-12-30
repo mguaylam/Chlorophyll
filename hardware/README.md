@@ -8,7 +8,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 
 | Sheet | Content |
 |---|---|
-| `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, always-on 5 V for CAN, modem switch |
+| `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
 | `mcu` | ESP32-S3-WROOM-1-N8, programming header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
 | `modem` | mini PCIe socket, 1.8 V level shifters, nano SIM |
@@ -19,7 +19,7 @@ Run it from its folder. It **overwrites** the `.kicad_sch` files and `bom.csv`.
 `generate_footprints.py` writes the project footprints in `Chlorophyll.pretty`: M67, M68 and
 the modem socket with its two card screw holes. M67 and M68 were checked by placing the
 Hirose 3D models on them: every lead lands on its pad, every leg goes through its hole.
-M113 (not fitted) has no footprint yet.
+M113 is drawn from the Hirose drawing.
 
 ## PCB placement
 
@@ -27,17 +27,19 @@ M113 (not fitted) has no footprint yet.
 connectors at the measured positions, all parts on the component side. It **overwrites** the
 board: stop using it once routing starts in KiCad.
 
-- **Stack-up**: 1.0 mm, 4 layers `[PROPOSAL]`.
+- **Stack-up**: 1.0 mm, 2 layers `[PROPOSAL]`. Ground fills both sides, joined by a 5 mm grid of vias.
 - **Case posts**: no part and no copper within 4.6 mm of the six large holes.
 - **Height limits**, estimated from the case photos: 2 mm for X 22 to 50, 3 mm for X 50 to
   70 `[TO MEASURE: case]`. Under the modem card: 1.2 mm.
 - **ESP32-S3**: antenna end at the right edge, between the case inserts.
 - **Routing**: `route_board.py` draws the power areas, then `maze.cpp` routes the signals.
-  It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture).
+  It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture),
+  `fabrication.py` (Gerbers, parts and positions for JLCPCB, in `hardware/fabrication/`, not in git).
 - The script reports parts that overlap, sit on a post, or are too tall for their zone.
 
-### Routing review, 2026-12-29
+### Routing review, 2026-12-29 (4-layer version)
 
+The board has since been routed again on 2 layers, see [Cost](#cost).
 Done with KiCad's data and the TI and NXP datasheets, not by an electronics engineer and
 not on a real board.
 
@@ -52,8 +54,36 @@ not on a real board.
 | 12 V input: 3 vias under M67 | 5 vias |
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
-TJA1043 checked against NXP Rev. 7.0: pin numbers, 3.3 V on VIO (2.8 V minimum), WAKE to
-ground. Accepted for now: signals on the back cross the gaps between the In2 power areas.
+On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
+continuous on the back under the buck converter, USB D+ and D− are about 122 and 129 mm.
+Weak points: the converter's feedback track passes under the inductor, the back is no longer
+a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
+
+## Cost
+
+JLCPCB quote read on 2026-12-29, nothing ordered. 5 boards, 2 of them assembled, Economic
+assembly, CA$. **Hand-fitted parts, shipping and taxes are not included.**
+
+| | 4 layers, before | 2 layers, now |
+|---|---|---|
+| Boards | 47.32 | 14.67 |
+| Setup and stencil | 14.08 | 14.08 |
+| Components | 27.79 | 9.88 |
+| "Extended" part fees | 62.22 | 4.44 |
+| Soldering | 3.03 | 2.42 |
+| **Total** | **154.42** | **45.49** |
+
+Part of the saving is only moved: more parts are now bought separately and soldered by hand
+(`hand` in [bom.csv](chlorophyll-tcu/bom.csv)). The factory can fit one again for about
+CA$4.44 per type plus the part, except the ESP32, which needs the dearer Standard assembly.
+
+| Change | What it costs in return |
+|---|---|
+| 4 layers to 2 | More noise and heat to check around the buck converter |
+| TJA1043T to SN65HVD230 (3.3 V), 5 V regulator removed | Bus pins rated −4 to 16 V instead of ±58 V; 0.37 mA in standby |
+| SMCJ24CA to SMBJ24CA | 600 W instead of 1500 W against surges |
+| Two level shifter chips and a 1.8 V regulator to four MMBT3904 | UART limited to about 115200 baud `[TO CONFIRM: bench]` |
+| ESP32, modem socket, SIM holder, U.FL, L1, F1, C2, D10 by hand | The 0.8 mm pitch socket and the ESP32 ground pad are the hard ones |
 
 ## Choices worth a second look
 
@@ -64,9 +94,8 @@ ground. Accepted for now: signals on the back cross the gaps between the In2 pow
 - **Not fitted**: 12 V activation output (2011-2012 cars).
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
   the same place as the original. Its two screw ears make it 18.2 mm wide, against about 13.
-- **Assembly cost**: 15 part types carry the JLCPCB "extended" fee, about US$46 at US$3.07
-  each, plus US$9.71 setup and stencil `[TO CONFIRM: quote]`. Parts, boards and shipping excluded.
-  Stock and prices read through jlcsearch.tscircuit.com on 2026-12-29.
+- **CAN transceiver**: the cheap one is the least robust choice on this board. A mistake on the
+  12 V side is more likely to destroy it than the TJA1043T.
 
 ## Before ordering
 
@@ -79,6 +108,9 @@ ground. Accepted for now: signals on the back cross the gaps between the In2 pow
 - [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation
-- [ ] TJA1043T: read the NXP datasheet (sleep with VCC present, wake reported on RXD)
+- [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
+- [ ] Level shifters: UART with the real modem at 115200 baud
+- [ ] JLCPCB preview: D2 and D3 with the cathode band towards M67 (turned after the first preview,
+      not seen again), LED D4 not checked
 - [ ] SIM holder under the original door: the original takes a full mini-SIM, this one a nano
 - [ ] M67 and M68 test fit in the car harness, before ordering any PCB

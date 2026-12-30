@@ -218,7 +218,7 @@ assign the pins differently. Use only [pinout.md](pinout.md).
 ## Design implications (proposals)
 
 - **CAN**: prefer a transceiver with sleep, bus wake and INH, like the original.
-  Candidates: TJA1043T or TCAN1043A-Q1, see [hardware.md](hardware.md).
+  The draft board uses a cheaper SN65HVD230 without INH, see [hardware.md](hardware.md).
 - **CAN termination**: not fitted by default, like the original. Keep a 120 Ω footprint
   behind an open jumper for bench work.
 - **Switched 12 V output**: footprint only, unpopulated on a 2015 car.
