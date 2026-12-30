@@ -46,7 +46,7 @@ def main():
             if f.IsDNP(): ms.clear()
         pcb = f"{t}/{PROJ}.kicad_pcb"; pcbnew.SaveBoard(pcb, b)
         mask = "".join(f'(layer "{l}" (type "{n} Solder Mask") (color "#0A4A2CF2") (thickness 0.01))' for l, n in (("F.Mask", "Top"), ("B.Mask", "Bottom")))
-        cu = "".join(f'(layer "{l}" (type "copper") (thickness 0.035))' + (f'(layer "dielectric {i}" (type "core") (thickness 0.28) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))' if i < 4 else "") for i, l in enumerate(("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"), 1))
+        cu = "".join(f'(layer "{l}" (type "copper") (thickness 0.035))' + (f'(layer "dielectric {i}" (type "core") (thickness 0.91) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))' if i < 2 else "") for i, l in enumerate(("F.Cu", "B.Cu"), 1))
         s = Path(pcb).read_text(); assert s.count("(setup") == 1       # board colour, for the picture only
         Path(pcb).write_text(s.replace("(setup", "(setup (stackup " + mask.replace('(layer "B.Mask"', cu + '(layer "B.Mask"') + ")", 1))
         out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs/images/board-3d.png"; out.parent.mkdir(parents=True, exist_ok=True)
