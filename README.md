@@ -69,7 +69,7 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 |---|---|
 | [architecture.md](docs/architecture.md) | System overview |
 | [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, waking the parked car |
-| [modem-bench-test.md](docs/modem-bench-test.md) | Test to run before ordering the board: modem asleep and connected |
+| [modem.md](docs/modem.md) | LTE modem: why the Quectel EG915Q-NA, where to buy it, tests on the first board |
 | [radio-gateway.md](docs/radio-gateway.md) | Navigation unit online: CARWINGS and new software over HTTPS |
 | [protocol-server.md](docs/protocol-server.md) | Original TCU ↔ server protocol (port 55230), reference |
 | [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |

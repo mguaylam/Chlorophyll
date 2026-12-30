@@ -54,8 +54,8 @@ Expected delay: 1 to 4 s to reach the sleeping modem, then 3 to 7 s for the ESP3
 Both are estimates `[TO MEASURE]`. A connection that died without notice is only seen after up
 to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget).
 
-**Not proven yet**: whether the modem really sleeps while connected. See
-[modem-bench-test.md](modem-bench-test.md).
+**Not proven yet**: whether the modem really sleeps while connected. The design does not depend on it: awake,
+the chosen modem should still keep the whole board near 5 mA. See [modem.md](modem.md).
 
 ### Alternatives
 
@@ -63,7 +63,7 @@ to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget
 |---|---|
 | Modem holds a plain TCP connection, ESP32 does TLS and MQTT over it (light sleep) | Faster reaction and all keys in the ESP32, but the ESP32 must wake for every keepalive. **Second choice, same board**: test both |
 | Modem's MQTT client alone, message passed to the ESP32 | The command is lost if the ESP32 is still starting |
-| Check-ins only | Up to one interval of delay. **Fallback** if the modem does not sleep while connected |
+| Check-ins only | Up to one interval of delay. **Fallback** if the doorbell proves unreliable |
 | SMS as a bell | Needs a plan with SMS |
 | Command service on the server, resending until `received` | One more program to maintain. Add it only if tests show many missed bells |
 
@@ -167,8 +167,8 @@ which needs its own antenna).
 
 No logic runs in the broker: it stores and delivers. Mosquitto is enough.
 
-- **TLS, with the certificate checked by both clients.** The modem does not check it by default:
-  set `authmode` to 1 or 2. It supports TLS 1.2 at most.
+- **TLS, with the certificate checked by both clients.** Set the modem to check it
+  (`AT+QSSLCFG`, `seclevel` 1 or 2): do not rely on its default.
 - **A private certificate authority** for the car, rather than Let's Encrypt, whose short-lived
   certificates and changing chain would have to be followed by a parked car.
 - Two accounts per car, as above. Clients may publish on `cmd`, never on the other topics.
@@ -206,5 +206,5 @@ Signing each command in the app, so that a compromised broker could not invent o
 ## Next steps
 
 1. Write a simulated car in Python that replays the 2015 captures.
-2. Run the [modem bench test](modem-bench-test.md) `[TO MEASURE]`.
+2. Run the [modem tests](modem.md#tests-on-the-first-board) on the first board `[TO MEASURE]`.
 3. Write the ESP32-S3 firmware against the same messages.
