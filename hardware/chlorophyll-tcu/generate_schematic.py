@@ -118,6 +118,7 @@ P = {
     "M67": ("Chlorophyll", "M67_GT25H2-40DP", "GT25H2-40DP-2.2H(10)", "Chlorophyll:Hirose_GT25H2-40DP-2.2H", ""),
     "M68": ("Chlorophyll", "M68_GT17HN-16DP", "GT17HN-16DP-2H(56)", "Chlorophyll:Hirose_GT17HN-16DP-2H", ""),
     "HDR": ("Connector_Generic", "Conn_01x06", "PROG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ""),
+    "HDR5": ("Connector_Generic", "Conn_01x05", "MODEM RECOVERY", "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", ""),
     "UFL": ("Connector", "Conn_Coaxial", "U.FL", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", "C88374"),
     "M113": ("Connector", "Conn_Coaxial", "GT16C-1P-DS", "Chlorophyll:Hirose_GT16C-1P-DS", ""),
     "JP": ("Jumper", "SolderJumper_2_Open", "open", "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm", ""),
@@ -199,16 +200,17 @@ row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HS
 
 # ================================================================ MODEM
 sheet("modem", "LTE modem and SIM", [
-    "Quectel mini PCIe card: EG915Q-NA (LTE Cat 1 bis). Same pins on EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46.",
+    "Quectel mini PCIe card: EG916Q-GL (LTE Cat 1 bis, worldwide). Same pins on EG915Q-NA and EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46.",
     "Socket pin names are the generic PCIe ones. Quectel: 11 RXD in, 13 TXD out, 17 RI, 31 DTR, 1 WAKE#, all at 3.3 V: no level shifter.",
     "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself.",
     "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms.",
-    "R42: pull-up of the SIM data line, as in Quectel's reference circuit. Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
+    "R42: pull-up of the SIM data line, as in Quectel's reference circuit. SIM detect is not used.",
+    "J8, holes left empty: recovery of the modem. 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it.",
     "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm.",
     "C38: 470 uF low ESR, as Quectel asks. The ceramic capacitors alone are 347 uF nominal, less at 3.3 V."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
 part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 39, 41, 52)},
-    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 11: "M_RXD", 13: "M_TXD", 17: "MODEM_RI", 31: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
+    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 11: "M_RXD", 13: "M_TXD", 17: "MODEM_RI", 31: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP", 28: "M_DBG_RXD", 48: "M_DBG_TXD"})
 row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("-", "C"),
     ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
 two("modem", "470u", "+3V3_MODEM", "GND", 115, 17, ref="C38")
@@ -219,9 +221,9 @@ row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
 part("modem", "D11", "ESD4", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
-part("modem", "TP6", "TP", 14, 90, {1: "M_USB_DN"}); part("modem", "TP7", "TP", 24, 90, {1: "M_USB_DP"})
+part("modem", "J8", "HDR5", 18, 90, {1: "GND", 2: "M_USB_DN", 3: "M_USB_DP", 4: "M_DBG_TXD", 5: "M_DBG_RXD"}, dnp=True)
 part("modem", "J6", "UFL", 36, 90, {1: "ANT", 2: "GND"}); part("modem", "J7", "M113", 50, 90, {1: "ANT", 2: "GND"})
-FLAGS = ["+12V_F", "+12V_P", "GND", "+3V3", "+3V3_MODEM"]   # nets fed through passive parts
+FLAGS = ["+12V_F", "+12V_P", "GND", "+3V3", "+3V3_MODEM", "M_DBG_RXD", "M_DBG_TXD"]   # nets fed through passive parts; the generic socket symbol calls pins 28 and 48 power inputs
 
 # ---------------------------------------------------------------- output
 E = lambda s=1.27, extra="": f"(effects (font (size {s} {s})){extra})"

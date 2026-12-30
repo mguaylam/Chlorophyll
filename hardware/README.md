@@ -11,7 +11,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 | `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
 | `mcu` | ESP32-S3-WROOM-1-N8, programming header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
-| `modem` | mini PCIe socket for a Quectel card (EG915Q-NA), nano SIM |
+| `modem` | mini PCIe socket for a Quectel card (EG916Q-GL), nano SIM, modem recovery holes |
 
 The schematic is written by `generate_schematic.py`: connections are tables in that file.
 Run it from its folder. It **overwrites** the `.kicad_sch` files and `bom.csv`.
@@ -101,9 +101,13 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - **Modem supply during deep sleep**: the firmware must hold GPIO10 high, or the modem loses power.
 - **Modem signals**: direct, at 3.3 V, through 120 Ω. Before switching the modem off, the firmware must set
   RXD and DTR low or floating, so that they do not feed an unpowered card.
-- **Other modem cards**: the Quectel EG25-GL has the same pins and screw holes, so it is the spare choice. SIMCom SIM7600
+- **Other modem cards**: the Quectel EG915Q-NA and EG25-GL have the same pins and screw holes, so they are the spare choices. SIMCom SIM7600
   cards have the UART on other pins, at 1.8 V: **they do not fit this board**, and neither should Telit's LE910 cards
   (UART on pins 3 and 5 at 1.8 V on the LE910Cx; LE910Q1 `[TO CONFIRM: its guide needs an account]`).
+- **Recovery**: J4 programs the ESP32 even with an empty flash (serial port, EN, IO0). J8, five holes left empty beside the modem socket,
+  gives the modem's USB and debug UART with the card in place. It replaces TP6 and TP7, which were under the card. Quectel requires
+  access to the debug UART (V1.2, table 5): it was missing. **Pins 4 and 5 of J8 are at 1.8 V.** Details:
+  [cellular-wake.md](../docs/cellular-wake.md#updates-and-recovery).
 - **CAN termination**: fitted but disconnected (solder jumper open), like the original.
 - **Not fitted**: 12 V activation output (2011-2012 cars).
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
@@ -134,7 +138,7 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] Buck compensation and input stage: bench check or simulation
 - [x] SN65HVD230: in standby the receiver stays active, so CAN traffic shows on RXD (TI datasheet SLOS346)
 - [ ] SN65HVD230: surge protection with a 16 V limit on the bus pins
-- [ ] Modem card in hand before ordering: none of the large distributors had the EG915Q-NA card in stock on 2026-12-30
+- [ ] Modem card in hand and checked before ordering: model, firmware, SIM card accepted, TXD level ([modem.md](../docs/modem.md))
 - [ ] Modem sleep with a connection open, and wake-up by RI and WAKE#
 - [x] JLCPCB preview: transistors, chips, D2, D3 and D10 the right way round
 - [x] LED D4 and modem socket J3: right place and right way round (`check_placement.py`)
