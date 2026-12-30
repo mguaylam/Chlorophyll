@@ -31,7 +31,8 @@ board: stop using it once routing starts in KiCad.
 - **Case posts**: no part and no copper within 4.6 mm of the six large holes.
 - **Height limits**, estimated from the case photos: 2 mm for X 22 to 50, 3 mm for X 50 to
   70 `[TO MEASURE: case]`. Under the modem card: 1.2 mm.
-- **ESP32-S3**: antenna end at the right edge, between the case inserts.
+- **ESP32-S3**: antenna end at the right edge, between the case inserts. The board is cut away under the
+  antenna and beside it (X 143.7 to the edge, Y 33 to 59.5), as Espressif recommends.
 - **Routing**: `route_board.py` draws the power areas, then `maze.cpp` routes the signals.
   It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture),
   `fabrication.py` (Gerbers, parts and positions for JLCPCB, in `hardware/fabrication/`, not in git).
@@ -109,6 +110,7 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
 - [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
 - [ ] Free height on the SIM side of the case, X 22 to 70
+- [ ] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch)
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins

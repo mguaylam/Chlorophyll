@@ -12,6 +12,7 @@ import pcbnew
 HERE = Path(__file__).resolve().parent
 PROJ = "chlorophyll-tcu"
 W, H, CHAMFER = 149.9, 84.7, 3.0
+NOTCH = 143.7, 33.0, 59.5                                 # x, y1, y2: no board under or beside the antenna of the ESP32 (Espressif layout guidelines)
 OX, OY = 50, 50                                          # board origin on the KiCad sheet
 HOLES = [("TL", 4.5, 5.8, 4.3), ("TR", 145.0, 6.1, 4.3), ("BL", 5.0, 67.2, 4.3), ("BR", 145.0, 66.3, 4.3),
          ("CL", 59.4, 61.4, 4.3), ("CR", 99.9, 61.2, 4.3), ("PIN_R", 146.6, 12.3, 3.6), ("PIN_B", 40.0, 81.4, 3.8)]
@@ -108,8 +109,9 @@ def main():
     def text(x, y, t, layer, size=1.2):
         s = pcbnew.PCB_TEXT(b); s.SetText(t); s.SetPosition(P(x, y)); s.SetLayer(layer); s.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); s.SetTextThickness(mm(size * .15)); b.Add(s)
 
-    k = CHAMFER; o = [(k, 0), (W - k, 0), (W, k), (W, H - k), (W - k, H), (k, H), (0, H - k), (0, k)]
-    for i in range(8): line(o[i], o[(i + 1) % 8])
+    k = CHAMFER; x, y1, y2 = NOTCH
+    o = [(k, 0), (W - k, 0), (W, k), (W, y1), (x + 1, y1), (x, y1 + 1), (x, y2 - 1), (x + 1, y2), (W, y2), (W, H - k), (W - k, H), (k, H), (0, H - k), (0, k)]
+    for i, p in enumerate(o): line(p, o[(i + 1) % len(o)])
 
     for name, x, y, d in HOLES:
         f = pcbnew.FOOTPRINT(b); f.SetReference(f"H_{name}"); f.SetValue(f"hole {d} mm"); f.Reference().SetVisible(False); f.Value().SetVisible(False)
