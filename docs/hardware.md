@@ -17,12 +17,12 @@ redesigning the board.
 | MCU | ESP32-S3-WROOM-1 **N8** or N16, soldered | Native USB OTG (Phase 2), TWAI/CAN, deep sleep. Without PSRAM it is rated to 85 °C, against 65 °C for the N16R8 `[VERIFIED: Espressif datasheet]` | Proposal |
 | LTE modem | **SIM7600G-H mini PCIe**, or SIM7600NA-H for B71 | 50.8 × 31 mm card with UART on the edge connector, so the MCU's USB stays free for the navi | Proposal, bench test first |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
-| CAN transceiver | TJA1043T (SO-14), or TCAN1043A-Q1 | Sleep and bus wake, like the original TJA1041AT. The TCAN1043A-Q1 was pre-order only at JLCPCB on 2026-12-29 | Proposal `[TO CONFIRM: JLCPCB stock]` |
+| CAN transceiver | SN65HVD230 (SO-8) | Cheapest at JLCPCB, runs on 3.3 V, still listens in standby (0.37 mA). Less robust than the original TJA1041AT: bus pins −4 to 16 V. The TJA1043T is the sturdier, dearer alternative | Proposal, see [Cost](../hardware/README.md#cost) |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(56)` or `(58)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal; drawing matches the original `[TO MEASURE: fit in the harness]` |
 | Cellular antennas | Roof antenna through M113 (Hirose `GT16C-1P-DS`) and a U.FL cable; small LTE antenna in the case as the second one | Same plug as the original `GT16C-1P-H`, which cannot be bought in small numbers | Proposal, reception to compare |
 | 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
 | Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump, with a very low no-load current | `[TBD: automotive-rated buck, TVS]` |
-| 5 V rail | Small always-on LDO for the CAN transceiver (15 µA) | Its VCC needs 4.5 to 5.5 V; its I/O side runs at 3.3 V `[VERIFIED: TI TCAN1043A-Q1 datasheet]` `[TO CONFIRM: TJA1043T]` | `[TBD: part]` |
+| 5 V rail | None | Only a TJA1043T or TCAN1043A-Q1 would need one | Removed |
 
 Nothing has been bought. **Order of work**: test-fit the connector, validate
 network and standby current on the bench with bought modules, then order the PCB.
@@ -37,15 +37,15 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 
 | Who | What |
 |---|---|
-| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, protections, ESP32-S3 module, mini PCIe socket, SIM holder |
-| By hand | M67, M68, M113 |
+| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, protections, mini PCIe socket, SIM holder, U.FL |
+| By hand | M67, M68, M113, ESP32-S3 module, programming header |
 | Plugged in | LTE modem card and its antennas |
 
 - **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds
   height, contacts exposed to vibration, and a regulator, USB bridge and LED that draw
   standby current.
 - All factory parts go on the top side: two-sided assembly needs the dearer Standard tier.
-- Test points and series jumpers on 3.3 V, 5 V, modem supply, CAN and USB, so each
+- Test points and series jumpers on 3.3 V, modem supply, CAN and USB, so each
   block can be brought up separately.
 - USB VBUS direction must be measured before the schematic is frozen, see
   [pinout.md](pinout.md). Never feed VBUS from this board by default.

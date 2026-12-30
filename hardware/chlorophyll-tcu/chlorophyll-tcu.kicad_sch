@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "48a7721e-32d7-5a2a-a63e-cda2acc50766") (paper "A4")
-(title_block (title "Chlorophyll TCU") (date "2026-12-29") (rev "A draft"))
+(title_block (title "Chlorophyll TCU") (date "2026-12-30") (rev "A draft"))
 (lib_symbols)
 (sheet (at 30 40) (size 70 25) (stroke (width 0.15) (type solid)) (fill (color 0 0 0 0)) (uuid "30c9cb5a-7fd1-5cfa-b648-0a167f0721e6")
 (property "Sheetname" "power" (at 30 39 0) (effects (font (size 1.8 1.8)) (justify left bottom)))

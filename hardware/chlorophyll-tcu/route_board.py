@@ -3,37 +3,39 @@
 
 Power is drawn by hand below (copper areas, rows of vias); the signals are routed by maze.cpp.
 WARNING: it overwrites the board. Stop using it once somebody edits the tracks in KiCad.
-Layers: front = parts, signals, power areas / In1 = ground / In2 = 3.3 V, with a 12 V and a modem area / back = signals, ground.
+Two layers: front = parts, signals, power areas / back = ground, some signals, the modem supply.
 """
-import math, subprocess, sys, tempfile
+import hashlib, math, os, subprocess, sys, tempfile
 from pathlib import Path
 import pcbnew
 from generate_board import HERE, PROJ, W, H, OX, OY, HOLES, KEEP, P, mm
 
-F, B, I1, I2 = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu
+F, B = pcbnew.F_Cu, pcbnew.B_Cu
 CL, VIA, DRILL = 0.15, 0.6, 0.3
+SEED = 3                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
 G3, VM, V12 = "+3V3", "+3V3_MODEM", "+12V_P"
 box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
 # front copper areas: net, outline
 POURS = [
     ("+12V_IN", [(67.4, 62.9), (73.0, 62.9), (73.0, 65.6), (67.4, 65.6)]),
     ("+12V_F", [(67.4, 58.2), (82.4, 58.2), (82.4, 61.1), (77.2, 61.1), (77.2, 65.6), (73.4, 65.6), (73.4, 61.3), (67.4, 61.3)]),
-    (V12, [(79.6, 61.8), (82.6, 61.8), (82.6, 49.9), (80.0, 49.9), (80.0, 47.9), (83.2, 47.9), (83.2, 47.0), (87.9, 47.0), (87.9, 47.9), (90.3, 47.9), (90.3, 48.85), (88.0, 48.85), (88.0, 50.2), (84.1, 50.2), (84.1, 60.6), (90.0, 60.6), (90.0, 65.7), (79.6, 65.7)]),
+    (V12, [(79.6, 61.8), (82.6, 61.8), (82.6, 56.6), (79.8, 56.6), (79.8, 53.4), (82.6, 53.4), (82.6, 49.9), (80.0, 49.9), (80.0, 47.0), (87.9, 47.0), (87.9, 47.9), (90.3, 47.9), (90.3, 48.85), (88.0, 48.85), (88.0, 50.2), (84.1, 50.2), (84.1, 60.6), (90.0, 60.6), (90.0, 65.7), (79.6, 65.7)]),
     ("BUCK_SW", [(93.6, 46.5), (96.6, 46.2), (100.8, 46.2), (100.8, 42.5), (103.5, 42.5), (103.5, 50.3), (100.8, 50.3), (100.8, 49.2), (97.0, 49.2), (97.0, 47.7), (93.6, 47.7)]),
-    (G3, [(106.9, 42.5), (109.6, 42.5), (109.6, 46.8), (119.2, 46.8), (119.2, 50.4), (113.0, 50.4), (113.0, 52.3), (111.0, 52.3), (111.0, 50.4), (106.9, 50.4)]),
-    (G3, box(90.4, 40.15, 97.3, 42.2)),
+    (G3, [(90.4, 40.15), (109.6, 40.15), (109.6, 46.8), (119.2, 46.8), (119.2, 50.4), (113.0, 50.4), (113.0, 52.3), (111.0, 52.3), (111.0, 50.4), (106.9, 50.4), (106.9, 42.2), (90.4, 42.2)]),
     (VM, box(73.4, 39.9, 85.4, 42.4)), (VM, box(92.5, 37.0, 95.2, 40.0)), (VM, box(97.1, 37.0, 100.6, 40.0)),
 ]
+# heart of the power areas on the front: no other signal may cut it
+WHOLE = [(VM, 92.7, 37.1, 95.0, 39.1), (V12, 82.8, 50.4, 83.9, 61.5), (V12, 79.8, 62.0, 89.8, 65.5), (V12, 80.2, 47.2, 87.7, 48.0), (V12, 87.0, 48.1, 90.0, 48.7), ("+12V_F", 67.6, 59.7, 82.2, 60.9), (G3, 97.0, 40.4, 109.4, 41.9), (G3, 107.1, 42.0, 109.4, 50.0), ("BUCK_SW", 97.0, 47.0, 103.3, 49.0)]
+VM_BACK = [(75.6, 7), (81.2, 7), (81.2, 37.0), (100.9, 37.0), (100.9, 40.4), (86.0, 40.4), (86.0, 42.7), (72.8, 42.7), (72.8, 39.0), (75.6, 39.0)]      # modem supply on the back
 # rows of vias inside those areas: net, area, pitch
-STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (V12, box(83.0, 50.7, 83.8, 60.0), .9), (V12, box(83.3, 47.05, 87.9, 47.9), .9), (V12, box(83.0, 62.0, 86.6, 65.5), 1.1),
-          (G3, box(107, 48.8, 119, 50.3), 1.3), (G3, box(90.5, 41.2, 97.3, 42.2), .9), (VM, box(73.4, 41.55, 85.4, 42.2), 1.2), (VM, box(92.5, 37.0, 95.2, 39.2), .9), (VM, box(97.1, 37.0, 99.3, 39.2), .9),
-          ("GND", box(73.6, 53.4, 77, 55.7), 1.0), ("GND", box(97.2, 41.2, 99.6, 42.3), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(73.8, 36.2, 85, 37.3), 1.1), ("GND", box(136.6, 66.4, 139.8, 68.2), 1.0), ("GND", box(140.0, 70.0, 142.6, 71.5), 1.0)]
-PLANES = {"GND": ([(1, 1, W - 1, H - 1)], []), V12: ([(66.5, 43.6, 90.3, 65.8)], []), VM: ([(72.6, 7.5, 88.8, 42.2), (88.8, 7.5, 100.8, 40.4)], []),
-          G3: ([(1, 1, W - 1, H - 1)], [(65.5, 42.6, 91.3, 66.8), (71.6, 6.5, 101.8, 43.2)])}
-POURED = {V12: "C3 C4 C5 D2 C2 U1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 C9 Q1 Q2 TP2"}       # pads inside a copper area
-SOLID = "U1 U2 C2 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
+STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (VM, box(73.4, 41.55, 85.4, 42.2), 1.2), (VM, box(92.5, 37.0, 95.2, 39.2), .9), (VM, box(97.1, 37.0, 99.3, 39.2), .9),
+          ("GND", box(73.6, 52.4, 77, 55.0), 1.0), ("GND", box(94.4, 42.6, 96.9, 45.2), .8), ("GND", box(111.2, 43.0, 118.4, 44.2), 1.0), ("GND", box(82.0, 35.4, 86.4, 36.8), 1.1), ("GND", box(71.8, 36.2, 74.8, 37.6), 1.1),
+          ("GND", box(136.6, 66.4, 139.8, 68.2), 1.0), ("GND", box(140.0, 70.0, 142.6, 71.5), 1.0)]
+PLANES = {"GND": ([(1, 1, W - 1, H - 1)], [(74.9, 6.3, 81.9, 43.4), (72.1, 38.3, 86.7, 43.4), (81, 36.3, 101.6, 41.1)]), VM: ([(76.1, 7.5, 80.7, 42.2), (81, 37.5, 100.4, 39.9)], [])}
+POURED = {V12: "C37 C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 Q1 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
+SOLID = "U1 C2 C37 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
 PAIRS = [("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
-WIDTH = {"ANT": .36, "EV_ACT_12V": .8, "+5V": .5, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "+1V8": .25}
+WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5}
 
 
 def main():
@@ -65,6 +67,8 @@ def main():
         for x, y in pts: q = P(x, y); o.Append(q.x, q.y)
         b.Add(z)
 
+    pads.sort(key=lambda p: (p[6], p[7], p[0], p[1]))        # KiCad saves the parts in random order: same input, same board
+
     def free(x, y, net):
         r = VIA / 2
         for x1, y1, x2, y2, m, n, *_ in pads:
@@ -73,9 +77,7 @@ def main():
 
     for i, (net, pts) in enumerate(POURS): zone(net, pts, [F], 20 + i, True)
     edge = box(.5, .5, W - .5, H - .5)
-    zone("GND", edge, [I1], 0); zone("GND", edge, [F, B], 0); zone(G3, edge, [I2], 0)
-    zone(V12, box(66, 43.1, 90.8, 66.3), [I2], 5, True)
-    zone(VM, [(72.1, 7), (101.3, 7), (101.3, 40.9), (89.3, 40.9), (89.3, 42.7), (72.1, 42.7)], [I2], 6, True)
+    zone("GND", edge, [F, B], 0); zone(VM, VM_BACK, [B], 6, True)
     # 12 V from the M67 lead to the fuse, on the back, under the connector
     track(58.8, 69.5, 58.8, 74.4, .75, F, "+12V_IN")
     for y in (70.8, 71.7, 72.6, 73.5, 74.4): via(58.8, y, "+12V_IN")
@@ -113,6 +115,8 @@ def main():
     u3 = [p for p in pads if p[6] == "U3"]; ax = max(p[2] for p in u3 if p[7] in ("1", "40")) + .3
     out.append(f"R {u(ax)} {u(24)} {u(W)} {u(69)} 3 -1")                                # antenna of the ESP32
     for x1, y1, x2, y2 in [(80, 47, 90.3, 50.2), (82.5, 50, 84.2, 62), (79.6, 61.8, 90, 65.7), (67.4, 58.2, 82.4, 65.6), (93.6, 42.5, 103.5, 50.3), (106.9, 42.5, 119.2, 50.4), (73.4, 39.9, 85.4, 42.2), (90.4, 37, 100.6, 42.2)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 1")
+    for n, *r in WHOLE: out.append("R " + " ".join(u(v) for v in r) + f" 1 {code(n)}")
+    for x1, y1, x2, y2 in PLANES["GND"][1] + [(80, 43.6, 104.5, 56.5)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 2")
     for n, (inc, exc) in PLANES.items():
         for k, l in (("P", inc), ("X", exc)):
             for r in l: out.append(f"{k} {code(n)} " + " ".join(u(v) for v in r))
@@ -127,13 +131,13 @@ def main():
             for p in ps:
                 if p[4] == 3 or p[6] in POURED.get(n, "").split() or (p[6], p[7]) in (("U1", "9"), ("U3", "41")): continue
                 side = min(p[2] - p[0], p[3] - p[1]); area = (p[2] - p[0]) * (p[3] - p[1]); w = .2 if side < .45 else .3 if side < .8 else .5
-                if n == V12 and p[6] == "U6": w = .6
                 for _ in range(4 if area > 6 else 2 if p[6] in ("J3", "J1") and n in (VM, "GND") and p[6] == "J1" or n == VM and p[6] == "J3" or area > 1.8 else 1): conns.append((side, f"V {code(n)} {u(w)} {rec(p)}", n, w, p[6] + "." + p[7]))
         elif n not in ("+12V_IN",) and len(ps) > 1 and not n.startswith("unconnected"):
             skip = {"BUCK_SW": ("D3", "L1"), "+12V_F": ("D1", "D2")}.get(n, ()); ps = [p for p in ps if p[6] not in skip]; w = WIDTH.get(n, .2)
-            ps.sort(key=lambda p: (p[0], p[1])); d = math.hypot(ps[0][0] - ps[-1][0], ps[0][1] - ps[-1][1])
+            ps = [p for p in ps if p[6] not in POURED.get(n, "").split()]; ps.sort(key=lambda p: (p[0], p[1])); d = math.hypot(ps[0][0] - ps[-1][0], ps[0][1] - ps[-1][1])
             conns.append((10 + d, f"C {code(n)} {u(w)} {len(ps)} " + " ".join(rec(p) for p in ps), n, w, "all"))
-    conns.sort(key=lambda c: c[0]); out += [c[1] for c in conns]
+    seed = int(os.environ.get("SEED", SEED)); mix = lambda c: hashlib.md5(f"{seed} {c[2]} {c[4]} {c[1]}".encode()).hexdigest()
+    conns.sort(key=lambda c: (c[0], mix(c))); out += [c[1] for c in conns]
     with tempfile.TemporaryDirectory() as t:
         exe = f"{t}/maze"; subprocess.run(["g++", "-O2", "-std=c++20", "-o", exe, str(HERE / "maze.cpp")], check=True)
         res = subprocess.run([exe], input="\n".join(out), text=True, stdout=subprocess.PIPE, check=True).stdout
@@ -144,11 +148,26 @@ def main():
         elif k == "T": track(v[1] / 10, v[2] / 10, v[3] / 10, v[4] / 10, c[3], (F, B)[v[0]], c[2])
         else: via(v[0] / 10, v[1] / 10, c[2])
     print(len(conns), "connections,", len(fail), "not routed:", fail)
+    def clear(x, y):                                       # ground vias everywhere there is room: the back is the only ground plane
+        r = VIA / 2
+        for x1, y1, x2, y2, w, _, n in tracks:
+            if n == "GND": continue
+            q = (x2 - x1) ** 2 + (y2 - y1) ** 2; t = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / q)) if q else 0
+            if math.hypot(x - x1 - t * (x2 - x1), y - y1 - t * (y2 - y1)) < r + w / 2 + .22: return False
+        return free(x, y, "GND") and 1 < x < W - 1 and 1 < y < H - 1 and not (x > ax - .5 and 23.5 < y < 69.5)
+    areas = [z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() != "GND"]; n = len(vias)
+    screws = [((p[0] + p[2]) / 2, (p[1] + p[3]) / 2, 3.2) for p in pads if p[5] == -1 and p[6] in ("J3", "J7")] + [(x, y, d / 2 + .6) for _, x, y, d in HOLES]
+    for i in range(int(W / 5)):
+        for k in range(int(H / 5)):
+            x, y = 2.5 + 5 * i, 2.5 + 5 * k
+            if clear(x, y) and all(math.hypot(x - c, y - d) > r + .3 for c, d, r in screws) and not any(z.Outline().Collide(P(x, y), mm(.55)) for z in areas): via(x, y, "GND")
+    print(len(vias) - n, "ground vias added")
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     for z in b.Zones():                                    # a power area cut in two still passes KiCad's checks, through a few vias
         if not z.GetIsRuleArea() and z.GetNetname() != "GND":
             for l in z.GetLayerSet().Seq():
                 if z.GetFilledPolysList(l).OutlineCount() != 1: print("SPLIT AREA", z.GetNetname(), b.GetLayerName(l), z.GetFilledPolysList(l).OutlineCount())
+    b.BuildConnectivity(); print("seed", seed, "- pieces of ground or nets left apart:", b.GetConnectivity().GetUnconnectedCount(False))
     pcbnew.SaveBoard(path, b)
 
 

@@ -2,51 +2,100 @@
 """3D picture of the board: writes docs/images/board-3d.png.
 
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
-Hirose's models (references/pdf/, not in the repository) are used when present. The modem card, its
-socket, M113 and the fuse have no model: simple boxes stand in for them.
+The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
+The modem socket (TE) and M113 (from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets.
+The modem card is always drawn here: Quectel only gives its 3D model to registered users. The fuse is a simple shape.
 """
-import os, subprocess, sys, tempfile
+import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
 import pcbnew
 from generate_board import HERE, PROJ, mm
 
-ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"
-BLACK, GOLD, METAL, BLUE = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45), (.02, .1, .25)
+ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"; MAKERS = ROOT / "references/3dmodels/makers"
+BLACK, GOLD, METAL = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45)
+TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
-SOCKET = [(-15, -4.2, 0, 15, -1, 5.2, BLACK), (-15, -1, 0, 15, 3.4, 1.6, BLACK), (-15, -1, 1.6, -13.4, 3.4, 5.2, BLACK), (13.4, -1, 1.6, 15, 3.4, 5.2, BLACK)]
-CARD = [(-15, -.9, 3.1, 15, 50.8, 4.1, BLUE), (-13.4, 9, 4.1, 13.4, 41, 6.5, METAL), (-14.8, 45.4, 4.1, -9.4, 50.6, 4.14, GOLD), (9.4, 45.4, 4.1, 14.8, 50.6, 4.14, GOLD),
-        (-13.6, 46.5, 0, -10.6, 49.6, 3.1, METAL), (10.6, 46.5, 0, 13.6, 49.6, 3.1, METAL), (-13.8, 46.3, 4.1, -10.4, 49.8, 5.3, METAL), (10.4, 46.3, 4.1, 13.8, 49.8, 5.3, METAL),
-        (-7, 43, 4.1, -4, 46, 5.3, GOLD), (0, 43, 4.1, 3, 46, 5.3, GOLD), (5, 43, 4.1, 8, 46, 5.3, GOLD)]
+# mini PCIe socket, from the TE drawing C-1775838
+ODD, EVEN = [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.8, 8), (-2.2, 18))], [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.4, 8), (-1.8, 18))]
+SOCKET = [(-14.95, -3.76, 4.21, 14.95, 1.8, 5.6, BLACK), (-14.95, -3.76, 0, 14.95, -.3, 4.21, BLACK), (-14.95, -.3, 0, 14.95, 1.8, 3.0, BLACK), (-12.95, 1.8, 0, 12.95, 4.0, 2.2, BLACK),
+          (-14.95, 1.8, 0, -12.95, 4.44, 4.4, BLACK), (12.95, 1.8, 0, 14.95, 4.44, 4.4, BLACK), (-14.95, -.3, 3.0, -12.95, 1.8, 4.21, BLACK), (12.95, -.3, 3.0, 14.95, 1.8, 4.21, BLACK)]
+SOCKET_BODY = list(SOCKET)
+SOCKET += [(x - .11, -4.58, 0, x + .11, -3.7, .25, GOLD) for g in ODD for x in g] + [(x - .11, 3.9, 0, x + .11, 4.6, .25, GOLD) for g in EVEN for x in g]
+SOCKET += [(x - .15, 1.7, 4.16, x + .15, 3.1, 4.5, GOLD) for g in ODD for x in g] + [(x - .18, -4.58, 0, x + .18, -3.7, 1.5, METAL) for x in (-14.15, 14.15)]
+# Quectel EG915Q-NA Mini PCIe: outline, holes, fingers and antenna sockets from the Quectel EG2x-GL Mini PCIe drawing (same card format),
+# size of the module (23.6 x 19.9 x 2.4 mm) from its datasheet; its place and the small parts are read on Quectel's picture
+Z = 4.15; GREEN = (.01, .2, .13); CREAM = (.85, .84, .8); TOP = 50.95
+CARD = [(-15, 3.3, Z - 1, 15, 45.05, Z, GREEN), (-9.1, 45.05, Z - 1, 9.1, TOP, Z, GREEN), (-12.85, 0, Z - 1, -4.6, 3.3, Z, GREEN), (-3.1, 0, Z - 1, 12.85, 3.3, Z, GREEN),
+        (-9.95, 15.2, Z, 9.95, 38.8, Z + .8, GREEN), (-9.45, 15.7, Z + .8, 9.45, 38.3, Z + 2.4, SILVER),
+        (-8.2, 5.2, Z, -6.2, 6.8, Z + .7, BLACK), (.6, 6.6, Z, 3.2, 8.4, Z + .9, BLACK), (11.6, 17.5, Z, 12.9, 19.3, Z + .8, BLACK)]
+for s in (-1, 1):                                          # gold corners, left open where the screws go
+    CARD += [(min(s * 9.1, s * 10.8), 45.05, Z - 1, max(s * 9.1, s * 10.8), TOP, Z + .02, GOLD), (min(s * 13.4, s * 15), 45.05, Z - 1, max(s * 13.4, s * 15), TOP, Z + .02, GOLD),
+             (min(s * 10.8, s * 13.4), 45.05, Z - 1, max(s * 10.8, s * 13.4), 46.75, Z + .02, GOLD), (min(s * 10.8, s * 13.4), 49.35, Z - 1, max(s * 10.8, s * 13.4), TOP, Z + .02, GOLD)]
+CARD += [(x - .3, .2, Z, x + .3, 2.5, Z + .03, GOLD) for g in ODD for x in g]
+CARD += [(x - .5, y - .28, Z, x + .5, y + .28, Z + .5, TAN) for x, y in [(12.6, 22 + 2.4 * i) for i in range(6)] + [(-3 + 1.6 * i, 43.6) for i in range(5)] + [(9.5, 6 + 1.1 * i) for i in range(4)] + [(11.6, 6 + 1.1 * i) for i in range(4)]]
+ANTS = (-6.65, 6.1)                                        # main and GNSS
+for x in ANTS: CARD += [(x - 1.3, 47.6, Z, x + 1.3, 50.2, Z + .35, CREAM), (x - 1.5, 47.3, Z, x - 1.1, 50.5, Z + .2, GOLD), (x + 1.1, 47.3, Z, x + 1.5, 50.5, Z + .2, GOLD)]
+# rings: x y z of the centre, outer radius, inner radius, length, axis, colour
+CARD_RINGS = [(x, 48.9, Z + .8, 1, .8, 1, "z", GOLD) for x in ANTS] + [(x, 48.9, Z + .6, .25, 0, .8, "z", GOLD) for x in ANTS]
+CARD_RINGS += [(x, 48.05, 1.55, 1.9, 1.1, 3.1, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .7, 1.9, .6, 1.3, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .3, .7, 0, .5, "z", METAL) for x in (-12.1, 12.1)]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
 
 HOUSING = (.62, .62, .64)
-M113 = [(-4.8, -10, 0, 4.8, 1, 8.65, HOUSING), (-9.1, -9.1, 0, 9.1, -4.1, 4, HOUSING), (-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2, HOUSING),
-        (-4.8, -14.1, 11.2, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 0, 4.8, -3, 1, HOUSING), (-2.3, -13, 2.3, 2.3, -10, 6.9, METAL), (-1.6, -13.1, 3, 1.6, -13, 6.2, BLACK), (-.4, -13.6, 4.2, .4, -13, 5, GOLD)]
+# M113, from the Hirose drawing (GT16 catalogue, page 53): hollow housing, two screw ears, coaxial contact. Inside details are approximate.
+M113 = [(-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 11.2, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 0, 4.8, -3, 1, HOUSING),
+        (-4.8, -5, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -3, 0, 4.8, 1, 8.65, HOUSING), (-2.4, -13.6, 10, -1.6, -5, 11.2, HOUSING), (1.6, -13.6, 10, 2.4, -5, 11.2, HOUSING),
+        (-5.4, -9.075, 0, -4.8, -4.075, 4, HOUSING), (4.8, -9.075, 0, 5.4, -4.075, 4, HOUSING)]
+M113_RINGS = [(x, -6.575, 2, 2.5, 1.25, 4, "z", HOUSING) for x in (-6.6, 6.6)] + [(0, -8.5, 4.7, 2.7, 2.3, 7, "y", METAL), (0, -7, 4.7, 2.3, .5, 4, "y", (.8, .78, .7)), (0, -8.2, 4.7, .5, 0, 7, "y", GOLD)]
 
 
-def wrl(path, boxes):
+def wrl(path, boxes, rings=()):
     out = "#VRML V2.0 utf8\n"
     for a, b, c, d, e, f, col in boxes:
         s = [v / 2.54 for v in (d - a, e - b, f - c)]; t = [v / 5.08 for v in (a + d, b + e, c + f)]; rgb = "%g %g %g" % col
         out += f"Transform {{ translation {t[0]:.4f} {t[1]:.4f} {t[2]:.4f} children Shape {{ appearance Appearance {{ material Material {{ diffuseColor {rgb} specularColor .3 .3 .3 shininess .4 }} }} geometry Box {{ size {s[0]:.4f} {s[1]:.4f} {s[2]:.4f} }} }} }}\n"
+    n = 40
+    for x, y, z, ro, ri, h, axis, col in rings:            # KiCad ignores VRML cylinders: draw the facets
+        pts = []
+        for r, e in ((ro, -h / 2), (ro, h / 2), (ri, h / 2), (ri, -h / 2)):
+            for i in range(n):
+                u, v = r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)
+                pts.append((x + u, y + v, z + e) if axis == "z" else (x - u, y + e, z + v))
+        faces = " ".join(f"{k * n + i} {k * n + (i + 1) % n} {(k + 1) % 4 * n + (i + 1) % n} {(k + 1) % 4 * n + i} -1" for k in range(4) for i in range(n))
+        out += "Shape { appearance Appearance { material Material { diffuseColor %g %g %g specularColor .3 .3 .3 shininess .4 } } geometry IndexedFaceSet { solid FALSE coord Coordinate { point [ " % col + ", ".join("%.4f %.4f %.4f" % tuple(c / 2.54 for c in p) for p in pts) + " ] } coordIndex [ " + faces + " ] } }\n"
     Path(path).write_text(out)
+
+
+def paint(src, dst, col):
+    """Copy of a STEP file made of one solid, in one colour: TE gives no colour."""
+    s = Path(src).read_text(errors="ignore"); solid = re.findall(r"(#\d+)=MANIFOLD_SOLID_BREP", s); ctx = re.search(r"SHAPE_REPRESENTATION\('[^']*',\([^)]*\),(#\d+)\)", s)
+    assert len(solid) == 1 and ctx, "unexpected STEP file"
+    n = max(int(v) for v in re.findall(r"^#(\d+)=", s, re.M)) + 1; rgb = ",".join(f"{c:.4f}" for c in col)
+    new = [f"COLOUR_RGB('',{rgb})", f"FILL_AREA_STYLE_COLOUR('',#{n})", f"FILL_AREA_STYLE('',(#{n + 1}))", f"SURFACE_STYLE_FILL_AREA(#{n + 2})", f"SURFACE_SIDE_STYLE('',(#{n + 3}))", f"SURFACE_STYLE_USAGE(.BOTH.,#{n + 4})",
+           f"PRESENTATION_STYLE_ASSIGNMENT((#{n + 5}))", f"STYLED_ITEM('',(#{n + 6}),{solid[0]})", f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(#{n + 7}),{ctx.group(1)})"]
+    i = s.rindex("ENDSEC;"); Path(dst).write_text(s[:i] + "".join(f"#{n + k}={e};\n" for k, e in enumerate(new)) + s[i:])
 
 
 def main():
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
     env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
     with tempfile.TemporaryDirectory() as t:
-        wrl(f"{t}/modem.wrl", SOCKET + CARD); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113)
-        use = {"J3": (f"{t}/modem.wrl", (0, 0, 0), (0, 0, 0)), "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
+        te = MAKERS / "te-1775838-2.stp"; real = te.exists()
+        if real: paint(te, f"{t}/socket.stp", BLACK)
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
+        m113 = MAKERS / "gt16c-1p-ds.step"
+        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
+               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()
-            if r in use and Path(use[r][0]).exists():
-                m = pcbnew.FP_3DMODEL(); m.m_Filename = str(use[r][0]); m.m_Rotation = pcbnew.VECTOR3D(*use[r][1]); m.m_Offset = pcbnew.VECTOR3D(*use[r][2]); ms.clear(); ms.push_back(m)
+            for i, (path, rot, off) in enumerate(u for u in ([use[r]] if type(use.get(r)) is tuple else use.get(r, [])) if Path(u[0]).exists()):
+                m = pcbnew.FP_3DMODEL(); m.m_Filename = str(path); m.m_Rotation = pcbnew.VECTOR3D(*rot); m.m_Offset = pcbnew.VECTOR3D(*off)
+                if i == 0: ms.clear()
+                ms.push_back(m)
             if f.IsDNP(): ms.clear()
         pcb = f"{t}/{PROJ}.kicad_pcb"; pcbnew.SaveBoard(pcb, b)
         mask = "".join(f'(layer "{l}" (type "{n} Solder Mask") (color "#0A4A2CF2") (thickness 0.01))' for l, n in (("F.Mask", "Top"), ("B.Mask", "Bottom")))
-        cu = "".join(f'(layer "{l}" (type "copper") (thickness 0.035))' + (f'(layer "dielectric {i}" (type "core") (thickness 0.28) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))' if i < 4 else "") for i, l in enumerate(("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"), 1))
+        cu = "".join(f'(layer "{l}" (type "copper") (thickness 0.035))' + (f'(layer "dielectric {i}" (type "core") (thickness 0.91) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))' if i < 2 else "") for i, l in enumerate(("F.Cu", "B.Cu"), 1))
         s = Path(pcb).read_text(); assert s.count("(setup") == 1       # board colour, for the picture only
         Path(pcb).write_text(s.replace("(setup", "(setup (stackup " + mask.replace('(layer "B.Mask"', cu + '(layer "B.Mask"') + ")", 1))
         out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs/images/board-3d.png"; out.parent.mkdir(parents=True, exist_ok=True)
