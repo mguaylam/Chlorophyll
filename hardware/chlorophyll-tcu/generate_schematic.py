@@ -42,8 +42,6 @@ CUSTOM = {
         "Vehicle connector. Pin numbers are Hirose pads, N-names are Nissan terminals"),
     "M68_GT17HN-16DP": box_symbol("M68_GT17HN-16DP", "J", m68(range(41, 49)), m68(range(49, 58)), 35.56,
         "Navi USB connector. Pin numbers are Hirose pads, names are Nissan terminals"),
-    "TPS7B6950-Q1": box_symbol("TPS7B6950-Q1", "U", [("1", "IN", "power_in"), ("2", "GND", "power_in")], [("3", "OUT", "power_out")], 15.24,
-        "5 V 150 mA automotive LDO, 15 uA quiescent, SOT-223"),
     "VN800PS": box_symbol("VN800PS", "U", [("5", "VCC", "power_in"), ("8", "VCC", "power_in"), ("2", "IN", "input"), ("3", "STATUS", "open_collector"), ("1", "GND", "power_in")],
         [("6", "OUT", "passive"), ("7", "OUT", "passive"), ("4", "NC", "no_connect")], 15.24, "High-side driver, not fitted"),
 }
@@ -103,20 +101,17 @@ P = {
     "100u_50": ("Device", "C_Polarized", "100u 50V", "Capacitor_SMD:CP_Elec_8x10.5", "C178548"),
     "100u": cap("100u 6.3V", "C15008", "1206"),
     "PTC": ("Device", "Polyfuse", "2A hold 30V", "Fuse:Fuse_1812_4532Metric", "C5188720"),
-    "TVS": ("Device", "D_TVS", "SMCJ24CA", "Diode_SMD:D_SMC", "C78430"),
+    "TVS": ("Device", "D_TVS", "SMBJ24CA", "Diode_SMD:D_SMB", "C19077579"),
     "SS36": ("Device", "D_Schottky", "SS36", "Diode_SMD:D_SMA", "C7420367"),
     "L10": ("Device", "L", "10u 3.3A", "Inductor_SMD:L_Sunlord_SWPA8040S", "C37429"),
     "BUCK": ("Regulator_Switching", "TPS54360DDA", "TPS54360BDDA", "Package_SO:TI_SO-PowerPAD-8", "C524806"),
-    "LDO5": ("Chlorophyll", "TPS7B6950-Q1", "TPS7B6950QDCYRQ1", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", "C108469"),
-    "LDO18": ("Regulator_Linear", "XC6206PxxxMR", "XC6206P182MR", "Package_TO_SOT_SMD:SOT-23", "C21659"),
     "PFET": ("Transistor_FET", "AO3401A", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "C15127"),
     "NFET": ("Transistor_FET", "2N7002", "2N7002", "Package_TO_SOT_SMD:SOT-23", "C8545"),
     "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8", "RF_Module:ESP32-S3-WROOM-1", "C2913198"),
-    "CAN": ("Interface_CAN_LIN", "TJA1043T", "TJA1043T", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", "C95335"),
+    "CAN": ("Interface_CAN_LIN", "SN65HVD230", "SN65HVD230DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C12084"),
     "NUP": ("Power_Protection", "NUP2105L", "NUP2105L", "Package_TO_SOT_SMD:SOT-23", "C14486"),
-    "USBESD": ("Power_Protection", "USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C7519"),
-    "SIMESD": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
-    "LVC": ("Logic_LevelTranslator", "SN74LVC2T45DCUR", "SN74LVC2T45DCUR", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm", "C15741"),
+    "ESD4": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
+    "NPN": ("Transistor_BJT", "MMBT3904", "MMBT3904", "Package_TO_SOT_SMD:SOT-23", "C20526"),
     "MPCIE": ("Connector", "Bus_PCI_Express_Mini", "1775838-2 mini PCIe", "Chlorophyll:MiniPCIe_TE_1775838-2_FullCard", "C91936"),
     "SIM": ("Connector", "SIM_Card_Shielded", "NSIM-2-C nano SIM", "Connector_Card:nanoSIM_Hinged_CUI_NSIM-2-C", "C29799059"),
     "HSD": ("Chlorophyll", "VN800PS", "VN800PSTR-E", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C2688489"),
@@ -130,6 +125,9 @@ P = {
     "TP": ("Connector", "TestPoint", "TP", "TestPoint:TestPoint_Pad_D1.5mm", ""),
 }
 
+# Carries a JLCPCB "extended" fee (about C$4.44 per type) and is easy enough to solder by hand
+HAND = {"ESP", "MPCIE", "SIM", "UFL", "L10", "PTC", "100u_50", "NUP"}
+
 SHEETS = {}
 def sheet(name, title, notes): SHEETS[name] = dict(title=title, notes=notes, parts=[])
 def part(sh, ref, kind, x, y, nets, dnp=False, value=None):
@@ -137,18 +135,19 @@ def part(sh, ref, kind, x, y, nets, dnp=False, value=None):
 _n = {}
 def two(sh, kind, a, b, x, y, ref=None, **k):
     p = {"TVS": "D", "SS36": "D", "PTC": "F", "L10": "L", "LED": "D", "JP": "JP"}.get(kind) or ("C" if P[kind][1].startswith("C") else "R")
-    _n[p] = _n.get(p, 0) + 1
+    if not ref: _n[p] = _n.get(p, 0) + 1
     part(sh, ref or f"{p}{_n[p]}", kind, x, y, {1: a, 2: b}, **k)
 def row(sh, y, items, x0=12, dx=9):
-    for i, it in enumerate(items): two(sh, *it[:3], x0 + dx * i, y, **(it[3] if len(it) > 3 else {}))
+    for i, it in enumerate(items):
+        if it[0] == "-": _n[it[1]] = _n.get(it[1], 0) + 1      # a part was removed: keep the other numbers
+        else: two(sh, *it[:3], x0 + dx * i, y, **(it[3] if len(it) > 3 else {}))
 
 # ================================================================ POWER
 sheet("power", "Power supplies", [
     "+12V_IN (M67 B+) > PTC > TVS > reverse Schottky > +12V_P. The car fuse is 20 A, so the board has its own.",
-    "SMCJ24CA clamps at 38.9 V: buck rated 60 V, 5 V LDO survives 45 V transients.",
+    "SMBJ24CA clamps at 38.9 V: the buck, rated 60 V, is the only chip on this rail.",
     "Buck 3.31 V, about 485 kHz (RT 200k). Starts at about 6.3 V, stops at about 4.7 V.",
     "Compensation: 10k + 22n, 100p, computed for about 100 uF effective. TO VERIFY on the bench.",
-    "5 V LDO always on, 15 uA: it only feeds the CAN transceiver.",
     "Modem switch: two AO3401A in parallel, off by default, gate slope set by R 22k and C 100n (about 1 V/ms)."])
 row("power", 18, [("PTC", "+12V_IN", "+12V_F"), ("TVS", "+12V_F", "GND"), ("1M", "+12V_F", "VBAT_SENSE"), ("100k", "VBAT_SENSE", "GND"),
     ("100n", "VBAT_SENSE", "GND"), ("SS36", "+12V_P", "+12V_F"), ("100u_50", "+12V_P", "GND"), ("10u_50", "+12V_P", "GND"), ("10u_50", "+12V_P", "GND"),
@@ -156,12 +155,11 @@ row("power", 18, [("PTC", "+12V_IN", "+12V_F"), ("TVS", "+12V_F", "GND"), ("1M",
 part("power", "U1", "BUCK", 24, 45, {1: "BUCK_BOOT", 2: "+12V_P", 3: "BUCK_EN", 4: "BUCK_RT", 5: "BUCK_FB", 6: "BUCK_COMP", 7: "GND", 8: "BUCK_SW", 9: "GND"})
 row("power", 45, [("100n", "BUCK_BOOT", "BUCK_SW"), ("SS36", "BUCK_SW", "GND"), ("L10", "BUCK_SW", "+3V3"), ("47u", "+3V3", "GND"), ("47u", "+3V3", "GND"),
     ("47u", "+3V3", "GND"), ("47k", "+3V3", "BUCK_FB"), ("15k", "BUCK_FB", "GND"), ("10k", "BUCK_COMP", "BUCK_CZ"), ("22n", "BUCK_CZ", "GND"), ("100p", "BUCK_COMP", "GND")], x0=46)
-part("power", "U2", "LDO5", 24, 72, {1: "+12V_P", 2: "GND", 3: "+5V"})
-row("power", 72, [("4u7_50", "+12V_P", "GND"), ("10u", "+5V", "GND"), ("220k", "+3V3", "MODEM_G"), ("22k", "MODEM_G", "MODEM_GD"), ("100n", "+3V3_MODEM", "MODEM_G"), ("100k", "MODEM_PWR_EN", "GND")], x0=46)
+row("power", 72, [("-", "C"), ("-", "C"), ("220k", "+3V3", "MODEM_G"), ("22k", "MODEM_G", "MODEM_GD"), ("100n", "+3V3_MODEM", "MODEM_G"), ("100k", "MODEM_PWR_EN", "GND")], x0=46)
 part("power", "Q1", "PFET", 106, 72, {1: "MODEM_G", 2: "+3V3", 3: "+3V3_MODEM"})
 part("power", "Q2", "PFET", 122, 72, {1: "MODEM_G", 2: "+3V3", 3: "+3V3_MODEM"})
 part("power", "Q3", "NFET", 138, 72, {1: "MODEM_PWR_EN", 2: "GND", 3: "MODEM_GD"})
-for i, n in enumerate(("+12V_P", "+3V3", "+5V", "+3V3_MODEM", "GND")): part("power", f"TP{i+1}", "TP", 14 + 10 * i, 94, {1: n})
+for i, n in {1: "+12V_P", 2: "+3V3", 4: "+3V3_MODEM", 5: "GND"}.items(): part("power", f"TP{i}", "TP", 4 + 10 * i, 94, {1: n})
 
 # ================================================================ MCU
 sheet("mcu", "Controller: ESP32-S3-WROOM-1-N8", [
@@ -169,7 +167,7 @@ sheet("mcu", "Controller: ESP32-S3-WROOM-1-N8", [
     "VBAT_SENSE = battery / 11 on ADC1. The USB port goes to the car, so programming uses header J4.",
     "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0."])
 part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: "ESP_EN", 27: "ESP_IO0", 39: "VBAT_SENSE", 38: "ACC_N",
-    4: "IGN_N", 5: "CAN_RXD", 6: "CAN_TXD_MCU", 7: "CAN_STB_N", 12: "CAN_EN", 17: "CAN_ERR_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
+    4: "IGN_N", 5: "CAN_RXD", 6: "CAN_TXD_MCU", 7: "CAN_RS", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
     21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
     31: "LED_A", 36: "PROG_RX", 37: "PROG_TX"})
 row("mcu", 18, [("10u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
@@ -178,21 +176,22 @@ part("mcu", "J4", "HDR", 110, 48, {1: "+3V3", 2: "GND", 3: "PROG_TX", 4: "PROG_R
 # ================================================================ VEHICLE
 sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "M67 pin numbers are Hirose pads; N-names are Nissan terminals (docs/tcu-board.md). Terminals 9/10 are EV-CAN: manual, plus one CAN protector per line on the original board.",
-    "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H, CAN_L and TXD isolate the block for bring-up.",
+    "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H and CAN_L isolate the block for bring-up.",
+    "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32. R40 keeps it in standby at reset.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
     "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57."])
 nets67 = {hirose(1): "+12V_IN", hirose(2): "GND", hirose(3): "ACC_12V", hirose(4): "IGN_12V", hirose(9): "BUS_CANH", hirose(10): "BUS_CANL", hirose(11): "EV_ACT_12V", "MP": "GND"}
 part("vehicle", "J1", "M67", 30, 38, nets67)
 part("vehicle", "J2", "M68", 30, 78, {7: "USB_VBUS", 8: "USB_BUS_DN", 15: "GND", 16: "USB_BUS_DP", "SH": "USB_SHELL"})
-part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD", 2: "GND", 3: "+5V", 4: "CAN_RXD", 5: "+3V3", 6: "CAN_EN", 8: "CAN_ERR_N", 9: "GND", 10: "+12V_P", 12: "CAN_L", 13: "CAN_H", 14: "CAN_STB_N"})
+part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD_MCU", 2: "GND", 3: "+3V3", 4: "CAN_RXD", 6: "CAN_L", 7: "CAN_H", 8: "CAN_RS"})
 part("vehicle", "D10", "NUP", 104, 42, {1: "BUS_CANH", 2: "BUS_CANL", 3: "GND"})
-row("vehicle", 17, [("0R", "CAN_TXD_MCU", "CAN_TXD"), ("0R", "CAN_H", "BUS_CANH"), ("0R", "CAN_L", "BUS_CANL"), ("120R", "BUS_CANH", "CAN_TERM"), ("JP", "CAN_TERM", "BUS_CANL"),
-    ("100n", "+5V", "GND"), ("100n", "+3V3", "GND"), ("100n", "+12V_P", "GND")], x0=66)
+row("vehicle", 17, [("-", "R"), ("0R", "CAN_H", "BUS_CANH"), ("0R", "CAN_L", "BUS_CANL"), ("120R", "BUS_CANH", "CAN_TERM"), ("JP", "CAN_TERM", "BUS_CANL"),
+    ("-", "C"), ("100n", "+3V3", "GND"), ("-", "C"), ("100k", "+3V3", "CAN_RS", {"ref": "R40"})], x0=66)
 row("vehicle", 66, [("100k", "ACC_12V", "ACC_G"), ("68k", "ACC_G", "GND"), ("100n", "ACC_G", "GND"), ("100k", "+3V3", "ACC_N"),
     ("100k", "IGN_12V", "IGN_G"), ("68k", "IGN_G", "GND"), ("100n", "IGN_G", "GND"), ("100k", "+3V3", "IGN_N")], x0=66)
 part("vehicle", "Q4", "NFET", 138, 60, {1: "ACC_G", 2: "GND", 3: "ACC_N"})
 part("vehicle", "Q5", "NFET", 138, 80, {1: "IGN_G", 2: "GND", 3: "IGN_N"})
-part("vehicle", "U5", "USBESD", 72, 92, {1: "USB_BUS_DN", 6: "USB_BUS_DN", 3: "USB_BUS_DP", 4: "USB_BUS_DP", 2: "GND", 5: "USB_VBUS"})
+part("vehicle", "U5", "ESD4", 72, 92, {1: "USB_BUS_DN", 6: "USB_BUS_DN", 3: "USB_BUS_DP", 4: "USB_BUS_DP", 2: "GND", 5: "USB_VBUS"})
 row("vehicle", 92, [("22R", "USB_BUS_DN", "USB_DN"), ("22R", "USB_BUS_DP", "USB_DP"), ("68k", "USB_VBUS", "VBUS_SENSE"), ("100k", "VBUS_SENSE", "GND"), ("0R", "USB_SHELL", "GND")], x0=90)
 part("vehicle", "U6", "HSD", 128, 40, {5: "+12V_P", 8: "+12V_P", 2: "HSD_IN", 3: "HSD_STATUS", 1: "GND", 6: "EV_ACT_12V", 7: "EV_ACT_12V"}, dnp=True)
 row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HSD_STATUS", {"dnp": True})], x0=140)
@@ -200,23 +199,25 @@ row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HS
 # ================================================================ MODEM
 sheet("modem", "LTE modem and SIM", [
     "SIMCom SIM7600 mini PCIe card. Socket pin names are the generic PCIe ones; the SIMCom UART uses pins 17, 19, 44, 46.",
-    "SN74LVC2T45: outputs go high-impedance when the modem rail is off, so nothing feeds the unpowered modem.",
-    "U7 drives the modem (A to B), U8 reads it (B to A). MODEM_RST high pulls PERST# low.",
+    "Level shifters: one NPN per line, base on a 1.65 V divider fed by the modem rail. Rail off = transistors off, so nothing feeds the unpowered modem. Up to 115200 baud.",
+    "Q7 and Q8 drive the modem, Q9 and Q10 read it. MODEM_RST high pulls PERST# low.",
     "Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
     "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
 part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 24, 39, 41, 52)},
     8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 17: "M_RXD", 19: "M_TXD", 44: "M_RI", 46: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
-row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("1u", "+1V8", "GND"),
-    ("100n", "+1V8", "GND"), ("100n", "+1V8", "GND"), ("100n", "+3V3", "GND"), ("100n", "+3V3", "GND")], x0=52)
-part("modem", "U9", "LDO18", 72, 38, {1: "GND", 2: "+1V8", 3: "+3V3_MODEM"})
-part("modem", "U7", "LVC", 98, 40, {1: "+3V3", 2: "MODEM_RXD_MCU", 3: "MODEM_DTR", 4: "GND", 5: "+3V3", 6: "M_DTR", 7: "M_RXD", 8: "+1V8"})
-part("modem", "U8", "LVC", 132, 40, {1: "+3V3", 2: "MODEM_TXD_MCU", 3: "MODEM_RI", 4: "GND", 5: "GND", 6: "M_RI", 7: "M_TXD", 8: "+1V8"})
-row("modem", 62, [("100k", "+3V3", "MODEM_RXD_MCU"), ("100k", "+3V3", "MODEM_DTR"), ("100k", "+3V3", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
+row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("1u", "VREF_M", "GND"),
+    ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
+# to the modem: emitter = ESP32 side, collector = modem side; from the modem: the other way round
+for i, (mcu, m, r) in enumerate((("MODEM_RXD_MCU", "M_RXD", 1), ("MODEM_DTR", "M_DTR", 1), ("MODEM_TXD_MCU", "M_TXD", 0), ("MODEM_RI", "M_RI", 0))):
+    part("modem", f"Q{7+i}", "NPN", 72 + 22 * i, 36, {1: f"LS_B{i+1}", 2: mcu if r else m, 3: m if r else mcu})
+row("modem", 46, [("47k", "VREF_M", f"LS_B{i+1}", {"ref": f"R{41+i}"}) for i in range(4)] + [("10k", "VREF_M", "M_RXD", {"ref": "R45"}), ("10k", "VREF_M", "M_DTR", {"ref": "R46"}),
+    ("1k", "+3V3_MODEM", "VREF_M", {"ref": "R47"}), ("1k", "VREF_M", "GND", {"ref": "R48"})], x0=70)
+row("modem", 62, [("100k", "+3V3", "MODEM_RXD_MCU"), ("100k", "+3V3", "MODEM_DTR"), ("10k", "+3V3", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
     ("100k", "MODEM_RST", "GND"), ("100n", "M_PERST_N", "GND"), ("22R", "M_SIM_IO", "SIM_IO"), ("22R", "M_SIM_CLK", "SIM_CLK"), ("22R", "M_SIM_RST", "SIM_RST"), ("100n", "SIM_VDD", "GND")], x0=62)
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
-part("modem", "D11", "SIMESD", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
+part("modem", "D11", "ESD4", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
 part("modem", "TP6", "TP", 14, 90, {1: "M_USB_DN"}); part("modem", "TP7", "TP", 24, 90, {1: "M_USB_DP"})
 part("modem", "J6", "UFL", 36, 90, {1: "ANT", 2: "GND"}); part("modem", "J7", "M113", 50, 90, {1: "ANT", 2: "GND"})
 FLAGS = ["+12V_F", "+12V_P", "GND", "+3V3", "+3V3_MODEM"]   # nets fed through passive parts
@@ -250,7 +251,7 @@ def build(sh, page):
             wide = len(pp) > 3 or lib == "Chlorophyll" or lib == "Regulator_Linear"
             big = (max(abs(p[0]) for p in pp.values()) - 2.54, max(p[1] for p in pp.values()) + (3.81 if any(p[2] == 270 for p in pp.values()) else 7.62)) if wide else (-6.35, 1.27)
         body += instance(sh, ref, lib, name, val or value, fp, lcsc, x, y, dnp, big)
-        assert ref not in bom, ref; bom[ref] = (value, lcsc, dnp, fp)
+        assert ref not in bom, ref; bom[ref] = (value, lcsc, dnp, fp, kind in HAND)
         seen = {}
         for num, (px, py, a, typ) in pp.items():
             net = nets.get(num); X, Y = x + px, y - py; key = f"{sh}/{ref}/{num}"
@@ -297,10 +298,10 @@ if __name__ == "__main__":
     else: 
         import csv
         groups = {}
-        for ref, (value, lcsc, dnp, fp) in bom.items():
-            if not ref.startswith("TP"): groups.setdefault((value, fp.split(":")[-1], lcsc, dnp), []).append(ref)
+        for ref, (value, lcsc, dnp, fp, byhand) in bom.items():
+            if not ref.startswith("TP"): groups.setdefault((value, fp.split(":")[-1], lcsc, dnp, byhand), []).append(ref)
         with open("bom.csv", "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n"); w.writerow(["Comment", "Designator", "Footprint", "LCSC", "Qty", "Fitted by"])
-            for (v, fp, l, dnp), refs in sorted(groups.items(), key=lambda g: g[1][0]):
-                w.writerow([v, ",".join(refs), fp, l, len(refs), "not fitted" if dnp else "-" if v == "open" else "factory" if l else "hand"])
+            for (v, fp, l, dnp, byhand), refs in sorted(groups.items(), key=lambda g: g[1][0]):
+                w.writerow([v, ",".join(refs), fp, l, len(refs), "not fitted" if dnp else "-" if v == "open" else "factory" if l and not byhand else "hand"])
         print(len(bom), "parts,", len(intended), "nets")

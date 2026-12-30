@@ -24,7 +24,7 @@ PLACE = {
     # modem card lies towards +x; SIM holder under the original door, same way as the original: hinge and contacts at the top
     "J3": (78.0, 20.6, 270), "J5": (39.5, 35.5, 0),
     # 12 V input
-    "F1": (69.4, 61.8, 90), "D1": (75.2, 60.3, 90), "D2": (81.0, 61.6, 90), "C2": (88.0, 59.7, 90),
+    "F1": (69.4, 61.8, 90), "D1": (75.2, 59.3, 90), "D2": (81.0, 61.6, 90), "C2": (88.0, 59.7, 90),
     "R1": (71.4, 54.0, 0), "R2": (74.9, 54.0, 0), "C1": (140.4, 58.4, 90),
     # 3.3 V buck
     "C3": (85.15, 50.4, 270), "C4": (81.1, 50.4, 270), "C5": (87.15, 50.4, 270),
@@ -33,14 +33,13 @@ PLACE = {
     "R8": (98.2, 54.6, 0), "C10": (101.6, 54.6, 0), "C11": (101.6, 52.8, 0), "R6": (98.2, 51.0, 0), "R7": (98.2, 52.8, 0),
     "C7": (112.0, 46.4, 90), "C8": (114.8, 46.4, 90), "C9": (117.6, 46.4, 90),
     # modem switch and bulk capacitors
-    "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "R9": (100.9, 40.8, 0), "R10": (104.2, 39.0, 0),
-    "Q3": (108.2, 39.8, 0), "R11": (104.2, 40.8, 0),
+    "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "R9": (104.2, 37.2, 0), "R10": (104.2, 39.0, 0),
+    "Q3": (108.2, 38.0, 0), "R11": (104.2, 35.4, 0),
     "C23": (74.8, 39.4, 90), "C24": (77.8, 39.4, 90), "C25": (80.8, 39.4, 90), "C26": (83.8, 39.4, 90),
     "C27": (86.4, 32.0, 90), "C28": (86.4, 9.2, 90), "C29": (88.4, 32.0, 90),
-    # 5 V and CAN
-    "U2": (75.4, 46.8, 0), "C12": (68.8, 45.0, 90), "C13": (68.8, 49.4, 90),
+    # CAN
     "D10": (65.3, 57.6, 90), "R16": (62.6, 54.6, 90), "R17": (64.4, 53.6, 90),
-    "U4": (62.0, 46.8, 0), "C18": (56.4, 42.6, 90), "C19": (56.4, 46.0, 90), "C20": (56.4, 49.4, 90), "R15": (62.0, 40.9, 0),
+    "U4": (62.0, 46.8, 0), "C19": (57.2, 47.4, 90), "R40": (62.0, 42.9, 0),
     "R18": (66.4, 53.6, 90), "JP1": (68.5, 53.6, 90),
     # ACC and IGN
     "R19": (52.6, 63.8, 90), "R20": (50.8, 63.8, 90), "C21": (49.0, 63.8, 90), "Q4": (50.6, 60.2, 90), "R21": (47.0, 60.2, 90),
@@ -51,9 +50,10 @@ PLACE = {
     "U3": (136.6, 46.6, 270), "C15": (131.2, 34.4, 90), "C16": (133.6, 34.8, 90), "R12": (137.2, 34.8, 90), "C17": (135.4, 34.8, 90), "R13": (121.6, 58.4, 90),
     "J4": (117.0, 63.4, 90), "R14": (134.0, 58.4, 0), "D4": (137.4, 58.4, 0),
     # modem signals
-    "U7": (67.6, 14.6, 0), "U8": (67.6, 23.2, 0), "U9": (62.9, 18.8, 0),
-    "C30": (62.9, 15.2, 0), "C31": (67.6, 12.4, 0), "C32": (67.6, 21.0, 0), "C33": (67.6, 16.8, 0), "C34": (67.6, 25.4, 0),
-    "R32": (62.9, 12.4, 0), "R33": (62.9, 10.6, 0), "R34": (62.9, 23.2, 0), "R35": (62.9, 25.0, 0),
+    "Q7": (67.6, 11.0, 0), "Q8": (67.6, 14.8, 0), "Q9": (67.6, 18.6, 0), "Q10": (67.6, 22.4, 0),
+    "R45": (62.9, 9.2, 0), "R41": (62.9, 11.0, 0), "R32": (62.9, 12.8, 0), "R42": (62.9, 14.6, 0), "R46": (62.9, 16.4, 0),
+    "R43": (62.9, 18.2, 0), "R34": (62.9, 20.0, 0), "R44": (62.9, 21.8, 0), "R35": (62.9, 23.6, 0),
+    "R33": (59.3, 12.8, 0), "R47": (59.3, 14.6, 0), "R48": (59.3, 16.4, 0), "C30": (59.3, 18.2, 0),
     "Q6": (90.4, 20.4, 0), "R36": (93.8, 19.4, 90), "C35": (90.4, 17.6, 0),
     # SIM lines
     "D11": (52.4, 28.5, 90), "R37": (56.1, 26.7, 0), "R38": (56.1, 28.5, 0), "R39": (56.1, 30.3, 0), "C36": (52.4, 32.0, 0),
@@ -62,13 +62,13 @@ PLACE = {
     # roof antenna: U.FL cable from the modem card, next to M113
     "J6": (134.6, 68.9, 180),
     # test points
-    "TP1": (69.9, 56.6, 0), "TP2": (112.0, 51.4, 0), "TP3": (81.6, 46.6, 0), "TP4": (88.0, 37.2, 0), "TP5": (115.4, 51.4, 0),
+    "TP1": (81.0, 55.0, 0), "TP2": (112.0, 51.4, 0), "TP4": (88.0, 37.2, 0), "TP5": (115.4, 51.4, 0),
     "TP6": (88.6, 25.6, 0), "TP7": (91.4, 25.6, 0),
 }
 # part heights above the board, mm: maximum values from datasheets or body codes
-HEIGHT = {"CP_Elec_8x10.5": 10.5, "D_SMC": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, "SOT-223-3_TabPin2": 1.8,
-          "SOIC-14_3.9x8.7mm_P1.27mm": 1.75, "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "C_0805_2012Metric": 1.45,
-          "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "VSSOP-8_2.3x2mm_P0.5mm": 0.9, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
+HEIGHT = {"CP_Elec_8x10.5": 10.5, "D_SMB": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
+          "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "C_0805_2012Metric": 1.45,
+          "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
           "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
 # name, x1, y1, x2, y2, highest part allowed (estimates from the case photos and the modem drawing)
 LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2)]
@@ -96,7 +96,7 @@ def main():
     comps, nets = netlist()
     out = HERE / f"{PROJ}.kicad_pcb"
     b = pcbnew.BOARD()
-    ds = b.GetDesignSettings(); ds.SetBoardThickness(mm(1.0)); b.SetCopperLayerCount(4)
+    ds = b.GetDesignSettings(); ds.SetBoardThickness(mm(1.0)); b.SetCopperLayerCount(2)
     netof = {}
     for n, pins in nets.items():
         ni = pcbnew.NETINFO_ITEM(b, n); b.Add(ni)
@@ -117,7 +117,7 @@ def main():
         p = pcbnew.PAD(f); p.SetAttribute(pcbnew.PAD_ATTRIB_NPTH); p.SetShape(pcbnew.PAD_SHAPE_CIRCLE); v = pcbnew.VECTOR2I(mm(d), mm(d)); p.SetSize(v); p.SetDrillSize(v)
         p.SetLayerSet(p.UnplatedHoleMask()); f.Add(p); f.SetPosition(P(x, y)); b.Add(f)
         r = KEEP / 2 if d == 4.3 else d / 2 + 0.6
-        z = pcbnew.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName(f"post {name}"); z.SetLayerSet(pcbnew.LSET.AllCuMask(4))
+        z = pcbnew.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName(f"post {name}"); z.SetLayerSet(pcbnew.LSET.AllCuMask(2))
         z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
         ol = z.Outline(); ol.NewOutline()
         for i in range(48): q = P(x + r * math.cos(i * math.pi / 24), y + r * math.sin(i * math.pi / 24)); ol.Append(q.x, q.y)
@@ -143,7 +143,7 @@ def main():
         text((x1 + x2) / 2, y2 - 1.2, t, pcbnew.Cmts_User, 1)
     text(30, 4, "Chlorophyll TCU rev A - DRAFT", pcbnew.F_SilkS)
     pcbnew.SaveBoard(str(out), b)
-    pro = HERE / f"{PROJ}.kicad_pro"; j = json.loads(pro.read_text())      # rules: within JLCPCB's standard 4-layer process
+    pro = HERE / f"{PROJ}.kicad_pro"; j = json.loads(pro.read_text())      # rules: within JLCPCB's standard 2-layer process
     d = j.setdefault("board", {}).setdefault("design_settings", {})
     d.setdefault("rules", {}).update(min_clearance=0.127, min_track_width=0.127, min_through_hole_diameter=0.3, min_via_diameter=0.5, min_via_annular_width=0.1, min_copper_edge_clearance=0.3)
     d.setdefault("rule_severities", {}).update(npth_inside_courtyard="warning")    # corner hole inside the antenna clearance of U3

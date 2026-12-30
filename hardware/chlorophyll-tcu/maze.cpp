@@ -62,7 +62,7 @@ bool route(int ci, double pres) {
             int l = u / (W * H), y = u / W % H, x = u % W;
             for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) {
                 int X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; int v = id(l, X, Y); if (hard[v]) continue;
-                double k = (dx && dy ? 14.2 : 10) * (slo[v] ? 4 : 1) * (by[v] ? 0.4 : 1); if (occ[v] > 0) k += 10 * pres * (1 + hist[v]); int nd = d + (int)k; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; q.push({nd, v}); } }
+                double k = (dx && dy ? 14.2 : 10) * (slo[v] ? 5 : 1) * (by[v] ? 0.4 : 1); if (occ[v] > 0) k += 10 * pres * (1 + hist[v]); int nd = d + (int)k; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; q.push({nd, v}); } }
             int g = y * W + x;
             if (!hv[g]) { double k = 120; if (ov[g] > 0) k += 60 * pres * (1 + histV[g]);
                 bool near = false; for (int s = 0, t = u; s < 8 && prev[t] >= 0; s++, t = prev[t]) near |= t / (W * H) != prev[t] / (W * H);      // two vias too close
