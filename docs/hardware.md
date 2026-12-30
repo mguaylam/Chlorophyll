@@ -15,17 +15,17 @@ redesigning the board.
 |---|---|---|---|
 | Vehicle connector | Hirose `GT25H2-40DP-2.2H(10)` | Current equivalent of the original M67, see [tcu-board.md](tcu-board.md) | Proposal, test fit first |
 | MCU | ESP32-S3-WROOM-1 **N8** or N16, soldered | Native USB OTG (Phase 2), TWAI/CAN, deep sleep. Without PSRAM it is rated to 85 °C, against 65 °C for the N16R8 `[VERIFIED: Espressif datasheet]` | Proposal |
-| LTE modem | **SIM7600G-H mini PCIe**, or SIM7600NA-H for B71 | 50.8 × 31 mm card with UART on the edge connector, so the MCU's USB stays free for the navi | Proposal, bench test first |
+| LTE modem | **Quectel EG915Q-NA Mini PCIe** (LTE Cat 1 bis) | 51 × 30 mm card with UART on the edge connector, so the MCU's USB stays free for the navi. Low current even when it does not sleep | Chosen, see [modem.md](modem.md); not bought |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
 | CAN transceiver | SN65HVD230 (SO-8) | Cheapest at JLCPCB, runs on 3.3 V, still listens in standby (0.37 mA). Less robust than the original TJA1041AT: bus pins −4 to 16 V. The TJA1043T is the sturdier, dearer alternative | Proposal, see [Cost](../hardware/README.md#cost) |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(56)` or `(58)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal; drawing matches the original `[TO MEASURE: fit in the harness]` |
-| Cellular antennas | Roof antenna through M113 (Hirose `GT16C-1P-DS`) and a U.FL cable; small LTE antenna in the case as the second one | Same plug as the original `GT16C-1P-H`, which cannot be bought in small numbers | Proposal, reception to compare |
+| Cellular antennas | Roof antenna through M113 (Hirose `GT16C-1P-DS`) and a U.FL cable. The modem has a single LTE antenna | Same plug as the original `GT16C-1P-H`, which cannot be bought in small numbers | Proposal, reception to compare |
 | 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
 | Power supply | 12 V to 3.3 V, 2 A for the modem | Must survive load dump, with a very low no-load current | `[TBD: automotive-rated buck, TVS]` |
 | 5 V rail | None | Only a TJA1043T or TCAN1043A-Q1 would need one | Removed |
 
-Nothing has been bought. **Order of work**: test-fit the connector, validate
-network and standby current on the bench with bought modules, then order the PCB.
+Nothing has been bought. **Order of work**: get the modem card and test-fit the connectors, then order
+the PCB. The first assembled board is the test of network and standby current ([modem.md](modem.md)).
 The TCU uses MQTT for the car and HTTPS for the navigation unit
 ([architecture.md](architecture.md)); the board
 must not depend on that choice.
@@ -37,9 +37,9 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 
 | Who | What |
 |---|---|
-| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, level shifters, protections, mini PCIe socket, SIM holder, U.FL |
+| Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, protections, mini PCIe socket, SIM holder, U.FL |
 | By hand | M67, M68, M113, ESP32-S3 module, programming header |
-| Plugged in | LTE modem card and its antennas |
+| Plugged in | LTE modem card and its antenna cable |
 
 - **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds
   height, contacts exposed to vibration, and a regulator, USB bridge and LED that draw
@@ -52,17 +52,16 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 
 ### Modem electrical notes
 
-From the SIMCom SIM7600 PCIE hardware design V1.03. The exact variant bought may
-differ `[TO CONFIRM: datasheet of that variant]`.
+From the Quectel EG915Q-NA Mini PCIe hardware design.
 
 - Supply 3.0 to 3.6 V, 2 A capability. It starts when 3.3 V appears: the MCU must be
   able to cut that rail.
-- UART on edge pins 11 CTS, 13 RTS, 17 RXD, 19 TXD, 44 RI, 46 DTR. Levels are
-  **1.8 V**: a level shifter is needed.
-- SIM signals on pins 8, 10, 12, 14 and 16 (detect).
-- **LTE sleep: 4.6 mA typical at 3.3 V**, GNSS off and no USB connection, while still
-  receiving SMS. Idle without sleep: 17.5 mA.
-- Normal operation -30 to +80 °C, extended -40 to +85 °C.
+- UART on edge pins 11 RXD, 13 TXD, 17 RI, 31 DTR, plus 1 WAKE#. Levels are
+  **3.3 V**, like the ESP32: no level shifter.
+- SIM signals on pins 8, 10, 12 and 14.
+- **LTE sleep: 1.4 to 1.8 mA at 3.3 V**, USB disconnected, while still receiving SMS, TCP and UDP.
+  Idle without sleep: 8.1 mA.
+- Normal operation -35 to +75 °C, extended -40 °C to +80 or +85 °C (Quectel's documents differ).
 
 ### Placement
 
@@ -79,8 +78,8 @@ Board coordinates as in [tcu-board.md](tcu-board.md), about ±1 mm.
 
 - **LilyGO ESP32 + modem board on headers**: about 28 mm tall by extrapolation from
   the older model (111 × 33 × 20 mm), too high for the case. Fine on the bench.
-- **A7670G**: the previous reference, cheaper and Cat-1. Dropped because the
-  swappable format matters more; still valid if found as a mini PCIe card.
+- **A7670G**: the first reference. Dropped because the swappable format matters more.
+- **SIM7600G-H mini PCIe**: the second one. It uses twice the current when it does not sleep, and its sleep is doubtful ([modem.md](modem.md)).
 
 ### Modem choice: international design, regional part
 
@@ -105,37 +104,23 @@ The modem must cover the operator's LTE bands. Canada (the maintainer's unit):
 |---|---|---|
 | Rogers / Bell / Telus | **B4, B7, B12, B13, B66, B71** (+ historical B2, B5, B17, B25) | They share much infrastructure `[VERIFIED: frequencycheck / carrier lists]` |
 
-Module fit for Canada `[VERIFIED: SIMCom band lists]`:
+Fit for Canada and the USA `[VERIFIED: Quectel band lists]`:
 
-- **SIM7600G-H (global Cat-4)**: B1/2/3/4/5/7/8/12/13/18/19/20/25/26/28/66 plus TDD
-  34/38/39/40/41, integrated GNSS. **No B71** (600 MHz), weaker in some rural areas.
-- **SIM7600NA-H (North America)**: B2/4/5/12/13/14/25/26/66/71 plus TDD 41. It adds
-  **B71** and B14 but **loses B7** (2600 MHz), which Canadian carriers use
-  `[TO CONFIRM: distributor listing; check the datasheet of the mini PCIe variant]`.
-- **A7670G (global Cat-1)**: same LTE-FDD bands as the SIM7600G-H, no B71. Use the
-  **`-G`** variant; `-E`/`-SA` are Europe/LATAM band sets.
+- **EG915Q-NA** (chosen): B2/4/5/12/13/66. **No B7** (2600 MHz) and **no B71** (600 MHz, useful in some rural areas).
+- **EG25-GL** (same pins, spare choice): adds B7 and others, still no B71.
 
-Builders elsewhere: substitute the regional variant.
+Builders elsewhere: pick a Quectel mini PCIe card for the region, and check its pins against the
+[schematic](../hardware/README.md).
 
 ### Open questions on the modem
 
-- **B71 or B7**: SIM7600NA-H has B71 but not B7, SIM7600G-H the reverse
-  `[decision: coverage, availability as a mini
-  PCIe card]`.
-- Confirm that the carrier **accepts this modem** on the chosen plan
-  `[TO CONFIRM: carrier]`. Candidate: Fizz (Quebec), about CA$20/month for 2 GB with
-  unlimited texts and Canada-wide coverage on 2026-12-29. Fizz requires phones to be
-  VoLTE-certified on its network; whether a modem registers is `[TO MEASURE: bench test]`.
-- The SIM7600NA-H-PCIE is listed with IC and PTCRB certification
-  `[TO CONFIRM: ISED and PTCRB databases]`.
-- **GNSS antenna**: keep room for one connected to the modem card, so that the position
-  does not depend on the navigation unit ([mqtt.md](mqtt.md), `location`)
-  `[TO CONFIRM: GNSS connector on the exact card]`.
-- **SMS is optional** with the check-in design (update 2026-12). It could serve as a
-  doorbell ("check the broker now"), so a plan with inbound SMS stays preferable.
-- A connection kept open while asleep is another option: the SIM7600 can receive
-  TCP/UDP in sleep mode `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`. Its standby cost is
-  `[TO MEASURE]`.
+- Confirm that the carrier **accepts this modem** on the chosen plan `[TO CONFIRM: carrier]`.
+- **Plan**: IoT SIM cards billed by use should work. Simbase lists Bell, Rogers, Telus and
+  Videotron at CA$0.02 per day plus CA$0.03 per MB (read 2026-12-30), about CA$1 to 2 per month here
+  `[TO CONFIRM: sale to individuals]`.
+- **GNSS**: optional on this card, with its own antenna socket. It would give a position without the navigation
+  unit ([mqtt.md](mqtt.md), `location`) `[TO CONFIRM: exact part number with GNSS]`.
+- **SMS is not needed**: a connection kept open serves as the doorbell ([mqtt.md](mqtt.md)).
 
 ## Power budget
 
@@ -154,29 +139,28 @@ While parked, the TCU sleeps and checks in with the broker at an interval
 - **CAN transceiver**: the car woke its bus. The TCU then follows the bus rules of
   [leaf-2015.md](leaf-2015.md), including silence once `0x50B` asks for sleep.
 - **ACC / IGN** (M67 pins 3 and 4).
-- **Modem RI**, only if the SMS doorbell is used.
+- **Modem RI and WAKE#**: a message arrived. Both pulse low for 120 ms.
 
 The 12 V battery voltage goes to an ADC1 pin through a divider that draws little
 current, so that commands and check-ins can be cut back when the battery is low. The
 low-power coprocessor (ULP) can sample it in deep sleep: 18 µA in its periodic pattern
 `[VERIFIED: Espressif datasheet]`. It is not required for a first version.
 
-### Modem asleep or off between check-ins
+### Average current, whole board
 
-Average at 12 V, computed with the assumptions of [mqtt.md](mqtt.md) (200 mA at 3.3 V
-while active, 80 % converter, 10 s per check-in when the modem stays registered).
-Everything else on the board comes on top. All `[TO MEASURE]`.
+Estimates at 12 V with every always-on part, about 50 % converter efficiency at this very light load
+and an exchange every 10 min. All `[TO MEASURE]`.
 
-| Interval | Modem asleep (4.6 mA), 10 s | Modem off, 25 s in total | Modem off, 45 s in total |
+| Parked | Whole board | Per month | 20 % of a 43 Ah battery in |
 |---|---|---|---|
-| 5 min | 3.9 mA | 5.7 mA | 10.3 mA |
-| 10 min | 2.7 mA | 2.9 mA | 5.2 mA |
-| 60 min | 1.8 mA | 0.5 mA | 0.9 mA |
+| Modem connected and asleep | about 2.5 mA | 1.8 Ah | about 140 days |
+| **Modem connected, never sleeping** | about 5 mA | 3.6 Ah | about 70 days |
 
-- **At 10 min, keep the modem asleep**: switching it off only pays if a full cold start
-  and check-in take less than about 24 s.
-- **At 60 min, switch it off**: the limit is then about 93 s.
-- The board therefore needs both: DTR sleep control and a load switch on the modem rail.
+- This comes on top of what the car itself uses. The solar panel of some cars (SL) is a bonus, never counted.
+- The ESP32 must sleep in both cases. Only the modem stays online.
+- **Without network** (underground parking), a modem that keeps searching uses much more: the firmware must
+  space out its attempts, for example every 30 min.
+- **Low 12 V battery or long parking**: the firmware switches the modem off between check-ins (threshold `[TBD]`).
 
 For reference, the original TCU keeps its baseband asleep and lets a small always-on
 controller wake it: [stock-tcu-power-wake.md](stock-tcu-power-wake.md).
@@ -186,25 +170,21 @@ a prototype exists.
 
 ## Antenna
 
-Two antennas on the modem card:
-
-- **Main**: the original roof antenna. Car cable, M113, short track, U.FL to U.FL cable, `MAIN_ANT`.
-- **Second** (receive only): a small LTE antenna in the case, on `AUX_ANT`. The two can be
-  swapped if the roof antenna turns out worse for transmitting.
+The modem card has one LTE antenna socket: the original roof antenna, through the car cable, M113, a short track
+and a U.FL to U.FL cable. A GNSS antenna can go on the second socket.
 
 The roof antenna was designed for 2G (850 and 1900 MHz in North America). Owners report that
 it works with a 4G module ([OVMS forum](https://www.openvehicles.com/node/2435)), without
-measurements. It may be weak at 600 to 700 MHz (B12, B13, B71) `[TO MEASURE: RSRP on each input]`.
+measurements. It may be weak at 600 to 700 MHz (B12, B13, B71) `[TO MEASURE: RSRP]`.
 The connector itself is rated to 3 GHz, enough up to B7.
 
 ## To verify
 
-- [x] Canadian LTE bands identified `[VERIFIED: carrier band lists + SIMCom]`
-- [ ] SIM7600G-H (B7) or SIM7600NA-H (B71) `[decision]`
+- [x] Canadian LTE bands identified `[VERIFIED: carrier band lists]`
+- [x] Modem: EG915Q-NA ([modem.md](modem.md))
 - [ ] The chosen plan accepts the modem `[TO CONFIRM]`
 - [ ] M67 connector test fit in the harness and in the case `[TO MEASURE]`
-- [ ] Real standby consumption of the chosen modem, and duration of a check-in from
-  sleep and from power-off `[TO MEASURE]`
+- [ ] Standby current with a connection open, wake-up by message: [modem.md](modem.md) `[TO MEASURE]`
 - [ ] 12V battery spec and acceptable drain `[TO CONFIRM]`
 - [ ] Automotive-grade power supply design `[TBD]`
 - [ ] Original antenna against a new one, in LTE, band by band `[TO MEASURE]`

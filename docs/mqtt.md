@@ -1,6 +1,6 @@
 # MQTT design
 
-**Status: chosen design (2026-12-29). Nothing is implemented or measured yet**, so the
+**Status: chosen design (2026-12-30). Nothing is implemented or measured yet**, so the
 messages may still change. Chlorophyll talks **MQTT directly** for everything about the
 car, instead of the original CARWINGS protocol on
 port 55230. The car is hidden entirely behind MQTT topics: the server and the apps
@@ -17,32 +17,55 @@ services take a separate path: [radio-gateway.md](radio-gateway.md).
 - The whole chain can be tested on a desk, with a simulated car replaying the public
   2015 captures ([leaf-2015.md](leaf-2015.md)).
 
-## How the car stays reachable: check-ins
+## How the car stays reachable: a doorbell
 
-While parked, everything sleeps. The TCU wakes at a fixed interval, connects to the
-broker, takes any waiting command, publishes its status and sleeps again. The broker
-keeps commands in the meantime.
+Goal: publish a command, and it works. The sender does not know, or care, whether the car
+sleeps. There is no separate wake-up signal: **the command itself wakes the TCU**.
+
+```
+Home Assistant ── climate_on ──► broker ──► modem: wakes the ESP32
+                                    └─────► ESP32: reads the command and runs it
+```
+
+While parked, the modem and the ESP32 sleep. They are **two separate MQTT clients**:
+
+| Client | Role | Account |
+|---|---|---|
+| **Doorbell**: MQTT client built into the modem | Stays connected while asleep, subscribed to `cmd` only. Any message pulls RI and WAKE#, which wakes the ESP32. It cannot filter on the content | May only read `cmd` |
+| **Car**: the ESP32 | Connects when woken, with a **persistent session**: the broker kept its own copy of the command. It decides, acts and publishes | Its own topics |
+
+- The message received by the modem is only a bell. It may be lost while the ESP32 starts:
+  nothing depends on it.
+- The doorbell must **not** subscribe to `#`: the car would wake itself up with its own `state` and `link`.
+- The modem sends its keepalive alone. It does not reconnect alone: it tells the ESP32, which
+  reconnects it, waiting longer after each failure so that a dead server does not drain the battery.
+- **Safety net**: the ESP32 also connects by itself at a fixed interval, in case the bell was
+  missed. Keep it shorter than the usual expiry of a command.
 
 | Situation | Connection |
 |---|---|
-| Driving or charging | Permanent, commands are immediate |
-| Parked | Check-in every **10 min** (configurable) |
-| Parked for several days, or 12 V battery low | Every hour, then less often (thresholds `[TBD]`) |
+| Driving or charging | ESP32 connected permanently, commands are immediate |
+| Parked | Doorbell, keepalive about 10 min. Check-in about every 15 min `[TO MEASURE]` |
+| Parked for several days, or 12 V battery low | Modem off, check-in every hour, then less often (thresholds `[TBD]`) |
 
-**A check-in never touches the CAN bus.** Only a real command wakes the car.
+**Neither the doorbell nor a check-in touches the CAN bus.** Only a real command wakes the car.
 
-Estimated average on the 12 V battery `[TO MEASURE]`, assuming 10 s at 200 mA (3.3 V)
-per check-in, 80 % converter efficiency and the modem idling at 4.6 mA in between:
+Expected delay: 1 to 4 s to reach the sleeping modem, then 3 to 7 s for the ESP32 to connect.
+Both are estimates `[TO MEASURE]`. A connection that died without notice is only seen after up
+to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget).
 
-| Interval | Average current | Average wait |
-|---|---|---|
-| 5 min | about 4 mA | 2 to 3 min |
-| 10 min | about 3 mA | 5 min |
+**Not proven yet**: whether the modem really sleeps while connected. The design does not depend on it: awake,
+the chosen modem should still keep the whole board near 5 mA. See [modem.md](modem.md).
 
-The target is below 5 mA ([hardware.md](hardware.md)).
+### Alternatives
 
-Possible later additions, without changing the messages: an SMS used only as a
-doorbell ("check the broker now"), or a connection kept open while asleep.
+| Option | Why it is not the first choice |
+|---|---|
+| Modem holds a plain TCP connection, ESP32 does TLS and MQTT over it (light sleep) | Faster reaction and all keys in the ESP32, but the ESP32 must wake for every keepalive. **Second choice, same board**: test both |
+| Modem's MQTT client alone, message passed to the ESP32 | The command is lost if the ESP32 is still starting |
+| Check-ins only | Up to one interval of delay. **Fallback** if the doorbell proves unreliable |
+| SMS as a bell | Needs a plan with SMS |
+| Command service on the server, resending until `received` | One more program to maintain. Add it only if tests show many missed bells |
 
 ## Topics
 
@@ -63,7 +86,7 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 ### `cmd`
 
 ```json
-{"v": 1, "id": "7f3c9a", "action": "climate_on", "expires_at": "2026-12-29T19:30:00Z"}
+{"action": "climate_on", "expires_at": "2026-12-29T19:30:00Z"}
 ```
 
 | Action | Effect |
@@ -74,13 +97,16 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 
 - These are **intentions, never CAN frames**. There is no raw CAN topic.
 - `expires_at` is required. An expired command is refused, so an old request cannot
-  start the heater hours later. The TCU also refuses every command while its own
-  clock is not set.
+  start the heater hours later. The sender fills it in: a Home Assistant button does it with a
+  template. The TCU first sets its clock from the network, and refuses commands until then.
 - `not_before` (optional) plans a command, for example preheating at 06:45. The TCU
   sets its own wake-up for that time, so it works even without network at that moment.
   Repeating timers belong to the client, which sends each command in advance.
-- `id` is unique. The TCU remembers the latest ones and runs each only once, because
-  QoS 1 may deliver a message twice.
+- `v` may be left out of a command: it then means 1.
+- `id` (optional) is copied into `result`, to match the two. Receiving a command twice (QoS 1
+  allows it) is harmless: asking for heating twice is the same as once.
+- The TCU **stores the command before acknowledging it** to the broker, so that a crash cannot lose it.
+- Commands run in the order received. Publish them all with QoS 1 from the same client.
 - There is no `charge_stop`: the factory TCU has no such request
   ([leaf-2015.md](leaf-2015.md)). Door commands are left out on purpose.
 
@@ -113,7 +139,8 @@ added once confirmed on the car.
 ```
 
 `online`, `sleeping` (published before each planned disconnection) or `lost` (the
-MQTT last will). Apps should show the next check-in, so that a normal wait does not
+MQTT last will of the ESP32). A TCU that dies asleep stays `sleeping`: apps must treat an overdue
+`next_check_in` as lost. Apps should show the next check-in, so that a normal wait does not
 look like a failure.
 
 ### `alert`
@@ -138,11 +165,17 @@ which needs its own antenna).
 
 ## Broker requirements
 
-- TLS, with the certificate checked by the TCU. One account per car, allowed to use
-  only its own topics.
-- Persistent session (MQTT 5: Clean Start = 0) with an expiry longer than the longest
-  check-in interval, so that QoS 1 commands wait for the car. Queues must survive a
-  broker restart.
+No logic runs in the broker: it stores and delivers. Mosquitto is enough.
+
+- **TLS, with the certificate checked by both clients.** Set the modem to check it
+  (`AT+QSSLCFG`, `seclevel` 1 or 2): do not rely on its default.
+- **A private certificate authority** for the car, rather than Let's Encrypt, whose short-lived
+  certificates and changing chain would have to be followed by a parked car.
+- Two accounts per car, as above. Clients may publish on `cmd`, never on the other topics.
+- Persistent session for the ESP32 (clean session = 0), kept longer than the longest check-in
+  interval, so that QoS 1 commands wait for it. The doorbell needs none.
+- Queues must survive a restart. Mosquitto writes them every 30 min by default: save on every change.
+- Maximum keepalive of the broker above the modem's, or the modem is refused.
 - If the broker lost the session anyway, the command gets no `result`. The app must
   then report it as expired, not as done.
 
@@ -164,10 +197,14 @@ Signing each command in the app, so that a compromised broker could not invent o
 
 - **The broker is independent.** Any standard one will do, and the TCU knows nothing
   about the clients behind it: apps, home automation or scripts all use the same topics.
+- **Home Assistant** publishes on `cmd` and shows `result`: "waiting", then "received", then "done".
+- **Where it runs**: a small rented server keeps the car reachable when the home connection is down.
+  At home, it takes an open port and a public address. Cloudflare Tunnel and Tailscale do not
+  suit the car: the modem cannot run their client.
 - OpenCARWINGS serves the navigation unit only ([radio-gateway.md](radio-gateway.md)).
 
 ## Next steps
 
 1. Write a simulated car in Python that replays the 2015 captures.
-2. Measure a real check-in: duration, current, and data used `[TO MEASURE]`.
+2. Run the [modem tests](modem.md#tests-on-the-first-board) on the first board `[TO MEASURE]`.
 3. Write the ESP32-S3 firmware against the same messages.

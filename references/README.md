@@ -42,7 +42,11 @@ repository.
 | Resource | Link | Notes |
 |---|---|---|
 | ESP32-S3-WROOM-1 | https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf | MCU module |
-| SIMCom SIM7600 mini PCIe | https://files.waveshare.com/upload/6/69/SIM7600_Series_PCIE_Hardware_Design_V1.03.pdf | LTE modem |
+| Quectel EG915Q-NA Mini PCIe, hardware design | https://manuals.plus/quectel/eg915q-na-mini-pcle-manual | LTE modem chosen (copy of the manual; the original needs a Quectel account) |
+| Quectel EG915Q series, specification V1.6 | https://quectel.com/content/uploads/2024/03/Quectel_EG915Q_Series_LTE_Standard_Specification_V1.6.pdf | Bands, certifications |
+| Quectel EG2x-GL Mini PCIe, hardware design V1.1 | https://www.quectel.com/content/uploads/2025/04/Quectel_EG2x-GL_Mini_PCIe_Hardware_Design_V1.1.pdf | Spare modem EG25-GL, card dimensions |
+| Quectel product brochure V8.6 (2026) | https://www.quectel.com/content/uploads/2026/05/Quectel_Product_Brochure_V8.6.pdf | Carrier approvals, currents |
+| SIMCom SIM7600 mini PCIe | https://files.waveshare.com/upload/6/69/SIM7600_Series_PCIE_Hardware_Design_V1.03.pdf | Former modem candidate |
 | TCAN1043A-Q1 | https://www.ti.com/lit/ds/symlink/tcan1043a-q1.pdf | CAN transceiver |
 
 ## Local PDF copies
@@ -61,7 +65,7 @@ the links below. Back the folder up separately.
 | `te-1318384-2-product.pdf` | https://datasheet.octopart.com/1318384-2-TE-Connectivity-datasheet-179938884.pdf | M67 alternative |
 | `sumitomo-nh-series.pdf` | https://prd.sws.co.jp/components/series/pdf/en/nh.pdf | Probable harness-side connector |
 | `sumitomo-nh-series-octopart.pdf` | https://datasheet.octopart.com/8240-0180-Sumitomo-Electric-datasheet-181251224.pdf | Same series, other edition |
-| `simcom-sim7600-pcie-hardware-design-v1.03.pdf` | https://files.waveshare.com/upload/6/69/SIM7600_Series_PCIE_Hardware_Design_V1.03.pdf | Candidate mini PCIe LTE modem |
+| `simcom-sim7600-pcie-hardware-design-v1.03.pdf` | https://files.waveshare.com/upload/6/69/SIM7600_Series_PCIE_Hardware_Design_V1.03.pdf | Former mini PCIe LTE modem candidate |
 | `espressif-esp32-s3-wroom-1-datasheet.pdf` | https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf | MCU module |
 | `ti-tcan1043a-q1-datasheet.pdf` | https://www.ti.com/lit/ds/symlink/tcan1043a-q1.pdf | Candidate CAN transceiver |
 | `st-vn800ps-datasheet.pdf` | https://www.st.com/resource/en/datasheet/vn800ps-e.pdf | High-side driver on the original board |
