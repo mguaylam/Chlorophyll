@@ -131,11 +131,16 @@ Builders elsewhere: substitute the regional variant.
 - **GNSS antenna**: keep room for one connected to the modem card, so that the position
   does not depend on the navigation unit ([mqtt.md](mqtt.md), `location`)
   `[TO CONFIRM: GNSS connector on the exact card]`.
-- **SMS is optional** with the check-in design (update 2026-12). It could serve as a
-  doorbell ("check the broker now"), so a plan with inbound SMS stays preferable.
-- A connection kept open while asleep is another option: the SIM7600 can receive
-  TCP/UDP in sleep mode `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`. Its standby cost is
-  `[TO MEASURE]`.
+- **SMS is not needed**: a connection kept open serves as the doorbell ([mqtt.md](mqtt.md)).
+- The SIM7600 can receive TCP/UDP in sleep mode `[VERIFIED: SIMCom PCIE V1.03, 5.3.3]`. Whether it
+  really sleeps with a connection open is the main open question:
+  [modem-bench-test.md](modem-bench-test.md) `[TO MEASURE]`.
+- **Plan**: IoT SIM cards billed by use work with this modem. Simbase lists Bell, Rogers, Telus and
+  Videotron at CA$0.02 per day plus CA$0.03 per MB (read 2026-12-30), about CA$1 to 2 per month here
+  `[TO CONFIRM: sale to individuals]`.
+- **LTE-M** (SIM7080G and others) sleeps at lower current. Not needed now: most of the standby
+  current comes from elsewhere, and no compatible card was found.
+- **Other cards do not fit as they are**: Quectel mini PCIe cards have the UART on other pins, at 3.3 V.
 
 ## Power budget
 
@@ -154,29 +159,33 @@ While parked, the TCU sleeps and checks in with the broker at an interval
 - **CAN transceiver**: the car woke its bus. The TCU then follows the bus rules of
   [leaf-2015.md](leaf-2015.md), including silence once `0x50B` asks for sleep.
 - **ACC / IGN** (M67 pins 3 and 4).
-- **Modem RI**, only if the SMS doorbell is used.
+- **Modem RI and WAKE#**: a message arrived. RI is a pulse of about 60 ms, WAKE# stays low until cleared.
 
 The 12 V battery voltage goes to an ADC1 pin through a divider that draws little
 current, so that commands and check-ins can be cut back when the battery is low. The
 low-power coprocessor (ULP) can sample it in deep sleep: 18 µA in its periodic pattern
 `[VERIFIED: Espressif datasheet]`. It is not required for a first version.
 
-### Modem asleep or off between check-ins
+### Average current, whole board
 
-Average at 12 V, computed with the assumptions of [mqtt.md](mqtt.md) (200 mA at 3.3 V
-while active, 80 % converter, 10 s per check-in when the modem stays registered).
-Everything else on the board comes on top. All `[TO MEASURE]`.
+Estimates at 12 V with every always-on part, 50 % converter efficiency at this very light load
+and an assumed cost per exchange. All `[TO MEASURE]`. They replace an earlier table that left out the
+rest of the board and assumed 80 %.
 
-| Interval | Modem asleep (4.6 mA), 10 s | Modem off, 25 s in total | Modem off, 45 s in total |
+| Parked | Low | Typical | High |
 |---|---|---|---|
-| 5 min | 3.9 mA | 5.7 mA | 10.3 mA |
-| 10 min | 2.7 mA | 2.9 mA | 5.2 mA |
-| 60 min | 1.8 mA | 0.5 mA | 0.9 mA |
+| Doorbell, keepalive 5 min | 3.4 mA | 4.9 mA | 9.8 mA |
+| **Doorbell, keepalive 10 min** | 3.2 mA | **4.3 mA** | 7.7 mA |
+| Doorbell, keepalive 15 min | 3.2 mA | 4.1 mA | 7.1 mA |
+| Check-in every 10 min, no doorbell | 3.6 mA | 5.0 mA | 8.9 mA |
 
-- **At 10 min, keep the modem asleep**: switching it off only pays if a full cold start
-  and check-in take less than about 24 s.
-- **At 60 min, switch it off**: the limit is then about 93 s.
-- The board therefore needs both: DTR sleep control and a load switch on the modem rail.
+- Computed **before** the level shifter dividers were changed: this should now be about 0.8 mA lower.
+- The safety check-ins of the ESP32 come on top of the doorbell.
+- After each exchange the SIM7600 takes 15 to 20 s to sleep again: rare exchanges matter more than short ones.
+- If the modem never sleeps, expect 9 mA or more.
+- At 4.3 mA, the board alone uses 20 % of a 43 Ah battery in about 84 days.
+- For long parking, switching the modem off between hourly check-ins is better: the board can do both
+  (DTR sleep control and a load switch on the modem supply).
 
 For reference, the original TCU keeps its baseband asleep and lets a small always-on
 controller wake it: [stock-tcu-power-wake.md](stock-tcu-power-wake.md).
@@ -203,8 +212,7 @@ The connector itself is rated to 3 GHz, enough up to B7.
 - [ ] SIM7600G-H (B7) or SIM7600NA-H (B71) `[decision]`
 - [ ] The chosen plan accepts the modem `[TO CONFIRM]`
 - [ ] M67 connector test fit in the harness and in the case `[TO MEASURE]`
-- [ ] Real standby consumption of the chosen modem, and duration of a check-in from
-  sleep and from power-off `[TO MEASURE]`
+- [ ] Standby current with a connection open, wake-up by message: [modem-bench-test.md](modem-bench-test.md) `[TO MEASURE]`
 - [ ] 12V battery spec and acceptable drain `[TO CONFIRM]`
 - [ ] Automotive-grade power supply design `[TBD]`
 - [ ] Original antenna against a new one, in LTE, band by band `[TO MEASURE]`

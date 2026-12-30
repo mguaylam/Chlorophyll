@@ -68,7 +68,8 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 | Document | Contents |
 |---|---|
 | [architecture.md](docs/architecture.md) | System overview |
-| [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, check-ins |
+| [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, waking the parked car |
+| [modem-bench-test.md](docs/modem-bench-test.md) | Test to run before ordering the board: modem asleep and connected |
 | [radio-gateway.md](docs/radio-gateway.md) | Navigation unit online: CARWINGS and new software over HTTPS |
 | [protocol-server.md](docs/protocol-server.md) | Original TCU ↔ server protocol (port 55230), reference |
 | [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |
