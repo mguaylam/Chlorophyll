@@ -164,11 +164,11 @@ for i, n in {1: "+12V_P", 2: "+3V3", 4: "+3V3_MODEM", 5: "GND"}.items(): part("p
 
 # ================================================================ MCU
 sheet("mcu", "Controller: ESP32-S3-WROOM-1-N8", [
-    "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_RXD, MODEM_RI.",
+    "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_RXD, MODEM_RI, MODEM_WAKE_N.",
     "VBAT_SENSE = battery / 11 on ADC1. The USB port goes to the car, so programming uses header J4.",
     "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0."])
 part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: "ESP_EN", 27: "ESP_IO0", 39: "VBAT_SENSE", 38: "ACC_N",
-    4: "IGN_N", 5: "CAN_RXD", 6: "CAN_TXD_MCU", 7: "CAN_RS", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
+    4: "IGN_N", 5: "CAN_RXD", 6: "CAN_TXD_MCU", 7: "CAN_RS", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
     21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
     31: "LED_A", 36: "PROG_RX", 37: "PROG_TX"})
 row("mcu", 18, [("10u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
@@ -200,20 +200,22 @@ row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HS
 # ================================================================ MODEM
 sheet("modem", "LTE modem and SIM", [
     "SIMCom SIM7600 mini PCIe card. Socket pin names are the generic PCIe ones; the SIMCom UART uses pins 17, 19, 44, 46.",
-    "Level shifters: one NPN per line, base on a 1.65 V divider fed by the modem rail. Rail off = transistors off, so nothing feeds the unpowered modem. Up to 115200 baud.",
+    "Level shifters: one NPN per line, each base on its own 1.65 V divider from the modem rail (0.24 mA in all). Rail off = transistors off, so nothing feeds the unpowered modem. Up to 115200 baud.",
     "Q7 and Q8 drive the modem, Q9 and Q10 read it. MODEM_RST high pulls PERST# low.",
+    "WAKE# is an open collector on the card: pulled up to the always-on +3V3, low until the firmware clears it (AT+CRIRS). RI only pulses. Use the plain PCIE card: pin 1 is a microphone input on the PCIEA one.",
     "Modem USB on TP6/TP7 for its firmware updates. SIM detect is not used.",
     "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
 part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 24, 39, 41, 52)},
-    8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 17: "M_RXD", 19: "M_TXD", 44: "M_RI", 46: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
-row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("1u", "VREF_M", "GND"),
+    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 17: "M_RXD", 19: "M_TXD", 44: "M_RI", 46: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP"})
+row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("-", "C"),
     ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
 # to the modem: emitter = ESP32 side, collector = modem side; from the modem: the other way round
 for i, (mcu, m, r) in enumerate((("MODEM_RXD_MCU", "M_RXD", 1), ("MODEM_DTR", "M_DTR", 1), ("MODEM_TXD_MCU", "M_TXD", 0), ("MODEM_RI", "M_RI", 0))):
     part("modem", f"Q{7+i}", "NPN", 72 + 22 * i, 36, {1: f"LS_B{i+1}", 2: mcu if r else m, 3: m if r else mcu})
-row("modem", 46, [("47k", "VREF_M", f"LS_B{i+1}", {"ref": f"R{41+i}"}) for i in range(4)] + [("10k", "VREF_M", "M_RXD", {"ref": "R45"}), ("10k", "VREF_M", "M_DTR", {"ref": "R46"}),
-    ("1k", "+3V3_MODEM", "VREF_M", {"ref": "R47"}), ("1k", "VREF_M", "GND", {"ref": "R48"})], x0=70)
+DIVIDERS = [("LS_B1", "100k", 41, 47), ("LS_B2", "100k", 42, 48), ("LS_B3", "22k", 43, 50), ("LS_B4", "100k", 44, 51), ("M_RXD", "22k", 45, 52), ("M_DTR", "47k", 46, 53)]
+row("modem", 46, [(v, "+3V3_MODEM", n, {"ref": f"R{a}"}) for n, v, a, _ in DIVIDERS] + [("100k", "+3V3", "MODEM_WAKE_N", {"ref": "R54"})], x0=70)
+row("modem", 74, [(v, n, "GND", {"ref": f"R{b}"}) for n, v, _, b in DIVIDERS], x0=84.5)
 row("modem", 62, [("100k", "+3V3", "MODEM_RXD_MCU"), ("100k", "+3V3", "MODEM_DTR"), ("10k", "+3V3", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
     ("100k", "MODEM_RST", "GND"), ("100n", "M_PERST_N", "GND"), ("22R", "M_SIM_IO", "SIM_IO"), ("22R", "M_SIM_CLK", "SIM_CLK"), ("22R", "M_SIM_RST", "SIM_RST"), ("100n", "SIM_VDD", "GND")], x0=62)
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})

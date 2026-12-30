@@ -5,13 +5,14 @@ Power is drawn by hand below (copper areas, rows of vias); the signals are route
 WARNING: it overwrites the board. Stop using it once somebody edits the tracks in KiCad.
 Two layers: front = parts, signals, power areas / back = ground, some signals, the modem supply.
 """
-import math, subprocess, sys, tempfile
+import hashlib, math, os, subprocess, sys, tempfile
 from pathlib import Path
 import pcbnew
 from generate_board import HERE, PROJ, W, H, OX, OY, HOLES, KEEP, P, mm
 
 F, B = pcbnew.F_Cu, pcbnew.B_Cu
 CL, VIA, DRILL = 0.15, 0.6, 0.3
+SEED = 3                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
 G3, VM, V12 = "+3V3", "+3V3_MODEM", "+12V_P"
 box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
 # front copper areas: net, outline
@@ -34,7 +35,7 @@ PLANES = {"GND": ([(1, 1, W - 1, H - 1)], [(74.9, 6.3, 81.9, 43.4), (72.1, 38.3,
 POURED = {V12: "C37 C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 Q1 Q2 C14", G3: "L1 C7 C8 Q1 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
 SOLID = "U1 C2 C37 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 D1 D3".split()      # full copper contact with the ground areas: current or heat
 PAIRS = [("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
-WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5, "VREF_M": .25}
+WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5}
 
 
 def main():
@@ -65,6 +66,8 @@ def main():
         o = z.Outline(); o.NewOutline()
         for x, y in pts: q = P(x, y); o.Append(q.x, q.y)
         b.Add(z)
+
+    pads.sort(key=lambda p: (p[6], p[7], p[0], p[1]))        # KiCad saves the parts in random order: same input, same board
 
     def free(x, y, net):
         r = VIA / 2
@@ -133,7 +136,8 @@ def main():
             skip = {"BUCK_SW": ("D3", "L1"), "+12V_F": ("D1", "D2")}.get(n, ()); ps = [p for p in ps if p[6] not in skip]; w = WIDTH.get(n, .2)
             ps = [p for p in ps if p[6] not in POURED.get(n, "").split()]; ps.sort(key=lambda p: (p[0], p[1])); d = math.hypot(ps[0][0] - ps[-1][0], ps[0][1] - ps[-1][1])
             conns.append((10 + d, f"C {code(n)} {u(w)} {len(ps)} " + " ".join(rec(p) for p in ps), n, w, "all"))
-    conns.sort(key=lambda c: c[0]); out += [c[1] for c in conns]
+    seed = int(os.environ.get("SEED", SEED)); mix = lambda c: hashlib.md5(f"{seed} {c[2]} {c[4]} {c[1]}".encode()).hexdigest()
+    conns.sort(key=lambda c: (c[0], mix(c))); out += [c[1] for c in conns]
     with tempfile.TemporaryDirectory() as t:
         exe = f"{t}/maze"; subprocess.run(["g++", "-O2", "-std=c++20", "-o", exe, str(HERE / "maze.cpp")], check=True)
         res = subprocess.run([exe], input="\n".join(out), text=True, stdout=subprocess.PIPE, check=True).stdout
@@ -163,6 +167,7 @@ def main():
         if not z.GetIsRuleArea() and z.GetNetname() != "GND":
             for l in z.GetLayerSet().Seq():
                 if z.GetFilledPolysList(l).OutlineCount() != 1: print("SPLIT AREA", z.GetNetname(), b.GetLayerName(l), z.GetFilledPolysList(l).OutlineCount())
+    b.BuildConnectivity(); print("seed", seed, "- pieces of ground or nets left apart:", b.GetConnectivity().GetUnconnectedCount(False))
     pcbnew.SaveBoard(path, b)
 
 
