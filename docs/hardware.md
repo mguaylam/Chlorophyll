@@ -38,7 +38,7 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 | Who | What |
 |---|---|
 | Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, protections, mini PCIe socket, SIM holder, U.FL |
-| By hand | M67, M68, M113, ESP32-S3 module, programming header |
+| By hand | M67, M68, M113, ESP32-S3 module, programming header J4, modem recovery header J8 |
 | Plugged in | LTE modem card and its antenna cable |
 
 - **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds
@@ -61,7 +61,7 @@ From the Quectel hardware design V1.2, common to the EG915Q-NA and EG916Q-GL Min
 - SIM signals on pins 8, 10, 12 and 14.
 - **LTE sleep: 1.3 to 1.8 mA at 3.3 V**, USB disconnected, while still receiving SMS, TCP and UDP.
   Idle without sleep: 8.7 mA.
-- Debug UART on pins 28 and 48 (**1.8 V**) and USB on 36 and 38 go to the recovery holes J8 ([cellular-wake.md](cellular-wake.md#updates-and-recovery)).
+- Debug UART on pins 28 and 48 (**1.8 V**) and USB on 36 and 38 go to the recovery header J8 ([cellular-wake.md](cellular-wake.md#updates-and-recovery)).
 - Normal operation -35 to +75 °C, extended -40 °C to +80 or +85 °C (Quectel's documents differ).
 
 ### Placement

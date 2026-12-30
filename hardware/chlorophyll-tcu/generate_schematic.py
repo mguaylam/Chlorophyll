@@ -206,7 +206,7 @@ sheet("modem", "LTE modem and SIM", [
     "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself.",
     "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms.",
     "R42: pull-up of the SIM data line, as in Quectel's reference circuit. SIM detect is not used.",
-    "J8, holes left empty: recovery of the modem. 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it.",
+    "J8, recovery of the modem: 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it.",
     "Card held by two M2 screws on 3 mm spacers; about 1.6 mm free under the module, so keep parts there under 1.2 mm.",
     "C38: 470 uF low ESR, as Quectel asks. The ceramic capacitors alone are 347 uF nominal, less at 3.3 V."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
@@ -222,7 +222,7 @@ row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
 part("modem", "D11", "ESD4", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
-part("modem", "J8", "HDR5", 18, 90, {1: "GND", 2: "M_USB_DN", 3: "M_USB_DP", 4: "M_DBG_TXD", 5: "M_DBG_RXD"}, dnp=True)
+part("modem", "J8", "HDR5", 18, 90, {1: "GND", 2: "M_USB_DN", 3: "M_USB_DP", 4: "M_DBG_TXD", 5: "M_DBG_RXD"})
 part("modem", "J6", "UFL", 36, 90, {1: "ANT", 2: "GND"}); part("modem", "J7", "M113", 50, 90, {1: "ANT", 2: "GND"})
 FLAGS = ["+12V_F", "+12V_P", "GND", "+3V3", "+3V3_MODEM", "M_DBG_RXD", "M_DBG_TXD"]   # nets fed through passive parts; the generic socket symbol calls pins 28 and 48 power inputs
 

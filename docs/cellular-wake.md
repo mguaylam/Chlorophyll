@@ -132,7 +132,7 @@ Both are to be tried on the first board `[TO MEASURE]`.
 | What | Normal way | Emergency way |
 |---|---|---|
 | **ESP32** | Wi-Fi or LTE, signed images, two slots with return to the previous one | Header **J4**: serial port, EN and IO0. The chip's boot loader is in ROM, so this works even with an empty or broken flash |
-| **Modem** | Difference package from Quectel (DFOTA): the ESP32 receives it over Wi-Fi and passes it on through the serial port, or the modem downloads it over LTE | USB, on holes **J8**, or on a mini PCIe to USB adapter after removing the card |
+| **Modem** | Difference package from Quectel (DFOTA): the ESP32 receives it over Wi-Fi and passes it on through the serial port, or the modem downloads it over LTE | USB, on header **J8**, or on a mini PCIe to USB adapter after removing the card |
 
 About the modem:
 
@@ -146,7 +146,7 @@ About the modem:
 - **Limit**: the module's forced download pin (`USB_BOOT`) is not on the mini PCIe connector
   `[VERIFIED: hardware design V1.2, table 5]`. If the modem no longer starts far enough to be seen on USB, replace the card.
 
-**J8**, five holes left empty next to the socket, reachable with the card in place:
+**J8**, a five-pin header on the top edge of the board, soldered by hand, reachable with the card in place:
 
 | J8 | Signal | Level |
 |---|---|---|

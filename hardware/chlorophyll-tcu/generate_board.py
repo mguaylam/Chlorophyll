@@ -62,14 +62,14 @@ PLACE = {
     "J6": (134.6, 68.9, 180),
     # test points
     "TP1": (81.0, 55.0, 0), "TP2": (112.0, 51.4, 0), "TP4": (88.0, 37.2, 0), "TP5": (115.4, 51.4, 0),
-    # recovery of the modem: beside the card, so that it can be reached with the card in place
-    "J8": (69.4, 25.9, 0),
+    # recovery of the modem: top edge, reachable with the card in place, where the case is deep enough for pins
+    "J8": (87.0, 2.9, 90),
 }
 # part heights above the board, mm: maximum values from datasheets or body codes
 HEIGHT = {"D_SMB": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
           "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "CP_EIA-7343-31_Kemet-D": 3.0, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
-          "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
+          "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
 # name, x1, y1, x2, y2, highest part allowed (estimates from the case photos and the modem drawing)
 LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2)]
 
@@ -175,7 +175,7 @@ def check(b, comps, missing):
             if ref not in ("J1", "J2", "J3") and hyp(max(x1 - hx, 0, hx - x2), max(y1 - hy, 0, hy - y2)) < r - .3: bad += 1; print("PART ON POST", ref, n)
         if ref not in ("J1", "J2", "J7") and (x1 < .3 or y1 < .3 or x2 > W + .1 or y2 > H - .3): bad += 1; print("OUTSIDE", ref, [round(v, 1) for v in box[ref]])
         for n, a1, c1, a2, c2, lim in LIMITS:
-            if ref not in ("J1", "J2", "J3") and x1 < a2 and x2 > a1 and y1 < c2 and y2 > c1 and not ref.startswith(("TP", "JP")) and ref != "J8" and (h or 99) > lim: bad += 1; print("TOO HIGH", ref, h, n)
+            if ref not in ("J1", "J2", "J3") and x1 < a2 and x2 > a1 and y1 < c2 and y2 > c1 and not ref.startswith(("TP", "JP")) and (h or 99) > lim: bad += 1; print("TOO HIGH", ref, h, n)
     r = sorted(box)
     for i, a in enumerate(r):
         for c in r[i + 1:]:
