@@ -37,8 +37,8 @@ a command by up to 80 s. For an answer in seconds it uses about as much as the E
 Checked again on 2026-12-30 against the official hardware design V1.2: every pin the board uses matches.
 
 - The EG916Q-GL has the same pin table, in the same document `[VERIFIED: V1.2, table 5]`.
-- Quectel asks for at least **470 µF, low ESR**, on the 3.3 V input (V1.2, 3.4). The board has 347 µF nominal of ceramic there,
-  and less in use, since ceramic loses capacity under voltage. The highest average current is 780 mA `[TO DECIDE: add a 470 µF capacitor]`.
+- Quectel asks for at least **470 µF, low ESR**, on the 3.3 V input (V1.2, 3.4). C38 does it: Panasonic `6TPE470MI`,
+  polymer, 18 mΩ. The 347 µF of ceramic stay next to it; ceramic alone loses capacity under voltage. The highest average current is 780 mA.
 - Table 23 gives 1.8 V logic levels without naming the pins, while the UART section says 3.3 V twice
   `[TO MEASURE: level of TXD on the card, before connecting it]`.
 

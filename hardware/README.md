@@ -56,7 +56,7 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are about 121 and 127 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are about 123 and 126 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
 a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
@@ -64,8 +64,8 @@ a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
 ## Cost
 
 JLCPCB quote read on 2026-12-29, nothing ordered. 5 boards, 2 of them assembled, Economic
-assembly, CA$. Since then the modem level shifters were removed (89 factory parts instead of 103, one part type less):
-the price should be slightly lower, **not quoted again**. **Hand-fitted parts, shipping and taxes are not included.**
+assembly, CA$. Since then the modem level shifters were removed (90 factory parts instead of 103) and C38 was added (about US$1.35 each, plus the fee for one more extended part):
+the price should be about the same, **not quoted again**. **Hand-fitted parts, shipping and taxes are not included.**
 
 | | 4 layers, before | 2 layers, now |
 |---|---|---|
@@ -126,7 +126,9 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - [ ] Free height on the SIM side of the case, X 22 to 70
 - [ ] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch)
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes
-- [ ] Modem supply: 470 µF low ESR asked by Quectel, 347 µF nominal fitted, see [modem.md](../docs/modem.md)
+- [x] Modem supply: C38, 470 µF low ESR, as Quectel asks. Computed phase margin of the 3.3 V supply: about 80° or more, with or without the modem; real check on the bench
+- [ ] JLCPCB preview: **polarity of C38**, + towards the SIM holder (left). Fitted backwards, it can fail short
+- [ ] C38: leakage current, it adds to the consumption while the modem sleeps
 - [ ] Buck compensation and input stage: bench check or simulation
 - [ ] SN65HVD230: wake from standby on RXD, and surge protection with a 16 V limit on the bus pins
 - [ ] Modem card in hand before ordering: none of the large distributors had the EG915Q-NA card in stock on 2026-12-30
