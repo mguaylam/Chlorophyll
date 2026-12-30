@@ -64,23 +64,25 @@ a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
 
 ## Cost
 
-JLCPCB quote read on 2026-12-29, nothing ordered. 5 boards, 2 of them assembled, Economic
-assembly, CA$. Since then the modem level shifters were removed (90 factory parts instead of 103) and C38 was added (about US$1.35 each, plus the fee for one more extended part):
-the price should be about the same, **not quoted again**. **Hand-fitted parts, shipping and taxes are not included.**
+JLCPCB quote read on 2026-12-30 with the files of the current board, nothing ordered. 5 boards, 2 of them assembled,
+Economic assembly, CA$. All 38 part types were available. **The modem card, hand-fitted parts, shipping and taxes are not included.**
 
-| | 4 layers, before | 2 layers, now |
-|---|---|---|
-| Boards | 47.32 | 14.67 |
-| Setup and stencil | 14.08 | 14.08 |
-| Components | 27.79 | 21.00 |
-| "Extended" part fees | 62.22 | 26.66 |
-| Soldering | 3.03 | 2.90 |
-| **Total** | **154.42** | **79.30** |
+| | 4 layers, first quote | 2 layers, 2026-12-29 | Now |
+|---|---|---|---|
+| Boards | 47.32 | 14.67 | 14.67 |
+| Setup and stencil | 14.08 | 14.08 | 14.08 |
+| Components | 27.79 | 21.00 | 24.69 |
+| "Extended" part fees | 62.22 | 26.66 | 31.11 |
+| Soldering | 3.03 | 2.90 | 2.79 |
+| **Total** | **154.42** | **79.30** | **87.34** |
+
+The last increase is C38, the 470 µF capacitor that Quectel asks for on the modem supply: the part and one more fee.
+The site asks to confirm the SRV05-4 (U5, D11) by hand in the parts list. If left unticked, it is not fitted.
 
 By hand: the vehicle connectors, the programming header and the ESP32, which would need the dearer
-Standard assembly. Six part types still carry the fee, with no fee-free equivalent found on
-2026-12-29: buck converter, inductor, fuse, modem socket, SIM holder, U.FL. With only the buck
-converter left and the others soldered by hand, the quote was CA$45.49.
+Standard assembly. Seven part types still carry the fee, with no fee-free equivalent found: buck converter, inductor, fuse,
+modem socket, SIM holder, U.FL and C38. On 2026-12-29, before C38, with only the buck converter left and
+the others soldered by hand, the quote was CA$45.49.
 
 | Change | What it costs in return |
 |---|---|
