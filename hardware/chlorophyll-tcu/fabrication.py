@@ -3,13 +3,15 @@
 
 Usage: fabrication.py [folder]     default: ../fabrication, not in the repository
 """
-import csv, re, subprocess, sys, tempfile, zipfile
+import csv, math, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from generate_board import HERE, PROJ
 
 LAYERS = "F.Cu,B.Cu,F.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
-# KiCad and JLCPCB do not count the rotation of these packages from the same position. CHECK in JLCPCB's preview.
-TURN = {r"SO-PowerPAD-8|SOIC-8|SOT-23-6": 270, r"SOT-23$|D_SMA": 180}
+# KiCad and JLCPCB do not count the rotation of these packages from the same position, nor always their centre.
+# check_placement.py compares the result with JLCPCB's own footprints: run it after any change.
+TURN = {r"SO-PowerPAD-8|SOIC-8|SOT-23-6|U\.FL": 270, r"SOT-23$|D_SMA|CP_EIA-7343": 180}
+SHIFT = {r"U\.FL": (-.76, 0), r"NSIM-2-C": (0, .35)}        # mm, before rotation, y upwards
 
 
 def main():
@@ -25,7 +27,10 @@ def main():
         b, c = csv.writer(f), csv.writer(g); b.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #"]); c.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in parts:
             b.writerow([r["Comment"], r["Designator"], r["Footprint"], r["LCSC"]]); turn = next((a for k, a in TURN.items() if re.search(k, r["Footprint"])), 0)
-            for ref in r["Designator"].split(","): p = pos[ref]; c.writerow([ref, p["PosX"], p["PosY"], "Top", (float(p["Rot"]) + turn) % 360]); n += 1
+            dx, dy = next((v for k, v in SHIFT.items() if re.search(k, r["Footprint"])), (0, 0))
+            for ref in r["Designator"].split(","):
+                p = pos[ref]; a = math.radians(float(p["Rot"])); x, y = float(p["PosX"]) + dx * math.cos(a) - dy * math.sin(a), float(p["PosY"]) + dx * math.sin(a) + dy * math.cos(a)
+                c.writerow([ref, f"{x:.4f}", f"{y:.4f}", "Top", (float(p["Rot"]) + turn) % 360]); n += 1
     print(n, "parts,", len(parts), "types ->", out)
 
 
