@@ -7,6 +7,7 @@ connectors at the bottom. Positions come from docs/tcu-board.md.
 """
 import json, math, os, re, subprocess, sys, tempfile
 from pathlib import Path
+from xml.etree import ElementTree as ET
 import pcbnew
 
 HERE = Path(__file__).resolve().parent
@@ -92,6 +93,57 @@ def netlist():
     return comps, nets
 
 
+def logo(b, x, y, width):
+    """The project's logo on the front silkscreen, read from brand/svg/logo-mono-black.svg. x, y: top left corner of the drawing, in mm."""
+    g = ET.parse(HERE.parent.parent / "brand/svg/logo-mono-black.svg").getroot(); vx, vy, vw, _ = map(float, g.get("viewBox").split())
+    k = width / vw; pt = lambda u, v: P(x + (u - vx) * k, y + (v - vy) * k)
+
+    def outlines(d, sc=1, dx=0, dy=0):                   # points of each closed shape; curves in 16 segments
+        out = []
+        for c, a in re.findall(r"([A-Za-z])([^A-Za-z]*)", d):
+            v = [float(n) for n in re.findall(r"-?[\d.]+", a)]; q = [(v[i] * sc + dx, v[i + 1] * sc + dy) for i in range(0, len(v) - 1, 2)]
+            if c == "M": out.append(q)
+            elif c == "L": out[-1] += q
+            elif c == "C":
+                for i in range(0, len(q), 3):
+                    p0 = out[-1][-1]; p1, p2, p3 = q[i:i + 3]
+                    out[-1] += [tuple((1 - t) ** 3 * p0[j] + 3 * t * (1 - t) ** 2 * p1[j] + 3 * t * t * (1 - t) * p2[j] + t ** 3 * p3[j] for j in (0, 1)) for t in (n / 16 for n in range(1, 17))]
+            elif c == "A":                                # quarter circles that turn right, as in the waves
+                assert v[0] == v[1] and v[3:5] == [0, 1], "arc not handled"
+                (ax, ay), (ex, ey), r = out[-1][-1], (v[5] * sc + dx, v[6] * sc + dy), v[0] * sc
+                h = math.hypot(ex - ax, ey - ay) / 2; m = math.sqrt(max(r * r - h * h, 0)) / (2 * h); cx, cy = (ax + ex) / 2 - (ey - ay) * m, (ay + ey) / 2 + (ex - ax) * m
+                a0 = math.atan2(ay - cy, ax - cx); da = (math.atan2(ey - cy, ex - cx) - a0) % (2 * math.pi)
+                out[-1] += [(cx + r * math.cos(a0 + da * n / 16), cy + r * math.sin(a0 + da * n / 16)) for n in range(1, 17)]
+            else: assert c == "Z", f"SVG command {c} not handled"
+        return out
+
+    def area(shapes):                                     # a shape inside another one is a hole
+        s = pcbnew.SHAPE_POLY_SET()
+        for o in shapes:
+            t = pcbnew.SHAPE_POLY_SET(); t.NewOutline()
+            for u in o: t.Append(pt(*u))
+            t.Simplify(); s.BooleanXor(t)
+        return s
+
+    def stroke(shapes, w):
+        s = pcbnew.SHAPE_POLY_SET()
+        for o in shapes:
+            for q, r in zip(o, o[1:]):
+                e = pcbnew.PCB_SHAPE(b); e.SetShape(pcbnew.SHAPE_T_SEGMENT); e.SetStart(pt(*q)); e.SetEnd(pt(*r)); e.SetWidth(mm(w * k)); e.TransformShapeToPolygon(s, pcbnew.F_SilkS, 0, mm(.005), pcbnew.ERROR_INSIDE)
+        s.Simplify(); return s
+
+    svg = "{http://www.w3.org/2000/svg}"; done = pcbnew.SHAPE_POLY_SET()
+    leaf = g.find(f"{svg}g"); dx, dy, sc = map(float, re.fullmatch(r"translate\((\S+) (\S+)\) scale\((\S+)\)", leaf.get("transform")).groups())
+    fold = g.find(f"{svg}mask/{svg}path"); done.Append(area(outlines(leaf.find(f"{svg}path").get("d"), sc, dx, dy)))
+    done.BooleanSubtract(stroke(outlines(fold.get("d"), sc, dx, dy), float(fold.get("stroke-width")) * sc))
+    for e in g.findall(f"{svg}path"):
+        o = outlines(e.get("d")); done.Append(area(o) if e.get("stroke") is None else stroke(o, float(e.get("stroke-width"))))
+    done.Fracture()
+    c = done.BBox(); print("logo:", done.OutlineCount(), "pieces,", [round(pcbnew.ToMM(v) - o, 1) for v, o in ((c.GetLeft(), OX), (c.GetTop(), OY), (c.GetRight(), OX), (c.GetBottom(), OY))])
+    for i in range(done.OutlineCount()):                  # KiCad keeps one outline per shape
+        z = pcbnew.PCB_SHAPE(b); z.SetShape(pcbnew.SHAPE_T_POLY); z.SetPolyShape(pcbnew.SHAPE_POLY_SET(done.Outline(i))); z.SetLayer(pcbnew.F_SilkS); z.SetFilled(True); z.SetWidth(0); b.Add(z)
+
+
 def main():
     comps, nets = netlist()
     out = HERE / f"{PROJ}.kicad_pcb"
@@ -142,7 +194,8 @@ def main():
     for x1, y1, x2, y2, t in [(a[1], a[2], a[3], a[4], f"max {a[5]} mm") for a in LIMITS]:
         for a, c in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))): line(a, c, pcbnew.Cmts_User, .15)
         text((x1 + x2) / 2, y2 - 1.2, t, pcbnew.Cmts_User, 1)
-    text(30, 4, "Chlorophyll TCU rev A - DRAFT", pcbnew.F_SilkS)
+    logo(b, 9, 7.5, 52)
+    text(19, 4, "TCU rev A - DRAFT", pcbnew.F_SilkS)
     pcbnew.SaveBoard(str(out), b)
     pro = HERE / f"{PROJ}.kicad_pro"; j = json.loads(pro.read_text())      # rules: within JLCPCB's standard 2-layer process
     d = j.setdefault("board", {}).setdefault("design_settings", {})

@@ -33,6 +33,7 @@ board: stop using it once routing starts in KiCad.
   70 `[TO MEASURE: case]`. Under the modem card: 1.2 mm.
 - **ESP32-S3**: antenna end at the right edge, between the case inserts. The board is cut away under the
   antenna and beside it (X 143.7 to the edge, Y 33 to 59.5), as Espressif recommends.
+- **Logo**: on the front silkscreen, 50 mm wide, read by `generate_board.py` from `brand/svg/logo-mono-black.svg`.
 - **Routing**: `route_board.py` draws the power areas, then `maze.cpp` routes the signals.
   It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture),
   `fabrication.py` (Gerbers, parts and positions for JLCPCB, in `hardware/fabrication/`, not in git),
