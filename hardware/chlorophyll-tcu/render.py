@@ -3,7 +3,7 @@
 
 KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to references/3dmodels/.
 The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
-The modem card, M113 and, without TE's model, the modem socket are drawn here from the dimensions of their datasheets; the fuse is a simple shape.
+The modem socket (TE), the modem card and M113 (both from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets; the fuse is a simple shape.
 """
 import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -78,8 +78,9 @@ def main():
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
         if real: paint(te, f"{t}/socket.stp", BLACK)
         wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
-        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
-               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
+        card, m113 = MAKERS / "sim7600g-h-pcie.step", MAKERS / "gt16c-1p-ds.step"
+        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (card, (-90, 0, 0), (0, 25.4, 3.15)) if card.exists() else (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
+               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()
