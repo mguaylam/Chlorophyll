@@ -107,6 +107,11 @@ converter left and the others soldered by hand, the quote was CA$45.49.
 - **Not fitted**: 12 V activation output (2011-2012 cars).
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
   the same place as the original. Its two screw ears make it 18.2 mm wide, against about 13.
+  The original is held by two soldered metal tabs, three holes each, about 11 mm apart
+  `[estimate: photo]`; this one is held by **two M3 × 6 screws from under the board** (Hirose catalogue,
+  page 53). Its three pins must not carry the pull of the car cable: never leave the screws out.
+- **Screws and spacers, not in `bom.csv`**: 2 M3 × 6 screws for M113; 2 M2 screws, nuts and spacers of about
+  3.1 mm for the modem card.
 - **CAN transceiver**: the cheap one is the least robust choice on this board. A mistake on the
   12 V side is more likely to destroy it than the TJA1043T.
 

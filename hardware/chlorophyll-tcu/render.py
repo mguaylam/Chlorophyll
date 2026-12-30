@@ -46,6 +46,8 @@ M113 = [(-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2
         (-4.8, -5, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -3, 0, 4.8, 1, 8.65, HOUSING), (-2.4, -13.6, 10, -1.6, -5, 11.2, HOUSING), (1.6, -13.6, 10, 2.4, -5, 11.2, HOUSING),
         (-5.4, -9.075, 0, -4.8, -4.075, 4, HOUSING), (4.8, -9.075, 0, 5.4, -4.075, 4, HOUSING)]
 M113_RINGS = [(x, -6.575, 2, 2.5, 1.25, 4, "z", HOUSING) for x in (-6.6, 6.6)] + [(0, -8.5, 4.7, 2.7, 2.3, 7, "y", METAL), (0, -7, 4.7, 2.3, .5, 4, "y", (.8, .78, .7)), (0, -8.2, 4.7, .5, 0, 7, "y", GOLD)]
+# its two M3 x 6 screws, from under the 1.0 mm board
+M113_SCREWS = [r for x in (-6.6, 6.6) for r in ((x, -6.575, -2, 2.75, 0, 2, "z", SILVER), (x, -6.575, 2, 1.5, 0, 6, "z", SILVER))]
 
 
 def wrl(path, boxes, rings=()):
@@ -81,10 +83,10 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
         if real: paint(te, f"{t}/socket.stp", BLACK)
-        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS)
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", CARD, CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
         m113 = MAKERS / "gt16c-1p-ds.step"
         use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0))],
-               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": (m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)),
+               "F1": (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
                "J1": (PDF / "hirose-gt25h2-40dp-2.2h-10.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
             r = f.GetReference(); ms = f.Models()
