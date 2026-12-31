@@ -317,3 +317,15 @@ TEST_CASE_FIXTURE(ParkedCar, "no network when the battery gets empty: the owner 
     run(24h * 5);
     CHECK(wake_ups == stopped);
 }
+
+TEST_CASE_FIXTURE(ParkedCar, "the owner sees the voltage of a stored car, at each check-in") {
+    run(24h * 15);
+    broker.batteries.clear();
+    battery_mv = 12300;
+    awake_for = 0s;
+    run(24h);
+    CHECK(broker.batteries.size() == 4);  // every 6 h
+    CHECK(broker.batteries.back().contains(R"("battery_12v":12.3)"));
+    CHECK(awake_for < 4 * 40s);
+    CHECK(car.frames_received == 0);
+}

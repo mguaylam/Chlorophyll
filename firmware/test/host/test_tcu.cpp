@@ -2,6 +2,7 @@
 
 #include <doctest/doctest.h>
 
+#include <map>
 #include <vector>
 
 using namespace chlorophyll;
@@ -16,7 +17,7 @@ constexpr CanFrame kCharging{0x390, 8, {0, 0, 0, 0, 0, 4 << 1}};
 constexpr CanFrame kNotCharging{0x390, 8, {0, 0, 0, 0, 0, 12 << 1}};
 
 struct Desk : Outside {
-    std::vector<std::string> results, states, alerts;
+    std::vector<std::string> results, states, alerts, batteries;
     std::string flash;
     bool flash_works = true;
     bool may_transmit = true;
@@ -28,10 +29,16 @@ struct Desk : Outside {
 
     bool broker_acknowledges = true;
     int last_number = 0, acknowledged = 0;
+    std::map<Topic, int> number_of;  // the last one of each topic
 
     std::optional<int> publish(Topic topic, const std::string& message) override {
-        (topic == Topic::kResult ? results : topic == Topic::kState ? states : alerts).push_back(message);
-        return ++last_number;
+        switch (topic) {
+            case Topic::kResult: results.push_back(message); break;
+            case Topic::kState: states.push_back(message); break;
+            case Topic::kAlert: alerts.push_back(message); break;
+            case Topic::kBattery: batteries.push_back(message); break;
+        }
+        return number_of[topic] = ++last_number;
     }
     bool save_queue(std::string_view json) override {
         if (flash_works) flash = json;
@@ -283,16 +290,18 @@ TEST_CASE_FIXTURE(Desk, "a message is kept until the broker has it, and publishe
     run(10s);
     CHECK(results.size() == 1);
     CHECK_FALSE(tcu.may_sleep(inputs));
+    const int old_number = number_of[Topic::kResult];
     inputs.connected = false;
     run(1s);
     CHECK(results.size() == 1);
     inputs.connected = true;
     run(1s);
     CHECK(results.size() == 2);
-    tcu.on_published(1);  // the old number means nothing any more
+    tcu.on_published(number_of[Topic::kBattery]);
+    tcu.on_published(old_number);  // the old number means nothing any more
     run(6s);
     CHECK_FALSE(tcu.may_sleep(inputs));
-    tcu.on_published(2);
+    tcu.on_published(number_of[Topic::kResult]);
     CHECK(tcu.may_sleep(inputs));
 }
 
@@ -315,7 +324,7 @@ TEST_CASE_FIXTURE(Desk, "deep sleep before the broker has the result: it is publ
     next.poll({10ms, kStart, 12600, false, true});
     REQUIRE(results.size() == 1);
     CHECK(results[0].contains("no_answer"));
-    next.on_published(last_number);
+    next.on_published(number_of[Topic::kResult]);
 
     Tcu last(*this, memory, flash);
     last.poll({10ms, kStart, 12600, false, true});
@@ -401,8 +410,9 @@ TEST_CASE_FIXTURE(Desk, "the TCU waits for the broker to have the state") {
     broker_acknowledges = false;
     run(3s, {kKeepAwake, kSoc, kGids, kNotCharging});
     run(1min);
+    tcu.on_published(number_of[Topic::kBattery]);
     CHECK_FALSE(tcu.may_sleep(inputs));
-    tcu.on_published(last_number);
+    tcu.on_published(number_of[Topic::kState]);
     CHECK(tcu.may_sleep(inputs));
 }
 
@@ -586,4 +596,40 @@ TEST_CASE_FIXTURE(Desk, "a ring without the time is not counted: check-ins only"
     CHECK_FALSE(tcu.plan_sleep(inputs, true).bell_on);
     tcu.on_bell(kStart);
     CHECK(tcu.plan_sleep(inputs, true).bell_on);
+}
+
+TEST_CASE_FIXTURE(Desk, "the voltage of the parked car is published once per wake-up") {
+    run(1min);
+    REQUIRE(batteries.size() == 1);
+    CHECK(batteries[0] == R"({"v":1,"at":"2026-12-29T19:00:00Z","battery_12v":12.6})");
+    Tcu next(*this, memory, flash);
+    next.poll({10ms, kStart, 12500, false, true});
+    CHECK(batteries.size() == 2);
+}
+
+TEST_CASE_FIXTURE(Desk, "a voltage that says nothing about the battery at rest is not published") {
+    SUBCASE("car on") { inputs.ignition = true; }
+    SUBCASE("short dip") { inputs.battery_mv = 11000; }
+    SUBCASE("unreadable") { inputs.battery_mv.reset(); }
+    SUBCASE("time unknown") { inputs.time.reset(); }
+    run(1900ms);
+    CHECK(batteries.empty());
+    inputs = {inputs.now, kStart, 12600, false, true};
+    run(10ms);
+    CHECK(batteries.size() == 1);
+}
+
+TEST_CASE_FIXTURE(Desk, "the voltage is sent again after a disconnection, and awaited before sleep") {
+    broker_acknowledges = false;
+    run(10s);
+    CHECK(batteries.size() == 1);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    inputs.connected = false;
+    run(1s);
+    inputs.connected = true;
+    run(1s);
+    CHECK(batteries.size() == 2);
+    broker_acknowledges = true;
+    run(5s);
+    CHECK(tcu.may_sleep(inputs));
 }

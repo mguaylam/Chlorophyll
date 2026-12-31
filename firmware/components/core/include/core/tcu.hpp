@@ -19,7 +19,7 @@ namespace chlorophyll {
 // What the TCU does to the outside. Written once for the board, once for the simulation.
 class Outside {
 public:
-    enum class Topic { kResult, kState, kAlert };
+    enum class Topic { kResult, kState, kAlert, kBattery };
 
     // Called only while connected. Returns a number to give back to Tcu::on_published() once the broker
     // has the message (QoS 1), or nothing if it cannot be taken now. The Tcu keeps the message until
@@ -130,7 +130,7 @@ private:
     void watch_battery(const Inputs& inputs);
     bool battery_unsure(const Inputs& inputs) const;
     void watch_state(const Inputs& inputs);
-    void publish_waiting(bool connected);
+    void publish_waiting(const Inputs& inputs);
     void add_result(std::string_view id, Status status, std::optional<Reason> reason, std::optional<WallTime> time);
     bool save();
 
@@ -156,6 +156,8 @@ private:
     std::optional<BatteryChange> battery_change_;
     Uptime battery_read_at_{};
     bool at_rest_ = false;
+    bool battery_told_ = false;  // once each time the TCU wakes up
+    std::optional<int> battery_number_;
 
     CarState reported_;
     std::optional<Uptime> reported_at_;

@@ -80,6 +80,7 @@ Prefix: `chlorophyll/<car_id>/`. `car_id` is a random identifier, **never the VI
 | `result` | from the car | 1 | no | Progress of a command |
 | `state` | from the car | 1 | yes | Last known state of the car, with its time |
 | `link` | from the car | 1 | yes | Whether the TCU can be reached, and when |
+| `battery` | from the car | 1 | yes | Voltage of the 12 V battery while parked, with its time |
 | `alert` | from the car | 1 | no | Something worth a notification |
 | `location` | from the car | 1 | yes | Last known position, with its time |
 
@@ -164,6 +165,15 @@ added once confirmed on the car.
 MQTT last will of the ESP32). A TCU that dies asleep stays `sleeping`: apps must treat an overdue
 `next_check_in` as lost. Apps should show the next check-in, so that a normal wait does not
 look like a failure.
+
+### `battery`
+
+```json
+{"v": 1, "at": "2026-12-29T19:12:41Z", "battery_12v": 12.6}
+```
+
+Published once each time the TCU wakes up, check-ins included, with the car at rest: the owner can follow a stored car. It is not in `state`,
+which is retained: a message with only the voltage would erase the last known charge of the car.
 
 ### `alert`
 
