@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Runs on this computer the same checks as GitHub Actions: host tests with memory error detection, build for
+# the ESP32-S3, start in the emulator. Needs Podman or Docker.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+IMAGE=docker.io/$(grep -o 'espressif/idf:[^ ]*' ../.github/workflows/firmware.yml)
+ENGINE=$(command -v podman || command -v docker)
+USER_ARGS=(--user "$(id -u):$(id -g)")
+[[ $ENGINE == *podman ]] && USER_ARGS=(--userns=keep-id)
+
+in_container() {
+    "$ENGINE" run --rm "${USER_ARGS[@]}" --security-opt label=disable -e HOME=/tmp \
+        -v "$(realpath ..)":/chlorophyll -w /chlorophyll/firmware "$IMAGE" bash -c "$1"
+}
+
+host_tests() {
+    in_container 'cmake -S test/host -B /tmp/host -G Ninja -DSANITIZE=ON >/dev/null &&
+        cmake --build /tmp/host && ctest --test-dir /tmp/host -j8 --output-on-failure'
+}
+
+firmware() {
+    in_container 'git config --global --add safe.directory /chlorophyll
+        set -o pipefail
+        idf.py build 2>&1 | tee /tmp/build.log || exit 1
+        ! grep "unknown kconfig symbol" /tmp/build.log && idf.py size && python test/boot_in_qemu.py'
+}
+
+LOGS=$(mktemp -d)
+host_tests >"$LOGS/host-tests" 2>&1 & HOST=$!
+firmware >"$LOGS/firmware" 2>&1 & FIRMWARE=$!
+
+failed=0
+wait $HOST && echo "host tests: passed" || { failed=1; tail -40 "$LOGS/host-tests"; echo "host tests: FAILED"; }
+wait $FIRMWARE && echo "firmware: built and started" || { failed=1; tail -40 "$LOGS/firmware"; echo "firmware: FAILED"; }
+echo "logs: $LOGS"
+exit $failed
