@@ -33,8 +33,9 @@ inline constexpr int kIgnN = 4;       // low: power switch on ON
 
 // EV-CAN
 inline constexpr int kCanRxd = 5;
-inline constexpr int kCanTxd = 6;
-inline constexpr int kCanRs = 7;  // high: the transceiver listens but cannot transmit
+inline constexpr int kCanTxd = 47;   // not among the pins that go low at power-up
+inline constexpr int kCanRs = 7;     // high: the transceiver listens but cannot transmit
+inline constexpr int kCanWakeN = 8;  // low during CAN traffic, long enough to wake the chip
 
 // Modem
 inline constexpr int kModemWakeN = 9;    // low 120 ms: message
@@ -65,6 +66,7 @@ inline constexpr std::array kPins{
     Pin{kCanRs, "CAN_RS", Safe::kHigh},
     Pin{kCanTxd, "CAN_TXD_MCU", Safe::kHigh},  // recessive
     Pin{kCanRxd, "CAN_RXD", Safe::kInput},
+    Pin{kCanWakeN, "CAN_WAKE_N", Safe::kInput},
     Pin{kModemPowerOn, "MODEM_PWR_EN", Safe::kLow},
     Pin{kModemReset, "MODEM_RST", Safe::kLow},
     Pin{kModemTx, "MODEM_RXD_MCU", Safe::kFloating},  // must not feed a modem without supply
@@ -87,7 +89,7 @@ inline constexpr std::array kPins{
 };
 
 // All active low, each with a pull-up on the board: one EXT1 "any low" group in deep sleep.
-inline constexpr std::array kWakePins{kAccN, kIgnN, kCanRxd, kModemRi, kModemWakeN};
+inline constexpr std::array kWakePins{kAccN, kIgnN, kCanWakeN, kModemRi, kModemWakeN};
 
 namespace checks {
 
@@ -128,6 +130,7 @@ static_assert(pins_are_usable());
 static_assert(pins_are_unique());
 static_assert(wake_pins_work_in_deep_sleep());
 static_assert(is_rtc(kModemPowerOn), "must be held high in deep sleep");
+static_assert(kCanTxd > 20, "GPIO1 to 20 go low for 60 us at power-up: that would transmit on the bus");
 static_assert(is_adc1(kVbatSense), "ADC2 is shared with Wi-Fi");
 static_assert(kUsbDn == 19 && kUsbDp == 20, "fixed by the chip");
 static_assert(kPins.front().gpio == kCanRs, "the CAN driver goes off first");

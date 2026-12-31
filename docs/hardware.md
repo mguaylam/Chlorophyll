@@ -158,6 +158,7 @@ and an exchange every 10 min. All `[TO MEASURE]`.
 | **Modem connected, never sleeping** | about 5 mA | 3.6 Ah | about 70 days |
 
 - This comes on top of what the car itself uses. The solar panel of some cars (SL) is a bonus, never counted.
+- R55, which discharges the modem supply once it is cut, takes 0.7 mA at 3.3 V while the modem is on: about 0.2 mA at 12 V, to add to both lines.
 - The ESP32 must sleep in both cases. Only the modem stays online.
 - **Without network** (underground parking), a modem that keeps searching uses much more: the firmware must
   space out its attempts, for example every 30 min.

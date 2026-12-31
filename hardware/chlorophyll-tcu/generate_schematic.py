@@ -92,10 +92,10 @@ def cap(v, c, size="0603"):
     return ("Device", "C", v, f"Capacitor_SMD:C_{size}_{m}Metric", c)
 P = {
     "0R": R("0", "C21189"), "1R": R("1", "C22936"), "22R": R("22", "C23345"), "120R": R("120", "C22787"), "1k": R("1k", "C21190"),
-    "10k": R("10k", "C25804"), "22k": R("22k", "C31850"), "15k": R("15k", "C22809"), "47k": R("47k", "C25819"), "68k": R("68k", "C23231"),
+    "10k": R("10k", "C25804"), "22k": R("22k", "C31850"), "15k": R("15k", "C22809"), "4k7": R("4.7k", "C23162"), "47k": R("47k", "C25819"), "68k": R("68k", "C23231"),
     "100k": R("100k", "C25803"), "220k": R("220k", "C22961"), "200k": R("200k", "C25811"),
     "470k": R("470k", "C23178"), "1M": R("1M", "C22935"),
-    "100p": cap("100p", "C14858"), "22n": cap("22n", "C21122"), "100n": cap("100n 50V", "C14663"), "1u": cap("1u 50V", "C15849"),
+    "100p": cap("100p", "C14858"), "2n2": cap("2.2n 50V", "C1604"), "22n": cap("22n", "C21122"), "100n": cap("100n 50V", "C14663"), "1u": cap("1u 50V", "C15849"),
     "10u": cap("10u 25V", "C15850", "0805"), "4u7_50": cap("4.7u 50V", "C29823", "1206"), "10u_50": cap("10u 50V", "C13585", "1206"),
     "47u": cap("47u 10V", "C96123", "1206"),
     "100u": cap("100u 6.3V", "C15008", "1206"),
@@ -103,6 +103,7 @@ P = {
     "PTC": ("Device", "Polyfuse", "2A hold 30V", "Fuse:Fuse_1812_4532Metric", "C5188720"),
     "TVS": ("Device", "D_TVS", "SMBJ24CA", "Diode_SMD:D_SMB", "C19077579"),
     "SS36": ("Device", "D_Schottky", "SS36", "Diode_SMD:D_SMA", "C7420367"),
+    "BAT54": ("Device", "D_Schottky", "BAT54W", "Diode_SMD:D_SOD-123", "C7502705"),   # low leakage: a power Schottky recharges C40 when hot
     "L10": ("Device", "L", "10u 3.3A", "Inductor_SMD:L_Sunlord_SWPA8040S", "C37429"),
     "BUCK": ("Regulator_Switching", "TPS54360DDA", "TPS54360BDDA", "Package_SO:TI_SO-PowerPAD-8", "C524806"),
     "PFET": ("Transistor_FET", "AO3401A", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "C15127"),
@@ -149,7 +150,8 @@ sheet("power", "Power supplies", [
     "C2, C37 and R49 (1 ohm) damp the ringing of the 12 V wire; they replace a 100 uF electrolytic. TO VERIFY on the bench.",
     "Buck 3.31 V, about 485 kHz (RT 200k). Starts at about 6.3 V, stops at about 4.7 V.",
     "Compensation: 10k + 22n, 100p, computed for about 100 uF effective. TO VERIFY on the bench.",
-    "Modem switch: two AO3401A in parallel, off by default, gate slope set by R 22k and C 100n (about 1 V/ms)."])
+    "Modem switch: two AO3401A in parallel, off by default, gate slope set by R 22k and C 100n (about 1 V/ms).",
+    "C39 keeps the gate at 3.3 V while the supply rises: without it, C14 turns the switch on at power-up. R55 discharges the modem supply once it is off."])
 row("power", 18, [("PTC", "+12V_IN", "+12V_F"), ("TVS", "+12V_F", "GND"), ("1M", "+12V_F", "VBAT_SENSE"), ("100k", "VBAT_SENSE", "GND"),
     ("100n", "VBAT_SENSE", "GND"), ("SS36", "+12V_P", "+12V_F"), ("10u_50", "+12V_P", "DAMP"), ("10u_50", "+12V_P", "GND"), ("10u_50", "+12V_P", "GND"),
     ("100n", "+12V_P", "GND"), ("470k", "+12V_P", "BUCK_EN"), ("100k", "BUCK_EN", "GND"), ("200k", "BUCK_RT", "GND"),
@@ -158,6 +160,8 @@ part("power", "U1", "BUCK", 24, 45, {1: "BUCK_BOOT", 2: "+12V_P", 3: "BUCK_EN", 
 row("power", 45, [("100n", "BUCK_BOOT", "BUCK_SW"), ("SS36", "BUCK_SW", "GND"), ("L10", "BUCK_SW", "+3V3"), ("47u", "+3V3", "GND"), ("47u", "+3V3", "GND"),
     ("47u", "+3V3", "GND"), ("47k", "+3V3", "BUCK_FB"), ("15k", "BUCK_FB", "GND"), ("10k", "BUCK_COMP", "BUCK_CZ"), ("22n", "BUCK_CZ", "GND"), ("100p", "BUCK_COMP", "GND")], x0=46)
 row("power", 72, [("-", "C"), ("-", "C"), ("220k", "+3V3", "MODEM_G"), ("22k", "MODEM_G", "MODEM_GD"), ("100n", "+3V3_MODEM", "MODEM_G"), ("100k", "MODEM_PWR_EN", "GND")], x0=46)
+two("power", "1u", "+3V3", "MODEM_G", 46, 72, ref="C39")
+two("power", "4k7", "+3V3_MODEM", "GND", 55, 72, ref="R55")
 part("power", "Q1", "PFET", 106, 72, {1: "MODEM_G", 2: "+3V3", 3: "+3V3_MODEM"})
 part("power", "Q2", "PFET", 122, 72, {1: "MODEM_G", 2: "+3V3", 3: "+3V3_MODEM"})
 part("power", "Q3", "NFET", 138, 72, {1: "MODEM_PWR_EN", 2: "GND", 3: "MODEM_GD"})
@@ -165,22 +169,26 @@ for i, n in {1: "+12V_P", 2: "+3V3", 4: "+3V3_MODEM", 5: "GND"}.items(): part("p
 
 # ================================================================ MCU
 sheet("mcu", "Controller: ESP32-S3-WROOM-1-N16R8", [
-    "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_RXD, MODEM_RI, MODEM_WAKE_N.",
+    "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_WAKE_N, MODEM_RI, MODEM_WAKE_N.",
+    "CAN_WAKE_N: a CAN bit is too short to wake the ESP32 for certain. D12, R56 and C40 hold it low during a frame and up to 0.3 ms after; R57 keeps C40 from slowing CAN_RXD down.",
+    "CAN_TXD_MCU is on IO47: IO1 to IO20 can go low for 60 us at power-up, which would transmit on the bus. R58 keeps it recessive.",
     "VBAT_SENSE = battery / 11 on ADC1. The USB port goes to the car, so programming uses header J4.",
     "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0.",
     "IO35, IO36 and IO37 are used by the PSRAM inside the N16R8 module: leave them open."])
 part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: "ESP_EN", 27: "ESP_IO0", 39: "VBAT_SENSE", 38: "ACC_N",
-    4: "IGN_N", 5: "CAN_RXD", 6: "CAN_TXD_MCU", 7: "CAN_RS", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
+    4: "IGN_N", 5: "CAN_RXD", 24: "CAN_TXD_MCU", 7: "CAN_RS", 12: "CAN_WAKE_N", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
     21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
     31: "LED_A", 36: "PROG_RX", 37: "PROG_TX"})
 row("mcu", 18, [("10u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
+row("mcu", 78, [("1k", "CAN_RXD", "CAN_WAKE_K", {"ref": "R57"}), ("BAT54", "CAN_WAKE_K", "CAN_WAKE_N", {"ref": "D12"}), ("100k", "+3V3", "CAN_WAKE_N", {"ref": "R56"}),
+    ("2n2", "CAN_WAKE_N", "GND", {"ref": "C40"}), ("10k", "+3V3", "CAN_TXD_MCU", {"ref": "R58"})], x0=92)
 part("mcu", "J4", "HDR", 110, 48, {1: "+3V3", 2: "GND", 3: "PROG_TX", 4: "PROG_RX", 5: "ESP_EN", 6: "ESP_IO0"})
 
 # ================================================================ VEHICLE
 sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "M67 pin numbers are Hirose pads; N-names are Nissan terminals (docs/tcu-board.md). Terminals 9/10 are EV-CAN: manual, plus one CAN protector per line on the original board.",
     "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H and CAN_L isolate the block for bring-up.",
-    "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32. R40 keeps it in standby at reset.",
+    "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
     "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57."])
 nets67 = {hirose(1): "+12V_IN", hirose(2): "GND", hirose(3): "ACC_12V", hirose(4): "IGN_12V", hirose(9): "BUS_CANH", hirose(10): "BUS_CANL", hirose(11): "EV_ACT_12V", "MP": "GND"}
@@ -203,7 +211,7 @@ row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HS
 sheet("modem", "LTE modem and SIM", [
     "Quectel mini PCIe card: EG916Q-GL (LTE Cat 1 bis, worldwide). Same pins on EG915Q-NA and EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46.",
     "Socket pin names are the generic PCIe ones. Quectel: 11 RXD in, 13 TXD out, 17 RI, 31 DTR, 1 WAKE#, all at 3.3 V: no level shifter.",
-    "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself.",
+    "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself. RI and WAKE# are pulled up to the modem supply, so they are low while it is off.",
     "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms.",
     "R42: pull-up of the SIM data line, as in Quectel's reference circuit. SIM detect is not used.",
     "J8, recovery of the modem: 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it.",
@@ -216,9 +224,9 @@ row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), 
     ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
 two("modem", "470u", "+3V3_MODEM", "GND", 115, 17, ref="C38")
 # resistors in series: they limit the current if a pin of the ESP32 is left high while the modem is off
-row("modem", 62, [("120R", "MODEM_RXD_MCU", "M_RXD"), ("120R", "MODEM_DTR", "M_DTR"), ("120R", "M_TXD", "MODEM_TXD_MCU"), ("100k", "+3V3", "MODEM_RI"),
+row("modem", 62, [("120R", "MODEM_RXD_MCU", "M_RXD"), ("120R", "MODEM_DTR", "M_DTR"), ("120R", "M_TXD", "MODEM_TXD_MCU"), ("100k", "+3V3_MODEM", "MODEM_RI"),
     ("100k", "MODEM_RST", "GND"), ("100n", "M_PERST_N", "GND"), ("22R", "M_SIM_IO", "SIM_IO"), ("22R", "M_SIM_CLK", "SIM_CLK"), ("22R", "M_SIM_RST", "SIM_RST"), ("100n", "SIM_VDD", "GND")], x0=62)
-row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_VDD", "SIM_IO", {"ref": "R42"}), ("100k", "+3V3", "MODEM_WAKE_N", {"ref": "R54"})], x0=62)
+row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_VDD", "SIM_IO", {"ref": "R42"}), ("100k", "+3V3_MODEM", "MODEM_WAKE_N", {"ref": "R54"})], x0=62)
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
 part("modem", "D11", "ESD4", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
@@ -278,7 +286,7 @@ def build(sh, page):
         body += f'(text "{t}" (exclude_from_sim no) (at 12.7 {262+4*i} 0) {E(1.6, " (justify left)")} (uuid "{uid("note", sh, i)}"))\n'
     libs = "".join(used.values())
     return (f'(kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "{uid("file", sh)}") (paper "A3")\n'
-            f'(title_block (title "Chlorophyll TCU - {d["title"]}") (date "2026-12-30") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))\n(lib_symbols\n{libs})\n{body})\n')
+            f'(title_block (title "Chlorophyll TCU - {d["title"]}") (date "2026-12-31") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))\n(lib_symbols\n{libs})\n{body})\n')
 
 page = 2; boxes = ""
 for i, sh in enumerate(SHEETS):
@@ -288,7 +296,7 @@ for i, sh in enumerate(SHEETS):
               f'(instances (project "{PROJ}" (path "/{ROOT}" (page "{page}")))))\n'); page += 1
 Path(f"{PROJ}.kicad_sch").write_text(
     f'(kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "{ROOT}") (paper "A4")\n'
-    f'(title_block (title "Chlorophyll TCU") (date "2026-12-30") (rev "A draft"))\n(lib_symbols)\n{boxes}'
+    f'(title_block (title "Chlorophyll TCU") (date "2026-12-31") (rev "A draft"))\n(lib_symbols)\n{boxes}'
     f'(sheet_instances (path "/" (page "1"))))\n')
 Path("Chlorophyll.kicad_sym").write_text('(kicad_symbol_lib (version 20231120) (generator "chlorophyll")\n' + "".join(CUSTOM.values()) + ")\n")
 Path("fp-lib-table").write_text('(fp_lib_table (version 7)\n (lib (name "Chlorophyll")(type "KiCad")(uri "${KIPRJMOD}/Chlorophyll.pretty")(options "")(descr "")))\n')

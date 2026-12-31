@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "5e3d50e9-6037-5674-918e-4575f431a9e6") (paper "A3")
-(title_block (title "Chlorophyll TCU - LTE modem and SIM") (date "2026-12-30") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
+(title_block (title "Chlorophyll TCU - LTE modem and SIM") (date "2026-12-31") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
 (lib_symbols
 (symbol "Connector:Bus_PCI_Express_Mini"
 		(exclude_from_sim no)
@@ -3673,7 +3673,7 @@
 (pin "2" (uuid "b6778158-954c-585e-9516-a9b0c88be39f"))
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "R35") (unit 1)))))
 (wire (pts (xy 226.06 153.67) (xy 226.06 151.13)) (stroke (width 0) (type default)) (uuid "2e62c39b-cf85-533d-82bb-fd400a0ce632"))
-(global_label "+3V3" (shape passive) (at 226.06 151.13 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a92f463c-3da0-5ad2-a6dd-6460d81c362b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 226.06 151.13 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "+3V3_MODEM" (shape passive) (at 226.06 151.13 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a92f463c-3da0-5ad2-a6dd-6460d81c362b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 226.06 151.13 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 226.06 161.29) (xy 226.06 163.83)) (stroke (width 0) (type default)) (uuid "e4daa830-8275-515e-b214-9d0f97bce0bc"))
 (global_label "MODEM_RI" (shape passive) (at 226.06 163.83 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e7783e84-a849-5bff-97d8-d2ffa3c10573") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 226.06 163.83 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Device:R") (at 248.92 157.48 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "061efea4-8bee-54dc-b62b-74fdff0e9695")
@@ -3820,7 +3820,7 @@
 (pin "2" (uuid "57e27be3-b798-5d38-aeb4-f7a73feb67a1"))
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "R54") (unit 1)))))
 (wire (pts (xy 203.20 97.79) (xy 203.20 95.25)) (stroke (width 0) (type default)) (uuid "4222ab54-4a65-5de0-a4c4-7399342057a6"))
-(global_label "+3V3" (shape passive) (at 203.20 95.25 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "519c5ca4-c209-5227-a487-b9abd08bd1be") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 203.20 95.25 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(global_label "+3V3_MODEM" (shape passive) (at 203.20 95.25 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "519c5ca4-c209-5227-a487-b9abd08bd1be") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 203.20 95.25 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 203.20 105.41) (xy 203.20 107.95)) (stroke (width 0) (type default)) (uuid "15d6c340-d01b-5849-b184-5d78547c8134"))
 (global_label "MODEM_WAKE_N" (shape passive) (at 203.20 107.95 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "0e0d3947-c99a-5e3f-b9e7-8294a14e25a0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 203.20 107.95 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Transistor_FET:2N7002") (at 172.72 218.44 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ab8e1df1-365f-5181-a778-50ed885121c4")
@@ -3972,7 +3972,7 @@
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/06c9b0a3-af5b-5a24-ab93-1aa216f54e75" (reference "#PWR517") (unit 1)))))
 (text "Quectel mini PCIe card: EG916Q-GL (LTE Cat 1 bis, worldwide). Same pins on EG915Q-NA and EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46." (exclude_from_sim no) (at 12.7 262 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "38b92cf9-ba59-51b1-8fb5-efb980c355d2"))
 (text "Socket pin names are the generic PCIe ones. Quectel: 11 RXD in, 13 TXD out, 17 RI, 31 DTR, 1 WAKE#, all at 3.3 V: no level shifter." (exclude_from_sim no) (at 12.7 266 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "ee0402be-91a9-5bb2-9a0f-aa7d9cadec64"))
-(text "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "bec96933-1ac9-5f5c-8374-e61080e67cc4"))
+(text "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself. RI and WAKE# are pulled up to the modem supply, so they are low while it is off." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "bec96933-1ac9-5f5c-8374-e61080e67cc4"))
 (text "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms." (exclude_from_sim no) (at 12.7 274 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "01710cce-e859-5f6c-9080-850ae69c5274"))
 (text "R42: pull-up of the SIM data line, as in Quectel's reference circuit. SIM detect is not used." (exclude_from_sim no) (at 12.7 278 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "7c020f3e-5542-5f49-8a59-6dd0baae7705"))
 (text "J8, recovery of the modem: 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it." (exclude_from_sim no) (at 12.7 282 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "8e00d73f-f0dc-502a-bf01-fecbac446d77"))

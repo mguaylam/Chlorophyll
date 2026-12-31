@@ -19,7 +19,7 @@ PAD_TO_GPIO = {
 
 CONSTANT_TO_NET = {
     "kVbatSense": "VBAT_SENSE", "kAccN": "ACC_N", "kIgnN": "IGN_N",
-    "kCanRxd": "CAN_RXD", "kCanTxd": "CAN_TXD_MCU", "kCanRs": "CAN_RS",
+    "kCanRxd": "CAN_RXD", "kCanTxd": "CAN_TXD_MCU", "kCanRs": "CAN_RS", "kCanWakeN": "CAN_WAKE_N",
     "kModemWakeN": "MODEM_WAKE_N", "kModemPowerOn": "MODEM_PWR_EN", "kModemRi": "MODEM_RI", "kModemDtr": "MODEM_DTR",
     "kModemReset": "MODEM_RST", "kModemTx": "MODEM_RXD_MCU", "kModemRx": "MODEM_TXD_MCU",
     "kActivationOn": "HSD_IN", "kActivationStatus": "HSD_STATUS",

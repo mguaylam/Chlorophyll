@@ -12,7 +12,7 @@ from generate_board import HERE, PROJ, W, H, OX, OY, HOLES, KEEP, P, mm
 
 F, B = pcbnew.F_Cu, pcbnew.B_Cu
 CL, VIA, DRILL = 0.15, 0.6, 0.3
-SEED = 3                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
+SEED = 2                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
 G3, VM, V12 = "+3V3", "+3V3_MODEM", "+12V_P"
 box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
 # front copper areas: net, outline
@@ -82,6 +82,9 @@ def main():
     track(58.8, 69.5, 58.8, 74.4, .75, F, "+12V_IN")
     for y in (70.8, 71.7, 72.6, 73.5, 74.4): via(58.8, y, "+12V_IN")
     for a, c in (((58.8, 70.8), (58.8, 74.4)), ((58.8, 72.6), (70.6, 72.6)), ((70.6, 72.6), (72.2, 71.0)), ((72.2, 71.0), (72.2, 63.6))): track(*a, *c, 1.5, B, "+12V_IN")
+    # ground of D11: left to the router, its via can end up in a pocket between the SIM lines
+    for a, c in (((52.4, 29.6), (52.4, 30.2)), ((52.4, 30.2), (53.0, 30.8)), ((53.0, 30.8), (53.6, 30.8))): track(*a, *c, .2, F, "GND")
+    via(53.6, 30.8, "GND")
     for x in (91.4, 92.6):                                 # under the exposed pad of the buck converter
         for y in (47.8, 49.0, 50.2): via(x, y, "GND")
     for net, a, pitch in STITCH:
@@ -116,7 +119,7 @@ def main():
     out.append(f"R {u(ax)} {u(24)} {u(W)} {u(69)} 3 -1")                                # antenna of the ESP32
     for x1, y1, x2, y2 in [(80, 47, 90.3, 50.2), (82.5, 50, 84.2, 62), (79.6, 61.8, 90, 65.7), (67.4, 58.2, 82.4, 65.6), (93.6, 42.5, 103.5, 50.3), (106.9, 42.5, 119.2, 50.4), (73.4, 39.9, 85.4, 42.2), (73.4, 42.2, 77.0, 46.7), (90.4, 37, 100.6, 42.2)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 1")
     for n, *r in WHOLE: out.append("R " + " ".join(u(v) for v in r) + f" 1 {code(n)}")
-    for x1, y1, x2, y2 in PLANES["GND"][1] + [(80, 43.6, 104.5, 56.5)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 2")
+    for x1, y1, x2, y2 in PLANES["GND"][1] + [(80, 42.3, 110, 56.5)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 2")
     for n, (inc, exc) in PLANES.items():
         for k, l in (("P", inc), ("X", exc)):
             for r in l: out.append(f"{k} {code(n)} " + " ".join(u(v) for v in r))
@@ -129,7 +132,7 @@ def main():
         rec = lambda p: f"{u(p[0])} {u(p[1])} {u(p[2])} {u(p[3])} {p[4]}"
         if n in PLANES:
             for p in ps:
-                if p[4] == 3 or p[6] in POURED.get(n, "").split() or (p[6], p[7]) in (("U1", "9"), ("U3", "41")): continue
+                if p[4] == 3 or p[6] in POURED.get(n, "").split() or (p[6], p[7]) in (("U1", "9"), ("U3", "41"), ("D11", "2")): continue
                 side = min(p[2] - p[0], p[3] - p[1]); area = (p[2] - p[0]) * (p[3] - p[1]); w = .2 if side < .45 else .3 if side < .8 else .5
                 for _ in range(4 if area > 6 else 2 if p[6] in ("J3", "J1") and n in (VM, "GND") and p[6] == "J1" or n == VM and p[6] == "J3" or area > 1.8 else 1): conns.append((side, f"V {code(n)} {u(w)} {rec(p)}", n, w, p[6] + "." + p[7]))
         elif n not in ("+12V_IN",) and len(ps) > 1 and not n.startswith("unconnected"):

@@ -35,7 +35,7 @@ PLACE = {
     "R8": (98.2, 54.6, 0), "C10": (101.6, 54.6, 0), "C11": (101.6, 52.8, 0), "R6": (98.2, 51.0, 0), "R7": (98.2, 52.8, 0),
     "C7": (112.0, 46.4, 90), "C8": (114.8, 46.4, 90), "C9": (117.6, 46.4, 90),
     # modem switch and bulk capacitors
-    "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "R9": (104.2, 37.2, 0), "R10": (104.2, 39.0, 0),
+    "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "C39": (100.9, 35.6, 0), "R55": (91.8, 35.4, 0), "R9": (104.2, 37.2, 0), "R10": (104.2, 39.0, 0),
     "Q3": (108.2, 38.0, 0), "R11": (104.2, 35.4, 0),
     "C23": (74.8, 39.4, 90), "C24": (77.8, 39.4, 90), "C25": (80.8, 39.4, 90), "C26": (83.8, 39.4, 90), "C38": (78.5, 45.2, 0),
     "C27": (86.4, 32.0, 90), "C28": (86.4, 9.2, 90), "C29": (88.4, 32.0, 90),
@@ -53,7 +53,9 @@ PLACE = {
     "J4": (117.0, 63.4, 90), "R14": (134.0, 58.4, 0), "D4": (137.4, 58.4, 0),
     # modem signals
     "R41": (67.6, 11.6, 0), "R32": (67.6, 13.6, 0), "R34": (67.6, 15.6, 0), "R35": (67.6, 17.6, 0), "R33": (67.6, 23.0, 0),
-    "R54": (120.6, 41.0, 90),                                # pull-up of WAKE#, next to the ESP32
+    "R54": (67.6, 19.6, 0),
+    # wake-up on CAN, and pull-up of CAN TXD
+    "R57": (138.0, 30.9, 0), "D12": (133.5, 30.9, 180), "R56": (134.6, 28.4, 0), "C40": (131.0, 28.4, 0), "R58": (121.4, 50.5, 90),
     "Q6": (90.4, 20.4, 0), "R36": (93.8, 19.4, 90), "C35": (90.4, 17.6, 0),
     # SIM lines
     "D11": (52.4, 28.5, 90), "R37": (56.1, 26.7, 0), "R38": (56.1, 28.5, 0), "R39": (56.1, 30.3, 0), "C36": (52.4, 32.0, 0), "R42": (56.1, 24.9, 0),
@@ -67,7 +69,7 @@ PLACE = {
     "J8": (87.0, 2.9, 90),
 }
 # part heights above the board, mm: maximum values from datasheets or body codes
-HEIGHT = {"D_SMB": 2.6, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
+HEIGHT = {"D_SMB": 2.6, "D_SOD-123": 1.35, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
           "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "CP_EIA-7343-31_Kemet-D": 3.0, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
           "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
@@ -229,6 +231,11 @@ def check(b, comps, missing):
         if ref not in ("J1", "J2", "J7") and (x1 < .3 or y1 < .3 or x2 > W + .1 or y2 > H - .3): bad += 1; print("OUTSIDE", ref, [round(v, 1) for v in box[ref]])
         for n, a1, c1, a2, c2, lim in LIMITS:
             if ref not in ("J1", "J2", "J3") and x1 < a2 and x2 > a1 and y1 < c2 and y2 > c1 and not ref.startswith(("TP", "JP")) and (h or 99) > lim: bad += 1; print("TOO HIGH", ref, h, n)
+    for s in b.FindFootprintByReference("J3").Pads():       # screws and spacers of the modem card, 2.8 mm around each
+        sx, sy = pcbnew.ToMM(s.GetPosition().x) - OX, pcbnew.ToMM(s.GetPosition().y) - OY
+        if s.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH or sx < 100: continue
+        for ref, (x1, y1, x2, y2) in box.items():
+            if ref != "J3" and hyp(max(x1 - sx, 0, sx - x2), max(y1 - sy, 0, sy - y2)) < 2.8: bad += 1; print("UNDER A CARD SCREW", ref)
     r = sorted(box)
     for i, a in enumerate(r):
         for c in r[i + 1:]:
