@@ -1,0 +1,46 @@
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [firmware/**, hardware/chlorophyll-tcu/chlorophyll-tcu.kicad_pcb, .github/workflows/firmware.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S firmware/test/host -B firmware/build/host -DSANITIZE=ON
+      - run: cmake --build firmware/build/host -j
+      - run: ctest --test-dir firmware/build/host -j8 --output-on-failure
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: espressif/idf:v6.1.1@sha256:e5b767c64fdfdf427aa14cc7aaa15d24caf2f22c78241c5a3ed18150cfa7f05c
+    defaults:
+      run:
+        shell: bash
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - name: Let git read the version  # the container does not own the files
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py build 2>&1 | tee build.log
+          if grep "unknown kconfig symbol" build.log; then exit 1; fi  # a setting without effect
+      - name: Size
+        run: . "$IDF_PATH/export.sh" && idf.py size
+      - name: Start in the emulator
+        run: . "$IDF_PATH/export.sh" && python test/boot_in_qemu.py

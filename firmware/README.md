@@ -1,32 +1,60 @@
 # firmware/
 
-Original ESP32-S3 firmware for the Chlorophyll TCU. **Placeholder — no code
-yet** (Phase 1 starts after the protocol is validated in Phase 0).
+Original ESP32-S3 firmware for the Chlorophyll TCU, in C++ with [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/) v6.1.1.
+Only original code, licensed under GPLv3 like the rest of the repository: never any Nissan or Continental firmware.
 
-This directory will never contain Nissan/Continental firmware. Only original
-code, licensed under GPLv3 like the rest of the repository.
+**Status: step 1 of 4.** It builds, starts in an emulator and puts the pins in a safe state. It has never run on a real board.
 
-## Target structure
+| Step | Content | State |
+|---|---|---|
+| 1 | Project, pins of the board, each pin checked | Done |
+| 2 | Logic without hardware: commands, expiry, states, safety rules | |
+| 3 | Simulated car and modem, whole chain from `climate_on` to `confirmed` | |
+| 4 | Drivers: CAN, modem, MQTT, Wi-Fi, sleep, updates. Then measurements on the board | |
+
+## Build and test
+
+Nothing to install but Podman or Docker: `idf.sh` runs `idf.py` in Espressif's official container.
+
+```bash
+firmware/idf.sh build          # firmware
+firmware/idf.sh size           # memory used
+
+cmake -S firmware/test/host -B firmware/build/host      # tests on the computer, without ESP-IDF
+cmake --build firmware/build/host
+ctest --test-dir firmware/build/host --output-on-failure
+```
+
+GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`).
+
+`idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
+
+## Structure
 
 ```
 firmware/
-├── platformio.ini          # or ESP-IDF CMake project — [TBD: PlatformIO vs pure ESP-IDF]
-├── src/
-│   ├── main.c
-│   ├── carwings/           # server protocol client (port of the Phase 0 Python client)
-│   ├── evcan/              # EV-CAN (TWAI) interface: decode telemetry, send commands
-│   ├── modem/              # LTE modem driver (AT over UART), PPP or modem TCP stack
-│   ├── power/              # sleep/wake state machine, power budget enforcement
-│   └── navi_usb/           # Phase 2: AV unit USB link emulation (+XNAD)
-└── test/                   # host-side unit tests (protocol framing, CRC)
+├── main/                 # entry point, connects the parts together
+├── components/
+│   └── board/            # pins and their safe state
+├── test/
+│   ├── host/             # tests on the computer
+│   └── boot_in_qemu.py   # start in the emulator
+├── partitions.csv        # two slots of 4 MB, to return to the previous version after a bad update
+├── sdkconfig.defaults    # every setting that differs from ESP-IDF's, with the reason
+└── idf.sh                # idf.py in the container
 ```
 
-## Design constraints (from docs/)
+`sdkconfig` is generated: change `sdkconfig.defaults`, then delete `sdkconfig`.
 
-- Standby draw < 5 mA average — the sleep/wake state machine is a first-class
-  feature, not an afterthought (see [docs/hardware.md](../docs/hardware.md)).
-- Passive on the CAN bus by default (see [docs/architecture.md](../docs/architecture.md)).
-- Protocol logic must be testable on the host without hardware (same framing
-  code exercised by `tools/` and CI).
+## Rules
 
-Code and comments in English.
+- **Logic apart from hardware.** Code that decides includes no ESP-IDF header and is tested on the computer. Code that touches the
+  chip stays thin.
+- **No CAN frame without a real command.** The transceiver starts in standby, where it hears but cannot transmit.
+- **Measured, not guessed.** Memory at each build, start time and free memory in the log. Currents and wake-up times on the first
+  board: less than 5 mA on average in standby ([hardware.md](../docs/hardware.md#power-budget)).
+- **Pins** are in one table, [pins.hpp](components/board/include/board/pins.hpp), compared with the PCB file by a test. Reasons,
+  datasheets and circuit problems: [esp32-pins.md](../docs/esp32-pins.md).
+- Code and comments in English.
+
+Design: [mqtt.md](../docs/mqtt.md), [cellular-wake.md](../docs/cellular-wake.md), [leaf-2015.md](../docs/leaf-2015.md).
