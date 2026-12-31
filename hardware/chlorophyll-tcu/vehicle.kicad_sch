@@ -201,367 +201,25 @@
 			)
 		)
 		(embedded_fonts no)
-	)(symbol "Interface_CAN_LIN:SN65HVD230"
-		(pin_names
-			(offset 1.016)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "U"
-			(at -2.54 10.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SN65HVD230"
-			(at -2.54 7.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
-			(at 0 -12.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf"
-			(at -2.54 10.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "CAN Bus Transceivers, 3.3V, 1Mbps, Low-Power capabilities, SOIC-8"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "can transeiver ti low-power"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "SN65HVD230_0_1"
-			(rectangle
-				(start -7.62 5.08)
-				(end 7.62 -7.62)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-		)
-		(symbol "SN65HVD230_1_1"
-			(pin input line
-				(at -10.16 2.54 0)
-				(length 2.54)
-				(name "D"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -10.16 90)
-				(length 2.54)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 7.62 270)
-				(length 2.54)
-				(name "VCC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at -10.16 0 0)
-				(length 2.54)
-				(name "R"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at -10.16 -2.54 0)
-				(length 2.54)
-				(name "Vref"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 10.16 -2.54 180)
-				(length 2.54)
-				(name "CANL"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "CANH"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 -5.08 0)
-				(length 2.54)
-				(name "Rs"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)(symbol "power:GND"
-		(power global)
-		(pin_numbers
-			(hide yes)
-		)
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "#PWR"
-			(at 0 -6.35 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 0 -3.81 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "global power"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "GND_0_1"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "GND_1_1"
-			(pin power_in line
-				(at 0 0 270)
-				(length 0)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)(symbol "Power_Protection:NUP2105L"
+	)(symbol "Chlorophyll:TCAN3414" (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "U" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
+(property "Value" "TCAN3414" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "3.3 V CAN FD transceiver, bus pins -58 to 58 V, wake-up pattern in standby" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "TCAN3414_0_1" (rectangle (start -7.62 7.62) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "TCAN3414_1_1"
+(pin input line (at -10.16 5.08 0) (length 2.54) (name "TXD" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin output line (at -10.16 2.54 0) (length 2.54) (name "RXD" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+(pin input line (at -10.16 0.00 0) (length 2.54) (name "STB" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27)))))
+(pin input line (at -10.16 -2.54 0) (length 2.54) (name "SHDN" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+(pin power_in line (at 10.16 5.08 180) (length 2.54) (name "VCC" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+(pin bidirectional line (at 10.16 2.54 180) (length 2.54) (name "CANH" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27)))))
+(pin bidirectional line (at 10.16 0.00 180) (length 2.54) (name "CANL" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
+(pin power_in line (at 10.16 -2.54 180) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+)
+)
+(symbol "Power_Protection:NUP2105L"
 		(pin_names
 			(hide yes)
 		)
@@ -831,6 +489,120 @@
 					)
 				)
 				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "power:GND"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2463,44 +2235,38 @@
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "TP11") (unit 1)))))
 (wire (pts (xy 114.30 231.14) (xy 114.30 233.68)) (stroke (width 0) (type default)) (uuid "a79ef9fa-540e-5513-bf68-e3f746d3d6a8"))
 (global_label "NAVI_46" (shape passive) (at 114.30 233.68 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dd7ff92d-d75a-5971-88e8-2381189acccd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 114.30 233.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(symbol (lib_id "Interface_CAN_LIN:SN65HVD230") (at 203.20 106.68 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2f578ee7-35a1-5091-8246-89cede060208")
-(property "Reference" "U4" (at 195.58 95.25 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "SN65HVD230DR" (at 195.58 97.79 0) (effects (font (size 1.27 1.27)) (justify left)))
+(symbol (lib_id "Chlorophyll:TCAN3414") (at 203.20 106.68 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2f578ee7-35a1-5091-8246-89cede060208")
+(property "Reference" "U4" (at 195.58 93.98 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TCAN3414DR" (at 195.58 96.52 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 203.20 106.68 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 203.20 106.68 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 203.20 106.68 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "LCSC" "C12084" (at 203.20 106.68 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C22396693" (at 203.20 106.68 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (pin "1" (uuid "efb76949-7802-53e7-893d-7b930bbce1f5"))
-(pin "2" (uuid "9d109bba-efed-527c-aa2a-3ea35b7c5da7"))
-(pin "3" (uuid "f8d45f95-74ff-5667-b138-887130c69555"))
 (pin "4" (uuid "79441f8a-6d14-583c-8d9c-8dfdeccb89dd"))
-(pin "5" (uuid "dbcba2a1-1537-5bf5-a8d6-a765cba253a5"))
-(pin "6" (uuid "6d5dcf58-50f7-5e9f-9652-db1ae2ad53f2"))
-(pin "7" (uuid "26462b10-b4e0-5fcc-bd1e-6395502d6212"))
 (pin "8" (uuid "e2d765c1-85b0-5932-b75e-ced42825cea2"))
+(pin "5" (uuid "dbcba2a1-1537-5bf5-a8d6-a765cba253a5"))
+(pin "3" (uuid "f8d45f95-74ff-5667-b138-887130c69555"))
+(pin "7" (uuid "26462b10-b4e0-5fcc-bd1e-6395502d6212"))
+(pin "6" (uuid "6d5dcf58-50f7-5e9f-9652-db1ae2ad53f2"))
+(pin "2" (uuid "9d109bba-efed-527c-aa2a-3ea35b7c5da7"))
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "U4") (unit 1)))))
-(wire (pts (xy 193.04 104.14) (xy 190.50 104.14)) (stroke (width 0) (type default)) (uuid "cb55490f-41aa-5379-b085-3dd86b0ca51d"))
-(global_label "CAN_TXD_MCU" (shape passive) (at 190.50 104.14 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c2c0e65e-1830-57df-855e-a4ed2fec1973") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(wire (pts (xy 203.20 116.84) (xy 203.20 119.38)) (stroke (width 0) (type default)) (uuid "2963f695-b417-5100-93f6-afa81f1f3f39"))
-(symbol (lib_id "power:GND") (at 203.20 119.38 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "50ae9676-54ef-588d-ae4e-5deecee55e1d")
-(property "Reference" "#PWR401" (at 205.74 118.11 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Value" "GND" (at 201.70 124.38 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "" (at 203.20 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Datasheet" "" (at 203.20 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "Description" "" (at 203.20 119.38 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "2cbaff90-2f57-5285-aa95-d759c7f909d3"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR401") (unit 1)))))
-(wire (pts (xy 203.20 99.06) (xy 203.20 96.52)) (stroke (width 0) (type default)) (uuid "5e3fb6fa-b69f-500f-92ec-542e30dc19e4"))
-(global_label "+3V3" (shape passive) (at 203.20 96.52 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "38877386-c17d-517b-a767-5d18e4094b67") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 203.20 96.52 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(wire (pts (xy 193.04 106.68) (xy 190.50 106.68)) (stroke (width 0) (type default)) (uuid "8623c17c-f7e0-57c4-8171-937fac20cca6"))
-(global_label "CAN_RXD" (shape passive) (at 190.50 106.68 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "502d1d77-98f7-53c0-b20f-e5bf86ddc1ec") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(no_connect (at 193.04 109.22) (uuid "86860df7-516a-57f4-90c5-dc7aaea8eb42"))
-(wire (pts (xy 213.36 109.22) (xy 215.90 109.22)) (stroke (width 0) (type default)) (uuid "180d99af-91ba-5cee-9bb4-fc967648dbb3"))
-(global_label "CAN_L" (shape passive) (at 215.90 109.22 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "31d26c82-b0d3-5950-92d7-6e4006faa3b1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 215.90 109.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(wire (pts (xy 213.36 106.68) (xy 215.90 106.68)) (stroke (width 0) (type default)) (uuid "72ac02a0-fb34-5013-952b-e9a3a8ed014c"))
-(global_label "CAN_H" (shape passive) (at 215.90 106.68 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1ae7bf23-34f6-5dd8-b903-5db2472ba247") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 215.90 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(wire (pts (xy 193.04 111.76) (xy 190.50 111.76)) (stroke (width 0) (type default)) (uuid "597562c6-8f7a-5aaa-a906-9b70cf0796d7"))
-(global_label "CAN_RS" (shape passive) (at 190.50 111.76 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e822671e-bb59-5c1c-831b-297a92d0622f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 111.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 193.04 101.60) (xy 190.50 101.60)) (stroke (width 0) (type default)) (uuid "cb55490f-41aa-5379-b085-3dd86b0ca51d"))
+(global_label "CAN_TXD_MCU" (shape passive) (at 190.50 101.60 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c2c0e65e-1830-57df-855e-a4ed2fec1973") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 193.04 104.14) (xy 190.50 104.14)) (stroke (width 0) (type default)) (uuid "8623c17c-f7e0-57c4-8171-937fac20cca6"))
+(global_label "CAN_RXD" (shape passive) (at 190.50 104.14 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "502d1d77-98f7-53c0-b20f-e5bf86ddc1ec") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 193.04 106.68) (xy 190.50 106.68)) (stroke (width 0) (type default)) (uuid "597562c6-8f7a-5aaa-a906-9b70cf0796d7"))
+(global_label "CAN_RS" (shape passive) (at 190.50 106.68 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e822671e-bb59-5c1c-831b-297a92d0622f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 193.04 109.22) (xy 190.50 109.22)) (stroke (width 0) (type default)) (uuid "ca2e663e-7777-58e3-8712-c7d2a5b1d1c0"))
+(global_label "GND" (shape passive) (at 190.50 109.22 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "7b4139dc-7ba1-5e4f-834c-b20eb8a57de8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 109.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 213.36 101.60) (xy 215.90 101.60)) (stroke (width 0) (type default)) (uuid "5e3fb6fa-b69f-500f-92ec-542e30dc19e4"))
+(global_label "+3V3" (shape passive) (at 215.90 101.60 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "38877386-c17d-517b-a767-5d18e4094b67") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 215.90 101.60 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 213.36 104.14) (xy 215.90 104.14)) (stroke (width 0) (type default)) (uuid "72ac02a0-fb34-5013-952b-e9a3a8ed014c"))
+(global_label "CAN_H" (shape passive) (at 215.90 104.14 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1ae7bf23-34f6-5dd8-b903-5db2472ba247") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 215.90 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 213.36 106.68) (xy 215.90 106.68)) (stroke (width 0) (type default)) (uuid "180d99af-91ba-5cee-9bb4-fc967648dbb3"))
+(global_label "CAN_L" (shape passive) (at 215.90 106.68 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "31d26c82-b0d3-5950-92d7-6e4006faa3b1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 215.90 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 213.36 109.22) (xy 215.90 109.22)) (stroke (width 0) (type default)) (uuid "2963f695-b417-5100-93f6-afa81f1f3f39"))
+(global_label "GND" (shape passive) (at 215.90 109.22 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "14612d42-9fba-560b-92bc-a16cc40521da") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 215.90 109.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Power_Protection:NUP2105L") (at 264.16 106.68 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "bd731135-55d8-5821-a55f-df1a9ddbffc0")
 (property "Reference" "D10" (at 270.51 105.41 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "H24VNT2B" (at 270.51 107.95 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2513,14 +2279,14 @@
 (pin "2" (uuid "5d15f3dd-754c-5fc0-8d41-bc80b6b2477a"))
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "D10") (unit 1)))))
 (wire (pts (xy 264.16 111.76) (xy 264.16 114.30)) (stroke (width 0) (type default)) (uuid "f10aee93-4f45-576c-b80c-09a534700cc6"))
-(symbol (lib_id "power:GND") (at 264.16 114.30 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "2ac90a6e-57da-549a-8dde-2c00128c186e")
-(property "Reference" "#PWR402" (at 266.70 113.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 264.16 114.30 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "50ae9676-54ef-588d-ae4e-5deecee55e1d")
+(property "Reference" "#PWR401" (at 266.70 113.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 262.66 119.30 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 264.16 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 264.16 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 264.16 114.30 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "73fda0ae-fa7c-5773-9a5e-91ac2d2284e2"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR402") (unit 1)))))
+(pin "1" (uuid "2cbaff90-2f57-5285-aa95-d759c7f909d3"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR401") (unit 1)))))
 (wire (pts (xy 261.62 101.60) (xy 261.62 99.06)) (stroke (width 0) (type default)) (uuid "35de8811-5a61-591b-b969-cb1d9dc05ca7"))
 (global_label "BUS_CANH" (shape passive) (at 261.62 99.06 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c31d066f-c7fd-5f60-9be9-647a830b6f47") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 261.62 99.06 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 266.70 101.60) (xy 266.70 99.06)) (stroke (width 0) (type default)) (uuid "dbc0539e-d6dc-578b-a826-c7472a6f599f"))
@@ -2593,14 +2359,14 @@
 (wire (pts (xy 304.80 39.37) (xy 304.80 36.83)) (stroke (width 0) (type default)) (uuid "33dd4178-ad8f-5529-87aa-6866a56ffca9"))
 (global_label "+3V3" (shape passive) (at 304.80 36.83 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2093e05d-c42f-536f-a6ba-2e5f874b70ca") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 304.80 36.83 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 304.80 46.99) (xy 304.80 49.53)) (stroke (width 0) (type default)) (uuid "092ea1c8-1f4d-55ab-845e-ffd0c75437d3"))
-(symbol (lib_id "power:GND") (at 304.80 49.53 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "99fabf16-033a-581d-ab5e-b5b3ecadd12e")
-(property "Reference" "#PWR403" (at 307.34 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 304.80 49.53 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "2ac90a6e-57da-549a-8dde-2c00128c186e")
+(property "Reference" "#PWR402" (at 307.34 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 303.30 54.53 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 304.80 49.53 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 304.80 49.53 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 304.80 49.53 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "1cf2e1c9-16c2-5de4-8dc1-7f0693c83d57"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR403") (unit 1)))))
+(pin "1" (uuid "73fda0ae-fa7c-5773-9a5e-91ac2d2284e2"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR402") (unit 1)))))
 (symbol (lib_id "Device:R") (at 350.52 43.18 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "abbf76ad-b5b4-5259-990d-b706e2eadc0c")
 (property "Reference" "R40" (at 353.06 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "100k" (at 353.06 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2642,14 +2408,14 @@
 (wire (pts (xy 190.50 163.83) (xy 190.50 161.29)) (stroke (width 0) (type default)) (uuid "812c04a8-b264-5016-9170-faafb2a54fa1"))
 (global_label "ACC_G" (shape passive) (at 190.50 161.29 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "516df341-1b71-51b8-86f3-8b52b32909db") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 190.50 161.29 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 190.50 171.45) (xy 190.50 173.99)) (stroke (width 0) (type default)) (uuid "4f359055-c85c-5693-b115-12ce7b3ed5cc"))
-(symbol (lib_id "power:GND") (at 190.50 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "2480c72e-9913-5813-add9-61a9687ef377")
-(property "Reference" "#PWR404" (at 193.04 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 190.50 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "99fabf16-033a-581d-ab5e-b5b3ecadd12e")
+(property "Reference" "#PWR403" (at 193.04 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 189.00 178.99 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 190.50 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 190.50 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 190.50 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "40289022-b08e-5dcb-af55-2ea3d48f52a1"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR404") (unit 1)))))
+(pin "1" (uuid "1cf2e1c9-16c2-5de4-8dc1-7f0693c83d57"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR403") (unit 1)))))
 (symbol (lib_id "Device:C") (at 213.36 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "60fb5000-5973-5d81-a3ea-fe0141265795")
 (property "Reference" "C21" (at 215.90 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "100n 50V" (at 215.90 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2663,14 +2429,14 @@
 (wire (pts (xy 213.36 163.83) (xy 213.36 161.29)) (stroke (width 0) (type default)) (uuid "ec44279b-a192-51b4-b778-8ae8167e7a43"))
 (global_label "ACC_G" (shape passive) (at 213.36 161.29 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0c2c688b-9439-57b8-9af7-934c7eabe1f9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 213.36 161.29 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 213.36 171.45) (xy 213.36 173.99)) (stroke (width 0) (type default)) (uuid "466eef37-19f9-5972-a82f-dc787bb2e171"))
-(symbol (lib_id "power:GND") (at 213.36 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "51e2c2e3-74e3-5d1e-94e6-bc99b0e00cb5")
-(property "Reference" "#PWR405" (at 215.90 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 213.36 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "2480c72e-9913-5813-add9-61a9687ef377")
+(property "Reference" "#PWR404" (at 215.90 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 211.86 178.99 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 213.36 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 213.36 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 213.36 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "6263c7a4-cf36-5ad7-b8e3-047807fc78fc"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR405") (unit 1)))))
+(pin "1" (uuid "40289022-b08e-5dcb-af55-2ea3d48f52a1"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR404") (unit 1)))))
 (symbol (lib_id "Device:R") (at 236.22 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e7619419-0b07-5bc5-b915-fb3b89ad279f")
 (property "Reference" "R21" (at 238.76 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "100k" (at 238.76 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2712,14 +2478,14 @@
 (wire (pts (xy 281.94 163.83) (xy 281.94 161.29)) (stroke (width 0) (type default)) (uuid "52f249df-f39e-5def-b375-4ee940f2bb8f"))
 (global_label "IGN_G" (shape passive) (at 281.94 161.29 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "70ab0fd4-d7d6-5d39-8921-a2768e5ef36d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 281.94 161.29 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 281.94 171.45) (xy 281.94 173.99)) (stroke (width 0) (type default)) (uuid "a89b4237-56de-5959-9dc7-41fd1779e483"))
-(symbol (lib_id "power:GND") (at 281.94 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "6fcfd915-2825-5f73-9871-c4c3fd7d578d")
-(property "Reference" "#PWR406" (at 284.48 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 281.94 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "51e2c2e3-74e3-5d1e-94e6-bc99b0e00cb5")
+(property "Reference" "#PWR405" (at 284.48 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 280.44 178.99 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 281.94 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 281.94 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 281.94 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "73aed595-39c8-509a-a556-eb2832257adc"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR406") (unit 1)))))
+(pin "1" (uuid "6263c7a4-cf36-5ad7-b8e3-047807fc78fc"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR405") (unit 1)))))
 (symbol (lib_id "Device:C") (at 304.80 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "06f93f08-0240-5b0e-b84a-ac9476d79e83")
 (property "Reference" "C22" (at 307.34 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "100n 50V" (at 307.34 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2733,14 +2499,14 @@
 (wire (pts (xy 304.80 163.83) (xy 304.80 161.29)) (stroke (width 0) (type default)) (uuid "6c945fa1-61b7-5a11-9d37-e78e2f319bc9"))
 (global_label "IGN_G" (shape passive) (at 304.80 161.29 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d7f291d5-03c5-5427-a0d4-60e91c2a92aa") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 304.80 161.29 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 304.80 171.45) (xy 304.80 173.99)) (stroke (width 0) (type default)) (uuid "eec94086-3cac-529f-bfe9-a14746ec3728"))
-(symbol (lib_id "power:GND") (at 304.80 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "8de76524-1b61-5ebc-be26-5f2505eaadfd")
-(property "Reference" "#PWR407" (at 307.34 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 304.80 173.99 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "6fcfd915-2825-5f73-9871-c4c3fd7d578d")
+(property "Reference" "#PWR406" (at 307.34 172.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 303.30 178.99 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 304.80 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 304.80 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 304.80 173.99 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "54f1b853-9562-50ed-ad8a-9d55dd91e3ce"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR407") (unit 1)))))
+(pin "1" (uuid "73aed595-39c8-509a-a556-eb2832257adc"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR406") (unit 1)))))
 (symbol (lib_id "Device:R") (at 327.66 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "495a04b3-00fe-5096-8e39-a09f359ee8a8")
 (property "Reference" "R24" (at 330.20 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "100k" (at 330.20 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2769,14 +2535,14 @@
 (wire (pts (xy 345.44 152.40) (xy 342.90 152.40)) (stroke (width 0) (type default)) (uuid "a67e1542-3631-54d9-9ad7-a2fa88b8cc60"))
 (global_label "ACC_G" (shape passive) (at 342.90 152.40 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "38bfc3b0-5c7f-5306-96e2-96009b8f7c82") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 342.90 152.40 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 353.06 157.48) (xy 353.06 160.02)) (stroke (width 0) (type default)) (uuid "836566ce-3f37-5192-b987-5ee70a5679be"))
-(symbol (lib_id "power:GND") (at 353.06 160.02 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "39e174b4-bb7c-5bde-b71c-72aa374311cd")
-(property "Reference" "#PWR408" (at 355.60 158.75 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 353.06 160.02 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "8de76524-1b61-5ebc-be26-5f2505eaadfd")
+(property "Reference" "#PWR407" (at 355.60 158.75 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 351.56 165.02 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 353.06 160.02 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 353.06 160.02 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 353.06 160.02 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "d7650eae-1701-5c8a-bbb2-be1291d63223"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR408") (unit 1)))))
+(pin "1" (uuid "54f1b853-9562-50ed-ad8a-9d55dd91e3ce"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR407") (unit 1)))))
 (wire (pts (xy 353.06 147.32) (xy 353.06 144.78)) (stroke (width 0) (type default)) (uuid "38d14396-c267-5360-a0fe-79c215ce3a7e"))
 (global_label "ACC_N" (shape passive) (at 353.06 144.78 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "b7e590ec-e792-513e-b8b1-da33cd394783") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 353.06 144.78 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Transistor_FET:2N7002") (at 350.52 203.20 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "a2c50d2d-d535-5cdc-a0e5-b8e033484483")
@@ -2793,14 +2559,14 @@
 (wire (pts (xy 345.44 203.20) (xy 342.90 203.20)) (stroke (width 0) (type default)) (uuid "182e0e15-06db-5d8c-84f8-0a1773aeeb2c"))
 (global_label "IGN_G" (shape passive) (at 342.90 203.20 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "60ca2db6-424c-5137-9ee5-ab9746f4792d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 342.90 203.20 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 353.06 208.28) (xy 353.06 210.82)) (stroke (width 0) (type default)) (uuid "002a63cb-43e0-53b2-8a0c-ef4f6ee63c6c"))
-(symbol (lib_id "power:GND") (at 353.06 210.82 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "eb55d7a4-6581-5c25-ae28-5ba22d243efa")
-(property "Reference" "#PWR409" (at 355.60 209.55 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 353.06 210.82 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "39e174b4-bb7c-5bde-b71c-72aa374311cd")
+(property "Reference" "#PWR408" (at 355.60 209.55 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 351.56 215.82 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 353.06 210.82 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 353.06 210.82 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 353.06 210.82 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "d0900b3b-6ea5-5d7b-91f9-c2dfad8150f4"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR409") (unit 1)))))
+(pin "1" (uuid "d7650eae-1701-5c8a-bbb2-be1291d63223"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR408") (unit 1)))))
 (wire (pts (xy 353.06 198.12) (xy 353.06 195.58)) (stroke (width 0) (type default)) (uuid "c248c9b4-41c7-5c88-af14-052d030b942f"))
 (global_label "IGN_N" (shape passive) (at 353.06 195.58 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7299eebb-e4b4-5a54-89b4-855ee338a30b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 353.06 195.58 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Power_Protection:SRV05-4") (at 182.88 233.68 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9d07fad7-4274-5cd1-875a-8140687b7207")
@@ -2820,14 +2586,14 @@
 (wire (pts (xy 170.18 231.14) (xy 167.64 231.14)) (stroke (width 0) (type default)) (uuid "b76d9c61-714f-5832-9fdf-dd12c7d0eab4"))
 (global_label "USB_BUS_DN" (shape passive) (at 167.64 231.14 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c4f6e283-6e8b-5cb4-8e58-0eac6783be0a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 167.64 231.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 182.88 246.38) (xy 182.88 248.92)) (stroke (width 0) (type default)) (uuid "2e583370-3cf6-5f93-a023-a7ef55d4f76a"))
-(symbol (lib_id "power:GND") (at 182.88 248.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "8241ef54-fd8e-5fcd-9780-9650e5791543")
-(property "Reference" "#PWR410" (at 185.42 247.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 182.88 248.92 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "eb55d7a4-6581-5c25-ae28-5ba22d243efa")
+(property "Reference" "#PWR409" (at 185.42 247.65 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 181.38 253.92 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 182.88 248.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "a86bf004-105a-56a8-80cb-a0a5c2e3a09c"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR410") (unit 1)))))
+(pin "1" (uuid "d0900b3b-6ea5-5d7b-91f9-c2dfad8150f4"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR409") (unit 1)))))
 (wire (pts (xy 170.18 236.22) (xy 167.64 236.22)) (stroke (width 0) (type default)) (uuid "40b2aeea-bcea-581c-8d7b-7e99415cb0b9"))
 (global_label "USB_BUS_DP" (shape passive) (at 167.64 236.22 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6d095acb-1c70-5465-8dad-56db8e14c9c9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 167.64 236.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 195.58 231.14) (xy 198.12 231.14)) (stroke (width 0) (type default)) (uuid "b8c37c4e-0fdc-5d62-8a1c-2bc7a8c0397c"))
@@ -2891,14 +2657,14 @@
 (wire (pts (xy 297.18 229.87) (xy 297.18 227.33)) (stroke (width 0) (type default)) (uuid "6c127fa4-ed6e-5b44-a9f3-7d0f63b70a47"))
 (global_label "VBUS_SENSE" (shape passive) (at 297.18 227.33 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0924ebf6-0048-5137-86cc-9ac03259c883") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 297.18 227.33 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 297.18 237.49) (xy 297.18 240.03)) (stroke (width 0) (type default)) (uuid "eff0dde5-b31a-5515-a570-4fd0448f388d"))
-(symbol (lib_id "power:GND") (at 297.18 240.03 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4c8f314b-bf83-5175-ad8b-07702f1df5a3")
-(property "Reference" "#PWR411" (at 299.72 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 297.18 240.03 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "8241ef54-fd8e-5fcd-9780-9650e5791543")
+(property "Reference" "#PWR410" (at 299.72 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 295.68 245.03 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 297.18 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 297.18 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 297.18 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "ab8e4033-307b-5fb7-8923-860a31ea6e6e"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR411") (unit 1)))))
+(pin "1" (uuid "a86bf004-105a-56a8-80cb-a0a5c2e3a09c"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR410") (unit 1)))))
 (symbol (lib_id "Device:R") (at 320.04 233.68 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c6ae4364-acfe-5bcc-aafa-4ff4a17bcfc2")
 (property "Reference" "R29" (at 322.58 232.41 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "0" (at 322.58 234.95 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2912,14 +2678,14 @@
 (wire (pts (xy 320.04 229.87) (xy 320.04 227.33)) (stroke (width 0) (type default)) (uuid "10f053a9-be14-5f37-9fe9-0aee7758668a"))
 (global_label "USB_SHELL" (shape passive) (at 320.04 227.33 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "e795d468-c681-513d-a5f2-76cac0d2a45b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 320.04 227.33 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 320.04 237.49) (xy 320.04 240.03)) (stroke (width 0) (type default)) (uuid "4015341f-d3e2-550d-9077-aaeef4704697"))
-(symbol (lib_id "power:GND") (at 320.04 240.03 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "295314af-a0e8-51b0-ae38-dc07aa67ed56")
-(property "Reference" "#PWR412" (at 322.58 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 320.04 240.03 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4c8f314b-bf83-5175-ad8b-07702f1df5a3")
+(property "Reference" "#PWR411" (at 322.58 238.76 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 318.54 245.03 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 320.04 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 320.04 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 320.04 240.03 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "f0a30b13-bccd-5626-9460-8ada26c500f6"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR412") (unit 1)))))
+(pin "1" (uuid "ab8e4033-307b-5fb7-8923-860a31ea6e6e"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR411") (unit 1)))))
 (symbol (lib_id "Chlorophyll:VN800PS") (at 325.12 101.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes) (uuid "d5934288-913b-5ce6-a19c-950a86d822d8")
 (property "Reference" "U6" (at 317.50 88.90 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "VN800PSTR-E" (at 317.50 91.44 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2963,14 +2729,14 @@
 (wire (pts (xy 355.60 39.37) (xy 355.60 36.83)) (stroke (width 0) (type default)) (uuid "d9b93946-38a1-5a85-b010-93d93ef49ad9"))
 (global_label "HSD_IN" (shape passive) (at 355.60 36.83 90) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "7d412e68-956a-5885-a6d9-dcf946217035") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 355.60 36.83 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 355.60 46.99) (xy 355.60 49.53)) (stroke (width 0) (type default)) (uuid "3a945c3b-2552-5c52-8c6c-86e4dcb2493e"))
-(symbol (lib_id "power:GND") (at 355.60 49.53 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "f4e04b02-2e8d-5920-8d1f-20e13eef3b82")
-(property "Reference" "#PWR413" (at 358.14 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(symbol (lib_id "power:GND") (at 355.60 49.53 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "295314af-a0e8-51b0-ae38-dc07aa67ed56")
+(property "Reference" "#PWR412" (at 358.14 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Value" "GND" (at 354.10 54.53 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 355.60 49.53 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 355.60 49.53 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 355.60 49.53 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(pin "1" (uuid "fd95f39c-bdb1-560b-b5c2-1aa1e26f2621"))
-(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR413") (unit 1)))))
+(pin "1" (uuid "f0a30b13-bccd-5626-9460-8ada26c500f6"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "#PWR412") (unit 1)))))
 (symbol (lib_id "Device:R") (at 378.46 43.18 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes) (uuid "72726fc7-e61d-51ee-9974-db5771292c0d")
 (property "Reference" "R31" (at 381.00 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "10k" (at 381.00 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2987,7 +2753,7 @@
 (global_label "HSD_STATUS" (shape passive) (at 378.46 49.53 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "07ddd71e-43d6-5726-8ebd-7b663dc01978") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 378.46 49.53 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (text "M67 pin numbers are Hirose pads; N-names are Nissan terminals (docs/tcu-board.md). Terminals 9/10 are EV-CAN: manual, plus one CAN protector per line on the original board." (exclude_from_sim no) (at 12.7 262 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "27487238-a359-516d-a6cf-7983866c228b"))
 (text "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H and CAN_L isolate the block for bring-up." (exclude_from_sim no) (at 12.7 266 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "49359f83-1e94-5dbc-8718-587d0baf6bb0"))
-(text "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "135065e7-b535-5263-9c95-df113598564b"))
+(text "TCAN3414: CAN_RS (pin STB) high = standby, 10 uA. It still listens: a normal CAN frame pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset. Bus pins withstand -58 to 58 V." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "135065e7-b535-5263-9c95-df113598564b"))
 (text "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only." (exclude_from_sim no) (at 12.7 274 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "3af9eb53-b1b6-5cb7-80f6-9770eaee98d0"))
 (text "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57." (exclude_from_sim no) (at 12.7 278 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "f3d316d9-46c7-5f43-b154-ebf9703e343a"))
 (text "TP8 to TP11: the other terminals of M68 that have a wire in a 2015 car (41, 42, 49, 46). Pads only, never connect them to the ESP32 without protection." (exclude_from_sim no) (at 12.7 282 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "357a36d0-1c13-5706-bc4a-5beb6e5a2315"))

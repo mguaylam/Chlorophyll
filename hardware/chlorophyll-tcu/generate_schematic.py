@@ -38,6 +38,10 @@ m67 = lambda ns: [(hirose(n), f"N{n}" + (f" {M67SIG[n]}" if n in M67SIG else "")
 M68SIG = {41: "U_VOICE", 42: "VOICE_GND", 46: "MFR", 47: "VBUS", 48: "D-", 49: "D_VOICE", 55: "GND", 56: "D+", 57: "SHELL"}
 m68 = lambda ns: [("SH" if n == 57 else n - 40, f"{n}" + (f" {M68SIG[n]}" if n in M68SIG else ""), "passive") for n in ns]
 CUSTOM = {
+    # same pins as the SN65HVD230, except pin 5: SHDN, high = off, tied to ground here
+    "TCAN3414": box_symbol("TCAN3414", "U", [(1, "TXD", "input"), (4, "RXD", "output"), (8, "STB", "input"), (5, "SHDN", "input")],
+        [(3, "VCC", "power_in"), (7, "CANH", "bidirectional"), (6, "CANL", "bidirectional"), (2, "GND", "power_in")], 15.24,
+        "3.3 V CAN FD transceiver, bus pins -58 to 58 V, wake-up pattern in standby"),
     "M67_GT25H2-40DP": box_symbol("M67_GT25H2-40DP", "J", m67(range(1, 21)), m67(range(21, 41)) + [("MP", "MP", "passive")], 35.56,
         "Vehicle connector. Pin numbers are Hirose pads, N-names are Nissan terminals"),
     "M68_GT17HN-16DP": box_symbol("M68_GT17HN-16DP", "J", m68(range(41, 49)), m68(range(49, 58)), 35.56,
@@ -109,7 +113,7 @@ P = {
     "PFET": ("Transistor_FET", "AO3401A", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "C15127"),
     "NFET": ("Transistor_FET", "2N7002", "2N7002", "Package_TO_SOT_SMD:SOT-23", "C8545"),
     "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "C2913202"),
-    "CAN": ("Interface_CAN_LIN", "SN65HVD230", "SN65HVD230DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C12084"),
+    "CAN": ("Chlorophyll", "TCAN3414", "TCAN3414DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C22396693"),
     "NUP": ("Power_Protection", "NUP2105L", "H24VNT2B", "Package_TO_SOT_SMD:SOT-23", "C20615827"),
     "ESD4": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
     "MPCIE": ("Connector", "Bus_PCI_Express_Mini", "1775838-2 mini PCIe", "Chlorophyll:MiniPCIe_TE_1775838-2_FullCard", "C91936"),
@@ -188,7 +192,7 @@ part("mcu", "J4", "HDR", 110, 48, {1: "+3V3", 2: "GND", 3: "PROG_TX", 4: "PROG_R
 sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "M67 pin numbers are Hirose pads; N-names are Nissan terminals (docs/tcu-board.md). Terminals 9/10 are EV-CAN: manual, plus one CAN protector per line on the original board.",
     "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H and CAN_L isolate the block for bring-up.",
-    "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset.",
+    "TCAN3414: CAN_RS (pin STB) high = standby, 10 uA. It still listens: a normal CAN frame pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset. Bus pins withstand -58 to 58 V.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
     "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57.",
     "TP8 to TP11: the other terminals of M68 that have a wire in a 2015 car (41, 42, 49, 46). Pads only, never connect them to the ESP32 without protection."])
@@ -197,7 +201,7 @@ part("vehicle", "J1", "M67", 30, 38, nets67)
 part("vehicle", "J2", "M68", 30, 78, {7: "USB_VBUS", 8: "USB_BUS_DN", 15: "GND", 16: "USB_BUS_DP", "SH": "USB_SHELL",
     1: "U_VOICE", 2: "VOICE_GND", 9: "D_VOICE", 6: "NAVI_46"})
 for i, n in {8: "U_VOICE", 9: "VOICE_GND", 10: "D_VOICE", 11: "NAVI_46"}.items(): part("vehicle", f"TP{i}", "TP", 10 * (i - 7) + 5, 91, {1: n})
-part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD_MCU", 2: "GND", 3: "+3V3", 4: "CAN_RXD", 6: "CAN_L", 7: "CAN_H", 8: "CAN_RS"})
+part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD_MCU", 2: "GND", 3: "+3V3", 4: "CAN_RXD", 5: "GND", 6: "CAN_L", 7: "CAN_H", 8: "CAN_RS"})
 part("vehicle", "D10", "NUP", 104, 42, {1: "BUS_CANH", 2: "BUS_CANL", 3: "GND"})
 row("vehicle", 17, [("-", "R"), ("0R", "CAN_H", "BUS_CANH"), ("0R", "CAN_L", "BUS_CANL"), ("120R", "BUS_CANH", "CAN_TERM"), ("JP", "CAN_TERM", "BUS_CANL"),
     ("-", "C"), ("100n", "+3V3", "GND"), ("-", "C"), ("100k", "+3V3", "CAN_RS", {"ref": "R40"})], x0=66)
