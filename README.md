@@ -85,6 +85,7 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 | [leaf-2015.md](docs/leaf-2015.md) | **Start here for the car**: what is certain, probable and unknown on a 2015 Leaf |
 | [evcan-telemetry.md](docs/evcan-telemetry.md) | EV-CAN frames to read and command frames to send, with sources |
 | [pinout.md](docs/pinout.md) | M67 / M68 / M113 connectors |
+| [esp32-pins.md](docs/esp32-pins.md) | ESP32-S3 pins of our board, checked one by one, and **circuit problems to settle before ordering** |
 | [hardware.md](docs/hardware.md) | Proposed BOM, power budget |
 | [stock-tcu-platform.md](docs/stock-tcu-platform.md) | Original TCU: hardware platform, flash layout, software map |
 | [stock-tcu-coding.md](docs/stock-tcu-coding.md) | Original TCU: configuration parameters, factory defaults, provisioning over UDS |

@@ -126,6 +126,7 @@ the others soldered by hand, the quote was CA$45.49.
 
 ## Before ordering
 
+- [ ] Seven circuit problems found while checking the ESP32 pins, above all CAN TXD on GPIO6 and C14 at power-up: decide on each ([esp32-pins.md](../docs/esp32-pins.md#problems-found-while-the-pcb-can-still-change))
 - [x] M68 (`GT17HN-16DP-2H`): drawing, pad numbers, footprint
 - [x] M67: footprint from the Hirose drawing
 - [x] mini PCIe socket and SIM holder: footprints against the TE and Same Sky drawings

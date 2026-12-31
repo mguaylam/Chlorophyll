@@ -1,0 +1,27 @@
+# ESP32-S3-WROOM-1-N16R8: 16 MB of quad flash, 8 MB of octal PSRAM
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+# Raises the limit of the module from 65 to 85 degrees C, costs 1/16 of the PSRAM
+CONFIG_SPIRAM_ECC_ENABLE=y
+# A faulty PSRAM must not make the car unreachable: start without it
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+
+# Two firmware slots, return to the previous one if the new one does not start well.
+# In the first version already: a car cannot easily receive another boot loader.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Console on header J4 only. The USB pins go to the navigation unit of the car.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_COMPILER_STACK_CHECK_MODE_NORM=y
+
+# A stuck task restarts the TCU, and leaves a trace of what happened
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
