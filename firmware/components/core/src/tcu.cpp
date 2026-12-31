@@ -58,6 +58,11 @@ void Tcu::on_published(int number) {
         memory_.unsent_state.reset();
         return;
     }
+    if (battery_number_ == number) {
+        battery_number_.reset();
+        battery_told_ = true;
+        return;
+    }
     if (warning_number_ == number) {
         warning_number_.reset();
         memory_.unsent_warning.reset();
@@ -90,7 +95,7 @@ void Tcu::poll(const Inputs& inputs) {
     if (inputs.time && (in_use || !memory_.last_use)) memory_.last_use = inputs.time;
     if (in_use || running_ || configuration_open(inputs.now)) used_at_ = busy_at_ = inputs.now;
 
-    publish_waiting(inputs.connected);
+    publish_waiting(inputs);
 }
 
 void Tcu::start_next(const Inputs& inputs) {
@@ -212,11 +217,12 @@ void Tcu::add_result(std::string_view id, Status status, std::optional<Reason> r
     results_.push_back({result_message(id, status, reason, time)});
 }
 
-void Tcu::publish_waiting(bool connected) {
-    if (!connected) {
+void Tcu::publish_waiting(const Inputs& inputs) {
+    if (!inputs.connected) {
         for (Message& message : results_) message.number.reset();
         state_number_.reset();
         warning_number_.reset();
+        battery_number_.reset();
         return;
     }
     if (const auto& warning = memory_.unsent_warning; warning && !warning_number_) {
@@ -230,6 +236,11 @@ void Tcu::publish_waiting(bool connected) {
     if (const auto& state = memory_.unsent_state; state && !state_number_) {
         state_number_ = outside_.publish(Outside::Topic::kState, state_message(state->car, state->battery_mv, state->at));
     }
+    // Not kept if it is lost: the next check-in brings a newer one.
+    const bool can_tell = inputs.time && inputs.battery_mv && at_rest_ && !battery_unsure(inputs);
+    if (!battery_told_ && !battery_number_ && can_tell) {
+        battery_number_ = outside_.publish(Outside::Topic::kBattery, battery_message(*inputs.battery_mv, *inputs.time));
+    }
 }
 
 bool Tcu::save() { return saved_ = outside_.save_queue(queue_.to_json()); }
@@ -242,7 +253,7 @@ bool Tcu::may_sleep(const Inputs& inputs) const {
     if (inputs.now - used_at_ >= kLongestAwake) return true;
 
     if (inputs.connected) {
-        if (!results_.empty() || memory_.unsent_state || memory_.unsent_warning) return false;
+        if (!results_.empty() || memory_.unsent_state || memory_.unsent_warning || battery_number_) return false;
         if (!inputs.time && inputs.now - connected_at_ < kClockPatience) return false;
     }
     return inputs.now - busy_at_ >= (inputs.connected ? kQuietConnected : kQuietDisconnected);

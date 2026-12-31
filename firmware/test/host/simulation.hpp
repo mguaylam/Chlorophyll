@@ -99,7 +99,17 @@ private:
 // Holds the messages of `cmd` for the car's own client, and rings the doorbell.
 class Broker {
 public:
-    std::vector<std::string> results, states, alerts;
+    std::vector<std::string> results, states, alerts, batteries;
+
+    std::vector<std::string>& received(Outside::Topic topic) {
+        switch (topic) {
+            case Outside::Topic::kResult: return results;
+            case Outside::Topic::kState: return states;
+            case Outside::Topic::kAlert: return alerts;
+            case Outside::Topic::kBattery: return batteries;
+        }
+        std::unreachable();
+    }
 
     void publish_command(std::string message) {
         waiting_.push_back(std::move(message));
@@ -206,7 +216,7 @@ private:
     void step(Uptime end) {
         // Everybody sleeps: go faster, but never past the next event.
         const bool quiet = asleep() && !car.awake() && !ignition && !bell_at_ && !broker.rings();
-        now_ = quiet ? std::max(now_ + kStep, std::min({now_ + 1s, end, wake_at_})) : now_ + kStep;
+        now_ = quiet ? std::max(now_ + kStep, std::min({now_ + 1min, end, wake_at_})) : now_ + kStep;
         for (const CanFrame& frame : car.run(now_)) {
             if (tcu_) tcu_->on_frame(frame, now_ - booted_);
         }
@@ -259,12 +269,7 @@ private:
     void exchange_messages(const Tcu::Inputs& inputs) {
         // To the broker, then its acknowledgement.
         for (Message& message : on_their_way_) {
-            if (now_ - message.sent_at == kOneWay) {
-                auto& received = message.topic == Topic::kResult  ? broker.results
-                                 : message.topic == Topic::kState ? broker.states
-                                                                  : broker.alerts;
-                received.push_back(message.text);
-            }
+            if (now_ - message.sent_at == kOneWay) broker.received(message.topic).push_back(message.text);
         }
         while (!on_their_way_.empty() && now_ - on_their_way_.front().sent_at >= 2 * kOneWay) {
             tcu_->on_published(on_their_way_.front().number);

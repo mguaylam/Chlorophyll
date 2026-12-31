@@ -19,6 +19,9 @@ std::string result_message(std::string_view id, Status status, std::optional<Rea
 // `at` is when the values were read from the car. Unknown values are left out.
 std::string state_message(const CarState& state, std::optional<int> battery_mv, WallTime at);
 
+// The 12 V battery at rest.
+std::string battery_message(int battery_mv, WallTime at);
+
 enum class Alert : std::uint8_t {
     kBatteryLow,
     kBatteryEmpty,  // last message: the TCU stops until the car is used

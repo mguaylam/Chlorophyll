@@ -61,6 +61,13 @@ std::string state_message(const CarState& state, std::optional<int> battery_mv, 
     });
 }
 
+std::string battery_message(int battery_mv, WallTime at) {
+    return message([&](JsonDocument& json) {
+        json["at"] = format_time(at);
+        json["battery_12v"] = tenths((battery_mv + 50) / 100);
+    });
+}
+
 std::string alert_message(Alert alert, std::optional<int> battery_mv, std::optional<WallTime> at) {
     return message([&](JsonDocument& json) {
         json["type"] = alert == Alert::kBatteryEmpty ? "battery_12v_empty" : "battery_12v_low";

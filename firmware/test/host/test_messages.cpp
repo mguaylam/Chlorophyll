@@ -31,6 +31,10 @@ TEST_CASE("link") {
     CHECK(lost_message() == R"({"v":1,"status":"lost"})");
 }
 
+TEST_CASE("the 12 V battery") {
+    CHECK(battery_message(12560, kAt) == R"({"v":1,"at":"2026-12-29T19:12:41Z","battery_12v":12.6})");
+}
+
 TEST_CASE("alerts about the 12 V battery") {
     CHECK(alert_message(Alert::kBatteryLow, 11790, kAt) ==
           R"({"v":1,"type":"battery_12v_low","at":"2026-12-29T19:12:41Z","battery_12v":11.8})");
