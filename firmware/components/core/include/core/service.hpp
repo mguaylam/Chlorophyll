@@ -2,7 +2,6 @@
 
 #include "core/time.hpp"
 
-#include <array>
 #include <optional>
 
 namespace chlorophyll {
@@ -19,22 +18,28 @@ struct UpdateConditions {
 // Whether a firmware update may start now. The signature is checked by the ESP-IDF, not here.
 bool may_update(const UpdateConditions& conditions);
 
-// The board has no button: switching the ignition on three times within 10 s opens the
-// configuration access point.
-class ConfigurationGesture {
+// When the TCU can be configured. The board has no button, and nothing stays open without a reason: a radio
+// that listens all the time would empty the 12 V battery of a parked car in days.
+//  - not configured yet: at the first start, and each time the car is on;
+//  - at the owner's request, with the `configure` command;
+//  - car on, and no network for ten minutes: the settings may be wrong.
+class ConfigurationWindow {
 public:
-    // On a parked car, the first time is what wakes the TCU up: it counts too.
-    explicit ConfigurationGesture(bool woken_by_ignition) : was_on_(!woken_by_ignition) {}
+    // first_start: the 12 V was just connected.
+    explicit ConfigurationWindow(bool first_start) : first_start_(first_start) {}
 
-    // To be called with each reading of IGN. True once, at the third time.
-    bool on_ignition(bool on, Uptime now);
+    void request(Uptime now) { open_until_ = now + kOpen; }
+    void poll(Uptime now, bool configured, bool ignition, bool connected);
+
+    bool is_open(Uptime now) const { return now < open_until_; }
 
 private:
-    static constexpr int kTimes = 3;
+    static constexpr Uptime kOpen = 10min;  // after the last reason
+    static constexpr Uptime kNoNetwork = 10min;
 
-    std::array<Uptime, kTimes> switched_on_{};  // oldest first
-    int count_ = 0;
-    bool was_on_;
+    bool first_start_;
+    Uptime open_until_{};
+    Uptime network_expected_since_{};
 };
 
 }  // namespace chlorophyll

@@ -88,13 +88,31 @@ stateDiagram-v2
     Awake --> Online: car on or charging
     Awake --> Saving: 12 V low, long parking or no network
     Saving --> Awake: check-in timer, CAN, ACC or IGN
+    Awake --> Stopped: 12 V below 11.6 V
+    Stopped --> Awake: CAN, ACC or IGN
 ```
 
 - **Online**: the ESP32 client stays connected, commands are immediate. No doorbell.
 - **Parked**: only the doorbell is connected. The modem sends its own keepalive, about every 10 min `[TO MEASURE: carrier]`.
 - **Awake**: the ESP32 connects, empties its queue, runs the commands, checks that the doorbell is still
   connected, then sleeps.
-- **Saving**: modem supply cut below 12.0 V and until 12.3 V, after 7 days without use, or without network (proposals). The TCU is only reachable at its check-ins, announced in `link`. If it has found no network since the 12 V was connected, it tries less and less often, down to every 6 h (proposal).
+- **Saving**: modem supply cut between check-ins. The TCU is only reachable at those, announced in `link`: a command waits for the next one.
+  A stored car stays watched.
+- **Stopped**: only the car wakes the TCU up.
+
+| When | Check-ins |
+|---|---|
+| Parked | every 15 min, and the doorbell |
+| No network | every 30 min |
+| Not used for 7 days, then 14 days | every hour, then every 6 h |
+| 12 V below 12.0 V | every hour |
+| 12 V below 11.8 V | once a day. The owner gets an alert, commands are refused |
+| 12 V below 11.6 V | none, after a last alert. Without network, it is tried again once a day, three times |
+
+Voltages are at rest: with the car on or awake, a level can only get better. They are about 50, 30 and 20 % of charge for a lead-acid battery. Each level is left 0.3 V above its limit. **No published value
+says when a Leaf no longer starts** `[TO MEASURE: car]`.
+
+If the TCU has found no network since the 12 V was connected, it tries less and less often, down to every 6 h (proposal).
 
 While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do.
 

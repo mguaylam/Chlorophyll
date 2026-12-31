@@ -30,3 +30,9 @@ TEST_CASE("link") {
     CHECK(sleeping_message(kAt) == R"({"v":1,"status":"sleeping","next_check_in":"2026-12-29T19:12:41Z"})");
     CHECK(lost_message() == R"({"v":1,"status":"lost"})");
 }
+
+TEST_CASE("alerts about the 12 V battery") {
+    CHECK(alert_message(Alert::kBatteryLow, 11790, kAt) ==
+          R"({"v":1,"type":"battery_12v_low","at":"2026-12-29T19:12:41Z","battery_12v":11.8})");
+    CHECK(alert_message(Alert::kBatteryEmpty, {}, {}) == R"({"v":1,"type":"battery_12v_empty"})");
+}

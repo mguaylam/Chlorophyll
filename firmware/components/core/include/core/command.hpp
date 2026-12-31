@@ -11,7 +11,7 @@
 namespace chlorophyll {
 
 // Everything the outside world may ask. There is no raw CAN action, on purpose.
-enum class Action : std::uint8_t { kClimateOn, kClimateOff, kChargeStart, kRefresh };
+enum class Action : std::uint8_t { kClimateOn, kClimateOff, kChargeStart, kRefresh, kConfigure };
 
 std::string_view to_string(Action action);
 

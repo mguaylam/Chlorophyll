@@ -16,7 +16,7 @@ constexpr CanFrame kCharging{0x390, 8, {0, 0, 0, 0, 0, 4 << 1}};
 constexpr CanFrame kNotCharging{0x390, 8, {0, 0, 0, 0, 0, 12 << 1}};
 
 struct Desk : Outside {
-    std::vector<std::string> results, states;
+    std::vector<std::string> results, states, alerts;
     std::string flash;
     bool flash_works = true;
     bool may_transmit = true;
@@ -30,7 +30,7 @@ struct Desk : Outside {
     int last_number = 0, acknowledged = 0;
 
     std::optional<int> publish(Topic topic, const std::string& message) override {
-        (topic == Topic::kResult ? results : states).push_back(message);
+        (topic == Topic::kResult ? results : topic == Topic::kState ? states : alerts).push_back(message);
         return ++last_number;
     }
     bool save_queue(std::string_view json) override {
@@ -152,28 +152,93 @@ TEST_CASE_FIXTURE(Desk, "sleep: soon with the broker, later without, never with 
     CHECK_FALSE(tcu.may_sleep(inputs));
 }
 
-TEST_CASE_FIXTURE(Desk, "sleep plan: a weak battery must recover clearly before the modem stays on again") {
-    run(1s);
-    CHECK(tcu.plan_sleep(inputs, true).modem_on);
-    inputs.battery_mv = 11900;
-    CHECK_FALSE(tcu.plan_sleep(inputs, true).modem_on);
-    inputs.battery_mv = 12100;
-    CHECK_FALSE(tcu.plan_sleep(inputs, true).modem_on);
-    inputs.battery_mv = 12300;
+TEST_CASE_FIXTURE(Desk, "a weak battery must recover clearly before the modem stays on again") {
+    const auto modem_on = [&](int mv) {
+        inputs.battery_mv = mv;
+        run(3s);
+        return tcu.plan_sleep(inputs, true).modem_on;
+    };
+    CHECK(modem_on(12600));
+    CHECK_FALSE(modem_on(11900));
+    CHECK_FALSE(modem_on(12200));
+    CHECK(modem_on(12300));
     CHECK_FALSE(tcu.plan_sleep(inputs, false).modem_on);  // no network: nothing to do with the battery
-    inputs.battery_mv = 12100;
-    CHECK(tcu.plan_sleep(inputs, true).modem_on);
+    CHECK(modem_on(12100));
     inputs.time.reset();  // the battery is protected without the time too
+    CHECK_FALSE(modem_on(11900));
+}
+
+TEST_CASE_FIXTURE(Desk, "a short dip is not an empty battery") {
+    run(3s);
+    inputs.battery_mv = 11000;
+    run(1900ms);
+    inputs.battery_mv = 12600;
+    run(100ms);
+    inputs.battery_mv = 11000;
+    run(1900ms);
     CHECK(tcu.plan_sleep(inputs, true).modem_on);
+    CHECK(alerts.empty());
+}
+
+TEST_CASE_FIXTURE(Desk, "the owner is told once per level, and the message is kept until the broker has it") {
     inputs.battery_mv = 11900;
-    CHECK(tcu.plan_sleep(inputs, true).saving);
+    run(3s);
+    CHECK(alerts.empty());
+    broker_acknowledges = false;
+    inputs.battery_mv = 11700;
+    run(1min);
+    REQUIRE(alerts.size() == 1);
+    CHECK(alerts[0].contains(R"("type":"battery_12v_low")"));
+    CHECK_FALSE(tcu.may_sleep(inputs));
+
+    Tcu next(*this, memory, flash);  // after deep sleep
+    next.poll({10ms, kStart, 11700, false, true});
+    REQUIRE(alerts.size() == 2);
+    CHECK(alerts[1] == alerts[0]);
+    next.on_published(last_number);
+    for (Uptime t = 20ms; t < 10s; t += 10ms) next.poll({t, kStart, 11500, false, true});
+    REQUIRE(alerts.size() == 3);
+    CHECK(alerts[2].contains(R"("type":"battery_12v_empty")"));
+    next.on_published(last_number);
+    CHECK_FALSE(next.plan_sleep(inputs, true).duration);
+
+    for (Uptime t = 10s; t < 15s; t += 10ms) next.poll({t, kStart, 11950, false, true});
+    CHECK(alerts.size() == 3);  // it recovers a little: no news
+    CHECK(next.plan_sleep(inputs, true).duration == 24h);
+}
+
+TEST_CASE_FIXTURE(Desk, "the configure command opens the configuration for ten minutes, without the car") {
+    run(1s);
+    CHECK_FALSE(tcu.configuration_open(inputs.now));
+    send("configure");
+    run(1s);
+    CHECK(results.back().contains("confirmed"));
+    CHECK(tcu.configuration_open(inputs.now));
+    CHECK_FALSE(may_transmit);
+    CHECK(transmitted == 0);
+    run(9min);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(1min);
+    CHECK_FALSE(tcu.configuration_open(inputs.now));
+    run(5s);
+    CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "a TCU that is not configured opens at its first start only") {
+    inputs.configured = false;
+    inputs.connected = false;
+    run(1s);
+    CHECK(tcu.configuration_open(inputs.now));
+    Tcu next(*this, memory, flash);
+    next.poll({10ms, {}, 12600, false, false, false});
+    CHECK_FALSE(next.configuration_open(10ms));
 }
 
 TEST_CASE_FIXTURE(Desk, "after a week without use, the modem is cut until someone uses the car") {
     run(1s);
     *inputs.time += std::chrono::days{7};
     run(1s);
-    CHECK(tcu.plan_sleep(inputs, true).saving);
+    CHECK_FALSE(tcu.plan_sleep(inputs, true).modem_on);
 
     SUBCASE("ignition") {
         inputs.ignition = true;
@@ -183,7 +248,7 @@ TEST_CASE_FIXTURE(Desk, "after a week without use, the modem is cut until someon
         tcu.on_command(R"({"action":"refresh","expires_at":"2027-01-06T00:00:00Z"})", inputs.time);
         run(1s);
     }
-    CHECK_FALSE(tcu.plan_sleep(inputs, true).saving);
+    CHECK(tcu.plan_sleep(inputs, true).modem_on);
 }
 
 TEST_CASE_FIXTURE(Desk, "a refresh publishes the state even if nothing changed") {
@@ -339,4 +404,186 @@ TEST_CASE_FIXTURE(Desk, "the TCU waits for the broker to have the state") {
     CHECK_FALSE(tcu.may_sleep(inputs));
     tcu.on_published(last_number);
     CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "a battery under load is not judged, but it may get better") {
+    const auto level_after = [&](int mv) {
+        inputs.battery_mv = mv;
+        run(1min);
+        return memory.battery;
+    };
+    SUBCASE("ignition") { inputs.ignition = true; }
+    SUBCASE("accessories") { inputs.accessory = true; }
+    CHECK(level_after(11550) == Battery::kGood);
+    CHECK(alerts.empty());
+
+    // The load is gone: the voltage counts again, from now on only.
+    inputs.ignition = inputs.accessory = false;
+    inputs.battery_mv = 11950;
+    run(1900ms);
+    CHECK(memory.battery == Battery::kGood);
+    run(200ms);
+    CHECK(memory.battery == Battery::kLow);
+
+    inputs.ignition = true;
+    CHECK(level_after(14000) == Battery::kGood);
+}
+
+TEST_CASE_FIXTURE(Desk, "a car awake without ignition loads the battery too") {
+    inputs.battery_mv = 11550;
+    run(1min, {kKeepAwake});
+    CHECK(memory.battery == Battery::kGood);
+}
+
+TEST_CASE_FIXTURE(Desk, "a noisy voltage near a limit still counts, with the milder level") {
+    for (int i = 0; i < 300; ++i) {
+        inputs.battery_mv = i % 2 == 0 ? 11790 : 11810;
+        run(10ms);
+    }
+    CHECK(memory.battery == Battery::kLow);
+}
+
+TEST_CASE_FIXTURE(Desk, "commands follow the level of the battery, not one sample") {
+    run(3s);
+    SUBCASE("a short dip only delays them") {
+        for (const std::optional<int> dip : {std::optional(11000), std::optional<int>()}) {
+            inputs.battery_mv = dip;
+            send(dip ? "refresh" : "climate_on");
+            run(1s);
+            CHECK(results.back().contains("received"));
+            inputs.battery_mv = 12600;
+            run(10ms);
+            CHECK(may_transmit);
+            run(20s);
+        }
+    }
+    SUBCASE("one unreadable sample, with a low battery") {
+        inputs.battery_mv = 11900;
+        run(3s);
+        inputs.battery_mv.reset();
+        send("climate_on");
+        run(1s);
+        inputs.battery_mv = 11900;
+        run(10ms);
+        CHECK(may_transmit);
+    }
+    SUBCASE("a very low battery refuses until it is clearly better") {
+        inputs.battery_mv = 11700;
+        run(3s);
+        inputs.battery_mv = 12050;
+        send("climate_on");
+        run(3s);
+        CHECK(results.back().contains("battery_12v_low"));
+        inputs.battery_mv = 12100;
+        send("climate_off");
+        run(3s);
+        CHECK(may_transmit);
+    }
+    SUBCASE("unreadable for good") {
+        inputs.battery_mv.reset();
+        send("climate_on");
+        run(3s);
+        CHECK(results.back().contains("battery_12v_low"));
+        CHECK(transmitted == 0);
+    }
+    SUBCASE("low with the car on") {
+        inputs.ignition = true;
+        inputs.battery_mv = 11000;
+        send("refresh");
+        run(3s);
+        CHECK(results.back().contains("battery_12v_low"));
+        CHECK(transmitted == 0);
+        CHECK(memory.battery == Battery::kGood);
+    }
+}
+
+TEST_CASE_FIXTURE(Desk, "no sleep while a command waits for the battery to be known") {
+    run(3min + 1s);
+    CHECK(tcu.may_sleep(inputs));
+    inputs.battery_mv = 11000;
+    run(10ms);
+    send("climate_on");
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(3s);
+    CHECK(results.back().contains("battery_12v_low"));
+    CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "a worse alert replaces the one on its way") {
+    run(3s);
+    broker_acknowledges = false;
+    inputs.battery_mv = 11700;
+    run(3s);
+    const int first = last_number;
+    inputs.battery_mv = 11500;
+    run(3s);
+    REQUIRE(alerts.size() == 2);
+    CHECK(alerts[1].contains("battery_12v_empty"));
+    tcu.on_published(first);
+    CHECK(memory.unsent_warning);  // that was the other one
+    tcu.on_published(last_number);
+    CHECK_FALSE(memory.unsent_warning);
+}
+
+TEST_CASE_FIXTURE(Desk, "the last alert gets three more tries, then the TCU stops") {
+    memory.warning_tries = 3;  // of an older alert
+    inputs.connected = false;
+    inputs.battery_mv = 11500;
+    run(3s);
+    for (int i = 0; i < 3; ++i) CHECK(tcu.plan_sleep(inputs, false).duration == 24h);
+    CHECK_FALSE(tcu.plan_sleep(inputs, false).duration);
+}
+
+TEST_CASE_FIXTURE(Desk, "after the configuration closes, there is time to connect") {
+    inputs.connected = false;
+    inputs.configured = false;
+    run(9min);
+    tcu.on_configuration_used(inputs.now);
+    run(9min);
+    CHECK(tcu.configuration_open(inputs.now));
+    inputs.configured = true;
+    run(1min);
+    CHECK_FALSE(tcu.configuration_open(inputs.now));
+    run(89s);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(1s);
+    CHECK(tcu.may_sleep(inputs));
+    tcu.on_configuration_used(inputs.now);  // a closed page stays closed
+    CHECK_FALSE(tcu.configuration_open(inputs.now));
+}
+
+TEST_CASE_FIXTURE(Desk, "with the car on, the configuration opens when it is needed") {
+    memory.first_start = false;
+    inputs.ignition = true;
+    SUBCASE("not configured") {
+        inputs.configured = false;
+        run(10ms);
+        CHECK(tcu.configuration_open(inputs.now));
+    }
+    SUBCASE("no network for ten minutes") {
+        inputs.connected = false;
+        run(10min - 10ms);
+        CHECK_FALSE(tcu.configuration_open(inputs.now));
+        run(20ms);
+        CHECK(tcu.configuration_open(inputs.now));
+    }
+    SUBCASE("connected") {
+        run(11min);
+        CHECK_FALSE(tcu.configuration_open(inputs.now));
+    }
+}
+
+TEST_CASE_FIXTURE(Desk, "no sleep during an update") {
+    inputs.updating = true;
+    run(5min);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    inputs.updating = false;
+    CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "a ring without the time is not counted: check-ins only") {
+    tcu.on_bell({});
+    CHECK_FALSE(tcu.plan_sleep(inputs, true).bell_on);
+    tcu.on_bell(kStart);
+    CHECK(tcu.plan_sleep(inputs, true).bell_on);
 }

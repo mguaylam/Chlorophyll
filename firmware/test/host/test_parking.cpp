@@ -8,7 +8,7 @@ using namespace chlorophyll;
 using std::chrono::days;
 
 namespace {
-const Parked kParked{.battery_mv = 12600, .doorbell_ready = true, .unused_for = 2h};
+const Parked kParked{.doorbell_ready = true, .unused_for = 2h};
 }  // namespace
 
 TEST_CASE("cellular first, then Wi-Fi") {
@@ -54,12 +54,12 @@ TEST_CASE("cellular first, then Wi-Fi") {
     }
 }
 
-TEST_CASE("parked with the doorbell ready") { CHECK(plan_sleep(kParked) == SleepPlan{false, true, true, 15min}); }
+TEST_CASE("parked with the doorbell ready") { CHECK(plan_sleep(kParked) == SleepPlan{true, true, 15min}); }
 
 TEST_CASE("without a doorbell, the modem is cut and only check-ins remain") {
     Parked parked = kParked;
     parked.doorbell_ready = false;
-    CHECK(plan_sleep(parked) == SleepPlan{false, false, false, 30min});
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 30min});
 }
 
 TEST_CASE("without network since the 12 V was connected, the TCU tries less and less often") {
@@ -71,37 +71,39 @@ TEST_CASE("without network since the 12 V was connected, the TCU tries less and 
     parked.sleeps_without_time = 32;
     CHECK(plan_sleep(parked).duration == 6h);
     parked.sleeps_without_time = 1;
-    parked.battery_mv = 11000;
+    parked.battery = Battery::kLow;
     CHECK(plan_sleep(parked).duration == 2h);
 }
 
 TEST_CASE("a doorbell that rings too often is ignored until the next check-in") {
     Parked parked = kParked;
     parked.bell_allowed = false;
-    CHECK(plan_sleep(parked) == SleepPlan{false, true, false, 15min});
+    CHECK(plan_sleep(parked) == SleepPlan{true, false, 15min});
 }
 
-TEST_CASE("a low 12 V battery or a long parking cuts the modem") {
+TEST_CASE("the lower the 12 V battery, the less the TCU does") {
     Parked parked = kParked;
-    parked.battery_mv = 11999;
-    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, 1h});
-
-    parked = kParked;
-    parked.unused_for = days{7};
-    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, 1h});
-    parked.unused_for = days{14};
-    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, 6h});
+    parked.battery = Battery::kLow;
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 1h});
+    parked.battery = Battery::kVeryLow;
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 24h});
+    parked.battery = Battery::kEmpty;
+    parked.planned_in = 1h;
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, std::nullopt});  // only the car wakes it up
+    parked.alert_waiting = true;
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 24h});  // to tell the owner, not for the command
 }
 
-TEST_CASE("the modem comes back only once the battery has clearly recovered") {
+TEST_CASE("a stored car is still watched, less often") {
     Parked parked = kParked;
-    parked.was_saving = true;
-    parked.battery_mv = 12100;
-    CHECK_FALSE(plan_sleep(parked).modem_on);
-    parked.battery_mv = 12299;
-    CHECK_FALSE(plan_sleep(parked).modem_on);
-    parked.battery_mv = 12300;
+    parked.unused_for = days{7} - 1s;
     CHECK(plan_sleep(parked).modem_on);
+    parked.unused_for = days{7};
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 1h});
+    parked.unused_for = days{14};
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 6h});
+    parked.unused_for = days{300};
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 6h});
 }
 
 TEST_CASE("the TCU wakes up just before a planned command") {
@@ -130,60 +132,38 @@ TEST_CASE("updates: on Wi-Fi, car off, nothing waiting, good battery") {
     CHECK_FALSE(may_update(c));
 }
 
-TEST_CASE("ignition three times in 10 s opens the configuration") {
-    ConfigurationGesture gesture(false);
-    const auto on_off = [&](Uptime at) {
-        const bool opened = gesture.on_ignition(true, at);
-        gesture.on_ignition(false, at + 1s);
-        return opened;
+TEST_CASE("the configuration opens by itself only when it is needed") {
+    ConfigurationWindow window(true);
+    const auto run = [&](Uptime from, Uptime to, bool configured, bool ignition, bool connected) {
+        for (Uptime t = from; t <= to; t += 1s) window.poll(t, configured, ignition, connected);
+        return window.is_open(to);
     };
-    gesture.on_ignition(false, 0s);
 
-    SUBCASE("fast enough, and once") {
-        CHECK_FALSE(on_off(1s));
-        CHECK_FALSE(on_off(4s));
-        CHECK(on_off(8s));
-        CHECK_FALSE(on_off(10s));
+    SUBCASE("first start, not configured: ten minutes, then with the car on") {
+        CHECK(run(0s, 10min - 1s, false, false, false));
+        CHECK_FALSE(run(10min, 1h, false, false, false));
+        CHECK(run(1h, 1h + 1s, false, true, false));
     }
-    SUBCASE("too slow, then fast enough") {
-        CHECK_FALSE(on_off(1s));
-        CHECK_FALSE(on_off(8s));
-        CHECK_FALSE(on_off(12s));
-        CHECK(on_off(16s));
+    SUBCASE("configured: closed, car on or off") {
+        CHECK_FALSE(run(0s, 1h, true, false, false));
+        CHECK_FALSE(run(1h, 2h, true, true, true));
     }
-    SUBCASE("exactly 10 s") {
-        CHECK_FALSE(on_off(1s));
-        CHECK_FALSE(on_off(4s));
-        CHECK(on_off(11s));
+    SUBCASE("car on without network: after ten minutes, until ten minutes after") {
+        run(0s, 1h, true, false, false);  // parked without network: that does not count
+        CHECK_FALSE(run(1h, 1h + 9min, true, true, false));
+        CHECK(run(1h + 9min, 1h + 11min, true, true, false));
+        CHECK(run(1h + 11min, 1h + 20min, true, true, true));
+        CHECK_FALSE(run(1h + 20min, 1h + 22min, true, true, true));
     }
-    SUBCASE("a little more") {
-        CHECK_FALSE(on_off(1s));
-        CHECK_FALSE(on_off(4s));
-        CHECK_FALSE(on_off(11001ms));
-    }
-    SUBCASE("ignition left on counts once") {
-        for (Uptime t = 1s; t < 9s; t += 1s) CHECK_FALSE(gesture.on_ignition(true, t));
+    SUBCASE("on request") {
+        window.request(1h);
+        CHECK(window.is_open(1h + 10min - 1s));
+        CHECK_FALSE(window.is_open(1h + 10min));
     }
 }
 
-TEST_CASE("a TCU that starts with the ignition on counts it only if it was woken by it") {
-    for (const bool woken : {true, false}) {
-        ConfigurationGesture gesture(woken);
-        CHECK_FALSE(gesture.on_ignition(true, 200ms));
-        gesture.on_ignition(false, 1s);
-        CHECK_FALSE(gesture.on_ignition(true, 2s));
-        gesture.on_ignition(false, 3s);
-        CHECK(gesture.on_ignition(true, 4s) == woken);
-        gesture.on_ignition(false, 5s);
-        CHECK(gesture.on_ignition(true, 6s) == !woken);
-    }
-}
-
-TEST_CASE("bouncing contacts do not open the configuration") {
-    ConfigurationGesture gesture(false);
-    gesture.on_ignition(false, 0s);
-    for (Uptime t = 1s; t < 1200ms; t += 20ms) {
-        CHECK_FALSE(gesture.on_ignition(true, t));
-        CHECK_FALSE(gesture.on_ignition(false, t + 10ms));
-    }
+TEST_CASE("waking up from deep sleep is not a first start") {
+    ConfigurationWindow window(false);
+    window.poll(0s, false, false, false);
+    CHECK_FALSE(window.is_open(1s));
 }

@@ -9,7 +9,7 @@ namespace {
 const WallTime kNow = *parse_time("2026-12-29T19:00:00Z");
 const Command kHeat{Action::kClimateOn, kNow + 5min};
 const Command kRefresh{Action::kRefresh, kNow + 5min};
-const Conditions kGood{kNow, 12600, false};
+const Conditions kGood{kNow, Battery::kGood, false};
 
 Verdict judge_once(const Command& command, const Conditions& conditions) {
     RateLimiter limiter;
@@ -44,11 +44,11 @@ TEST_CASE("without the time, nothing runs") {
 
 TEST_CASE("a low or unreadable 12 V battery refuses") {
     Conditions low = kGood;
-    low.battery_mv = kMinBatteryMv - 1;
+    low.battery = Battery::kVeryLow;
     CHECK(judge_once(kRefresh, low).reason == Reason::kBatteryLow);
-    low.battery_mv = kMinBatteryMv;
+    low.battery = Battery::kLow;
     CHECK(judge_once(kRefresh, low).ruling == Ruling::kRun);
-    low.battery_mv.reset();
+    low.battery.reset();
     CHECK(judge_once(kHeat, low).reason == Reason::kBatteryLow);
 }
 
@@ -80,7 +80,35 @@ TEST_CASE("a flood of commands is slowed down") {
 TEST_CASE("a refused command does not use the allowance") {
     RateLimiter limiter;
     Conditions low = kGood;
-    low.battery_mv = 11000;
+    low.battery = Battery::kEmpty;
     for (int i = 0; i < 20; ++i) judge(kHeat, low, limiter);
     CHECK(judge(kHeat, kGood, limiter).ruling == Ruling::kRun);
+}
+
+TEST_CASE("levels of the 12 V battery") {
+    const auto level = [](int mv, Battery previous) { return battery_level(mv, previous); };
+    CHECK(level(12000, Battery::kGood) == Battery::kGood);
+    CHECK(level(11999, Battery::kGood) == Battery::kLow);
+    CHECK(level(11800, Battery::kGood) == Battery::kLow);
+    CHECK(level(11799, Battery::kGood) == Battery::kVeryLow);
+    CHECK(level(11600, Battery::kGood) == Battery::kVeryLow);
+    CHECK(level(11599, Battery::kGood) == Battery::kEmpty);
+
+    // Each level is left 0.3 V above its limit.
+    CHECK(level(11899, Battery::kEmpty) == Battery::kEmpty);
+    CHECK(level(11900, Battery::kEmpty) == Battery::kVeryLow);
+    CHECK(level(12099, Battery::kVeryLow) == Battery::kVeryLow);
+    CHECK(level(12100, Battery::kVeryLow) == Battery::kLow);
+    CHECK(level(12299, Battery::kLow) == Battery::kLow);
+    CHECK(level(12300, Battery::kLow) == Battery::kGood);
+    CHECK(level(13800, Battery::kEmpty) == Battery::kGood);  // the car charges it
+
+    CHECK(battery_level({}, Battery::kGood) == Battery::kLow);
+    CHECK(battery_level({}, Battery::kEmpty) == Battery::kEmpty);
+}
+
+TEST_CASE("opening the configuration is allowed with the car on") {
+    Conditions driving = kGood;
+    driving.car_on = true;
+    CHECK(judge_once({Action::kConfigure, kHeat.expires_at}, driving).ruling == Ruling::kRun);
 }

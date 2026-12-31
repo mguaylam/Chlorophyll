@@ -9,7 +9,8 @@
 namespace chlorophyll {
 namespace {
 
-constexpr std::array kActions{Action::kClimateOn, Action::kClimateOff, Action::kChargeStart, Action::kRefresh};
+constexpr std::array kActions{Action::kClimateOn, Action::kClimateOff, Action::kChargeStart, Action::kRefresh,
+                              Action::kConfigure};
 
 std::optional<std::string_view> text(JsonVariantConst value) {
     if (!value.is<JsonString>()) return std::nullopt;
@@ -30,6 +31,7 @@ std::string_view to_string(Action action) {
         case Action::kClimateOff: return "climate_off";
         case Action::kChargeStart: return "charge_start";
         case Action::kRefresh: return "refresh";
+        case Action::kConfigure: return "configure";
     }
     std::unreachable();
 }
