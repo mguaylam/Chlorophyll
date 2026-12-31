@@ -295,6 +295,22 @@ SOT-23 part marked `20A` (not identified) `[VERIFIED: photo]`. The manual's numb
 48 (D-) and 56 (D+) at that end, so this fits the USB pair. By the
 Hirose lead order, lead 1 is 48 (D-) and lead 2 is 56 (D+).
 
+**Every lead of M67 and M68 (photos, 2026-12-31)**: leads counted from the left, traces visible on the
+component side `[VERIFIED: photo]`. A trace can also leave under the connector, where it cannot be seen: this is the case of
+M67-1 to 4, which are used. **No visible trace therefore does not prove that a terminal is unused.**
+
+| Connector | Terminals with a visible trace | Goes to |
+|---|---|---|
+| M67 | 9, 10 | `27H`, one each: EV-CAN |
+| M67 | 15, 18, 32, 34 | Three-pin part marked `BD3`, one each (not identified) |
+| M67 | 11, 12, 13, 21, 22, 23, 24, 28 | Small two-pin part, most likely a filter |
+| M68 | 48, 56 | `20A`: USB |
+| M68 | 43, 44, 51 | `BD3`, one each |
+
+The board uses more terminals than the manual lists for this car, so it was most likely made for several cars or options. The voice
+terminals of M68 (41, 42, 49) show no trace here. Which of these terminals have a wire in the car is
+`[TO MEASURE: photo of both plugs, wire side]`: a position without a wire needs nothing on our board.
+
 ## To measure (board unplugged)
 
 - [x] CAN termination at M67-9 / M67-10: none
