@@ -13,7 +13,7 @@ import pcbnew
 HERE = Path(__file__).resolve().parent
 PROJ = "chlorophyll-tcu"
 W, H, CHAMFER = 149.9, 84.7, 3.0
-NOTCH = 143.7, 33.0, 59.5                                 # x, y1, y2: no board under or beside the antenna of the ESP32 (Espressif layout guidelines)
+NOTCH = 136.3, 33.0, 59.5                                 # x, y1, y2: no board under or beside the antenna of a WROOM-1 (Espressif layout guidelines)
 OX, OY = 50, 50                                          # board origin on the KiCad sheet
 HOLES = [("TL", 4.5, 5.8, 4.3), ("TR", 145.0, 6.1, 4.3), ("BL", 5.0, 67.2, 4.3), ("BR", 145.0, 66.3, 4.3),
          ("CL", 59.4, 61.4, 4.3), ("CR", 99.9, 61.2, 4.3), ("PIN_R", 146.6, 12.3, 3.6), ("PIN_B", 40.0, 81.4, 3.8)]
@@ -27,13 +27,13 @@ PLACE = {
     "J3": (78.0, 20.6, 270), "J5": (39.5, 35.5, 0),
     # 12 V input
     "F1": (69.4, 61.8, 90), "D1": (75.2, 59.3, 90), "D2": (81.0, 61.6, 90), "C2": (86.0, 60.6, 90), "C37": (88.8, 60.6, 90), "R49": (87.4, 57.0, 0),
-    "R1": (71.4, 54.0, 0), "R2": (74.9, 54.0, 0), "C1": (140.4, 58.4, 90),
+    "R1": (71.4, 54.0, 0), "R2": (74.9, 54.0, 0), "C1": (133.0, 58.6, 90),
     # 3.3 V buck
     "C3": (85.15, 50.4, 270), "C4": (81.1, 50.4, 270), "C5": (87.15, 50.4, 270),
     "U1": (92.0, 49.0, 0), "C6": (92.0, 45.2, 0), "D3": (98.3, 45.6, 90), "L1": (105.2, 46.4, 0),
     "R3": (88.0, 45.2, 0), "R4": (88.0, 52.7, 0), "R5": (91.2, 52.7, 0),
     "R8": (98.2, 54.6, 0), "C10": (101.6, 54.6, 0), "C11": (101.6, 52.8, 0), "R6": (98.2, 51.0, 0), "R7": (98.2, 52.8, 0),
-    "C7": (112.0, 46.4, 90), "C8": (114.8, 46.4, 90), "C9": (117.6, 46.4, 90),
+    "C7": (112.0, 46.4, 90), "C8": (107.6, 54.2, 270), "C9": (110.0, 54.2, 270),
     # modem switch and bulk capacitors
     "Q1": (92.4, 39.6, 0), "Q2": (97.0, 39.6, 0), "C14": (100.9, 39.0, 0), "C39": (100.9, 35.6, 0), "R55": (91.8, 35.4, 0), "R9": (104.2, 37.2, 0), "R10": (104.2, 39.0, 0),
     "Q3": (108.2, 38.0, 0), "R11": (104.2, 35.4, 0),
@@ -45,26 +45,26 @@ PLACE = {
     "R18": (66.4, 53.6, 90), "JP1": (68.5, 53.6, 90),
     # ACC and IGN
     "R19": (52.6, 63.8, 90), "R20": (50.8, 63.8, 90), "C21": (49.0, 63.8, 90), "Q4": (50.6, 60.2, 90), "R21": (47.0, 60.2, 90),
-    "R22": (52.6, 56.0, 90), "R23": (50.8, 56.0, 90), "C22": (49.0, 56.0, 90), "Q5": (50.6, 52.4, 90), "R24": (47.0, 52.4, 90),
+    "R22": (52.6, 56.0, 90), "R23": (50.8, 56.0, 90), "C22": (49.0, 56.0, 90), "Q5": (57.2, 52.4, 90), "R24": (47.0, 52.4, 90),
     # navi USB
     "U5": (12.4, 66.4, 90), "R25": (15.6, 66.0, 90), "R26": (17.4, 66.0, 90), "R27": (19.2, 66.0, 90), "R28": (21.0, 66.0, 90), "R29": (28.9, 80.0, 90),
-    # controller, antenna end at the right edge
-    "U3": (136.6, 46.6, 270), "C15": (131.2, 34.4, 90), "C16": (133.6, 34.8, 90), "R12": (137.2, 34.8, 90), "C17": (135.4, 34.8, 90), "R13": (121.6, 58.4, 90),
-    "J4": (117.0, 63.4, 90), "R14": (134.0, 58.4, 0), "D4": (137.4, 58.4, 0),
+    # controller: WROOM-1U (external antenna) or WROOM-1 (its end stays 2.5 mm short of the brass inserts of the case); C16 and C15 beside the supply pin
+    "U3": (129.2, 46.6, 270), "C15": (131.4, 34.4, 90), "C16": (133.5, 34.8, 90), "R12": (119.4, 58.4, 90), "C17": (129.6, 34.8, 90), "R13": (121.6, 58.4, 90),
+    "J4": (117.0, 63.4, 90), "R14": (126.6, 58.4, 0), "D4": (129.8, 58.4, 0),
     # modem signals
     "R41": (67.6, 11.6, 0), "R32": (67.6, 13.6, 0), "R34": (67.6, 15.6, 0), "R35": (67.6, 17.6, 0), "R33": (67.6, 23.0, 0),
     "R54": (67.6, 19.6, 0), "R59": (67.6, 21.3, 0), "R60": (67.6, 24.7, 0),
     # wake-up on CAN, and pull-up of CAN TXD
-    "R57": (138.0, 30.9, 0), "D12": (133.5, 30.9, 180), "R56": (134.6, 28.4, 0), "C40": (131.0, 28.4, 0), "R58": (121.4, 50.5, 90),
+    "R57": (132.0, 28.6, 0), "D12": (132.4, 30.9, 180), "R56": (132.0, 26.6, 0), "C40": (132.0, 24.6, 0), "R58": (114.6, 54.7, 90),
     "Q6": (90.4, 20.4, 0), "R36": (93.8, 19.4, 90), "C35": (90.4, 17.6, 0),
     # SIM lines
-    "D11": (52.4, 28.5, 90), "R37": (56.1, 26.7, 0), "R38": (56.1, 28.5, 0), "R39": (56.1, 30.3, 0), "C36": (52.4, 32.0, 0), "R42": (56.1, 24.9, 0),
+    "D11": (57.4, 28.5, 90), "R37": (61.2, 26.7, 0), "R38": (61.2, 28.5, 0), "R39": (61.2, 30.3, 0), "C36": (57.4, 32.0, 0), "R42": (61.2, 24.9, 0),
     # not fitted: 12 V output for 2011-2012 cars
     "U6": (110.8, 62.0, 90), "R30": (107.0, 60.0, 90), "R31": (107.0, 63.4, 90),
     # roof antenna: U.FL cable from the modem card, next to M113
-    "J6": (134.6, 68.9, 180),
+    "J6": (131.6, 68.9, 180),
     # test points
-    "TP1": (81.0, 55.0, 0), "TP2": (112.0, 51.4, 0), "TP4": (88.0, 37.2, 0), "TP5": (115.4, 51.4, 0),
+    "TP1": (81.0, 55.0, 0), "TP2": (112.6, 51.6, 0), "TP4": (88.0, 37.2, 0), "TP5": (116.6, 59.0, 0),
     "TP9": (24.6, 66.0, 0), "TP8": (27.2, 66.0, 0), "TP10": (29.8, 66.0, 0), "TP11": (12.3, 61.5, 0),   # voice and terminal 46 of M68
     # recovery of the modem: top edge, reachable with the card in place, where the case is deep enough for pins
     "J8": (87.0, 2.9, 90),
@@ -74,8 +74,9 @@ HEIGHT = {"D_SMB": 2.6, "D_SOD-123": 1.35, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 
           "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "CP_EIA-7343-31_Kemet-D": 3.0, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
           "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
-# name, x1, y1, x2, y2, highest part allowed (estimates from the case photos and the modem drawing)
-LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2)]
+# name, x1, y1, x2, y2, highest part allowed (caliper readings and 3D scan of the case, 2026-12-31; modem drawing)
+LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2),
+          ("left rail of the SIM door", 26.6, 14, 30.6, 52.0, 0), ("right rail of the SIM door", 48.5, 14, 53.8, 52.0, 0), ("upper brass insert", 143.5, 16, 150, 28, 0.4), ("lower brass insert", 143.5, 48, 150, 61, 0.4)]
 
 mm = pcbnew.FromMM
 P = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
@@ -219,7 +220,7 @@ def check(b, comps, missing):
         f.BuildCourtyardCaches(); c = f.GetCourtyard(pcbnew.F_CrtYd).BBox(); m = pcbnew.ToMM
         bx = [m(c.GetLeft()) - OX, m(c.GetTop()) - OY, m(c.GetRight()) - OX, m(c.GetBottom()) - OY]
         if ref == "U3":                                  # courtyard of the module includes the antenna clearance: use the body
-            x, y, _ = PLACE["U3"]; bx = [x - 13.5, y - 9.75, x + 12.75, y + 9.75]
+            x, y, _ = PLACE["U3"]; bx = [x - 13.5, y - 9.75, x + 12.8, y + 9.75]
         box[ref] = bx
     for ref, (x1, y1, x2, y2) in box.items():
         fp = comps[ref]["fp"].split(":")[1]; h = HEIGHT.get(fp)

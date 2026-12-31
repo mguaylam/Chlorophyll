@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "chlorophyll") (generator_version "1") (uuid "1c057f8d-8d10-5e5b-a80e-ba1a26f5146a") (paper "A3")
-(title_block (title "Chlorophyll TCU - Controller: ESP32-S3-WROOM-1-N16R8") (date "2026-12-31") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
+(title_block (title "Chlorophyll TCU - Controller: ESP32-S3-WROOM-1U-N16R8") (date "2026-12-31") (rev "A draft") (comment 1 "Draft: not reviewed, nothing built"))
 (lib_symbols
 (symbol "RF_Module:ESP32-S3-WROOM-1"
 		(exclude_from_sim no)
@@ -1910,11 +1910,11 @@
 	))
 (symbol (lib_id "RF_Module:ESP32-S3-WROOM-1") (at 152.40 121.92 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "5f4176b7-f6e5-5c1e-bda2-1fa5b01f2593")
 (property "Reference" "U3" (at 139.70 90.17 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "ESP32-S3-WROOM-1-N16R8" (at 139.70 92.71 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "ESP32-S3-WROOM-1U-N16R8" (at 139.70 92.71 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "RF_Module:ESP32-S3-WROOM-1" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Datasheet" "" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (property "Description" "" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-(property "LCSC" "C2913202" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "LCSC" "C3013946" (at 152.40 121.92 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 (pin "1" (uuid "91e067a9-29c2-5f60-8030-18abf252d5c7"))
 (pin "2" (uuid "5486da0b-8c02-55bc-a9be-0399a7238768"))
 (pin "3" (uuid "426b1e06-62e2-5ee1-aedd-07c2db9cc1d9"))

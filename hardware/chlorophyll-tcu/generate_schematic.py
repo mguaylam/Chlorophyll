@@ -112,7 +112,7 @@ P = {
     "BUCK": ("Regulator_Switching", "TPS54360DDA", "TPS54360BDDA", "Package_SO:TI_SO-PowerPAD-8", "C524806"),
     "PFET": ("Transistor_FET", "AO3401A", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "C15127"),
     "NFET": ("Transistor_FET", "2N7002", "2N7002", "Package_TO_SOT_SMD:SOT-23", "C8545"),
-    "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "C2913202"),
+    "ESP": ("RF_Module", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1U-N16R8", "RF_Module:ESP32-S3-WROOM-1", "C3013946"),   # same pads as the WROOM-1, whose footprint is longer: either module fits
     "CAN": ("Chlorophyll", "TCAN3414", "TCAN3414DR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "C22396693"),
     "NUP": ("Power_Protection", "NUP2105L", "H24VNT2B", "Package_TO_SOT_SMD:SOT-23", "C20615827"),
     "ESD4": ("Power_Protection", "SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6", "C7420376"),
@@ -172,7 +172,7 @@ part("power", "Q3", "NFET", 138, 72, {1: "MODEM_PWR_EN", 2: "GND", 3: "MODEM_GD"
 for i, n in {1: "+12V_P", 2: "+3V3", 4: "+3V3_MODEM", 5: "GND"}.items(): part("power", f"TP{i}", "TP", 4 + 10 * i, 94, {1: n})
 
 # ================================================================ MCU
-sheet("mcu", "Controller: ESP32-S3-WROOM-1-N16R8", [
+sheet("mcu", "Controller: ESP32-S3-WROOM-1U-N16R8", [
     "All wake sources are on RTC GPIOs (0 to 21) and active low: ACC_N, IGN_N, CAN_WAKE_N, MODEM_RI, MODEM_WAKE_N.",
     "CAN_WAKE_N: a CAN bit is too short to wake the ESP32 for certain. D12, R56 and C40 hold it low during a frame and up to 0.3 ms after; R57 keeps C40 from slowing CAN_RXD down.",
     "CAN_TXD_MCU is on IO47: IO1 to IO20 can go low for 60 us at power-up, which would transmit on the bus. R58 keeps it recessive.",
