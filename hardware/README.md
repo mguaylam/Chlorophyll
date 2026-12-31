@@ -131,11 +131,14 @@ the others soldered by hand, the quote was CA$45.49.
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at
   the same place as the original. Its two screw ears make it 18.2 mm wide, against about 13.
   The original is held by two soldered metal tabs, three holes each, about 11 mm apart
-  `[estimate: photo]`; this one is held by **two M3 × 6 screws from under the board** (Hirose catalogue,
-  page 53). Its three pins must not carry the pull of the car cable: never leave the screws out.
+  `[estimate: photo]`; this one is held by **two tapping screws from under the board**, which cut
+  their thread in its plastic ears: ISO 1481 or ISO 7049, diameter 3 (ST2.9), length 6 (6.5 is the usual size). Not M3 machine screws
+  (Hirose drawing EDC3-165888). Its three pins must not carry the pull of the car cable: never leave the screws out.
 - **Wi-Fi antenna, not in `bom.csv`**: 2.4 GHz, 50 Ω, adhesive, with a short cable and a **U.FL (MHF I) plug**, for the WROOM-1U. Not needed with the WROOM-1.
-- **Screws and spacers, not in `bom.csv`**: 2 M3 × 6 screws for M113; 2 M2 screws, nuts and spacers of about
-  3.1 mm for the modem card.
+- **Screws and spacers, not in `bom.csv`**: for M113, the 2 tapping screws above; screw first, solder after. For the modem card, 2 M2 × 8 screws
+  from under the board (heads of 1.6 mm at most), 2 plain spacers of about 3.1 mm (5.5 mm outside at most), 2 M2 nuts on top of the card.
+- **Antenna cable, not in `bom.csv`**: from J6 to the main antenna socket of the modem card, about 10 cm, U.FL (IPEX 1) **female plugs at both ends**.
+  For the first tests, an LTE antenna with the same plug goes straight on the card.
 - **CAN transceiver**: the TCAN3414 is not in JLCPCB's basic parts: about CA$4.44 more per order, plus the dearer chip
   (US$1.91 at LCSC, read 2026-12-31). The SN65HVD230 saved that, but a mistake on the 12 V side could destroy it.
 
@@ -148,7 +151,8 @@ the others soldered by hand, the quote was CA$45.49.
 - [x] Circuit problem 7 (12 V output for 2011-2012 cars): not corrected, the part is not fitted ([esp32-pins.md](../docs/esp32-pins.md#problems-found-while-the-pcb-can-still-change))
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
-- [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
+- [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board. A standard ST2.9 pan head is up to about 2.4 mm high; the scan suggests only 2 to 3 mm free under the left screw (X 132.4, Y 80) `[TO MEASURE]`
+- [ ] M113 is specified for a board of 1.6 ± 0.2 mm (Hirose sheet ELC4-165888); ours is 1.0 mm, so the screws come out about 1.5 mm above the ears
 - [x] Free height on the SIM side of the case, X 22 to 70: D11, C36 and Q5 were under a rail of the SIM door, moved. The other small parts of that area moved too, to the right
 - [x] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch): checked by the owner
 - [x] Wi-Fi antenna for the ESP32-S3-WROOM-1U: its socket takes U.FL, MHF I and AMC plugs (Espressif datasheet v1.8, section 10.2). Not W.FL, MHF III or MHF 4, which are smaller
