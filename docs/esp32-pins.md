@@ -5,7 +5,7 @@ and the datasheets. **On paper only: no board exists yet.** The table in the fir
 [pins.hpp](../firmware/components/board/include/board/pins.hpp); a test compares it with the PCB file at each change.
 
 Sources: ESP32-S3 datasheet v2.2, ESP32-S3 technical reference manual (TRM) v1.8, WROOM-1 datasheet v1.8, Quectel Mini PCIe
-hardware design V1.2, TI SN65HVD230 datasheet SLOS346O.
+hardware design V1.2, TI SN65HVD230 datasheet SLOS346O (replaced since by the TCAN3414, SLLSFS8A, same behaviour of the mode pin).
 
 ## Problems found, while the PCB can still change
 

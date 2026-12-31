@@ -81,17 +81,17 @@ The last increase is C38, the 470 µF capacitor that Quectel asks for on the mod
 The site asks to confirm the SRV05-4 (U5, D11) by hand in the parts list. If left unticked, it is not fitted.
 
 By hand: the vehicle connectors, the two pin headers and the ESP32, which would need the dearer
-Standard assembly. Seven part types still carry the fee, with no fee-free equivalent found: buck converter, inductor, fuse,
+Standard assembly. Eight part types still carry the fee, with no fee-free equivalent found: buck converter, CAN transceiver, inductor, fuse,
 modem socket, SIM holder, U.FL and C38. On 2026-12-29, before C38, with only the buck converter left and
 the others soldered by hand, the quote was CA$45.49.
 
 | Change | What it costs in return |
 |---|---|
 | 4 layers to 2 | More noise and heat to check around the buck converter |
-| TJA1043T to SN65HVD230 (3.3 V), 5 V regulator removed | Bus pins rated −4 to 16 V instead of ±58 V; 0.37 mA in standby |
+| TJA1043T to TCAN3414 (3.3 V), 5 V regulator removed | None on the bus pins: ±58 V too. No INH output |
 | SMCJ24CA to SMBJ24CA | 600 W instead of 1500 W against surges |
 | Level shifters and 1.8 V regulator removed: the Quectel card works at 3.3 V | SIMCom SIM7600 cards no longer fit |
-| NUP2105L to H24VNT2B on the CAN lines | Clamps at 55 V instead of about 44 V: less protection for the transceiver |
+| NUP2105L to H24VNT2B on the CAN lines | Clamps at 55 V instead of about 44 V: still under the 58 V of the transceiver |
 | 100 µF electrolytic to 2 × 10 µF ceramic and 1 Ω | Less energy stored on 12 V; damping to check on the bench |
 | ESP32 by hand | Its ground pad, under the module, may stay unsoldered (Espressif): it only helps cooling |
 
@@ -121,8 +121,8 @@ the others soldered by hand, the quote was CA$45.49.
   page 53). Its three pins must not carry the pull of the car cable: never leave the screws out.
 - **Screws and spacers, not in `bom.csv`**: 2 M3 × 6 screws for M113; 2 M2 screws, nuts and spacers of about
   3.1 mm for the modem card.
-- **CAN transceiver**: the cheap one is the least robust choice on this board. A mistake on the
-  12 V side is more likely to destroy it than the TJA1043T.
+- **CAN transceiver**: the TCAN3414 is not in JLCPCB's basic parts: about CA$4.44 more per order, plus the dearer chip
+  (US$1.91 at LCSC, read 2026-12-31). The SN65HVD230 saved that, but a mistake on the 12 V side could destroy it.
 
 ## Before ordering
 
@@ -141,9 +141,11 @@ the others soldered by hand, the quote was CA$45.49.
 - [x] Every factory part against JLCPCB's own footprints (`check_placement.py`): C38 was backwards, U.FL J6 a quarter turn off, SIM holder J5 0.35 mm off. All three corrected
 - [ ] JLCPCB preview, last look before paying: C38, + towards the SIM holder (left)
 - [x] C38 leakage: 0.3 mA at most at 3.3 V (RS listing), so about 0.1 mA at 12 V
-- [ ] Buck compensation and input stage: bench check or simulation
-- [x] SN65HVD230: in standby the receiver stays active, so CAN traffic shows on RXD (TI datasheet SLOS346)
-- [ ] SN65HVD230: surge protection with a 16 V limit on the bus pins
+- [x] 3.3 V supply, second calculation with the method of the TPS54360B datasheet (SNVSB93): 3.31 V, 3.22 to 3.39 V with 1 % parts (the modem accepts 3.0 to 3.6 V); compensation close to TI's result (12.5 kΩ for 10 kΩ fitted), phase margin 55° or more over 288 combinations of load, capacitors and chip gain; inductor peak about 2.8 A at 2.5 A, for 3.3 A rated
+- [ ] Buck converter and input stage: bench check, as no one has measured them yet
+- [x] CAN transceiver: SN65HVD230 (bus pins −4 to 16 V) replaced by the TCAN3414 (±58 V, TI datasheet SLLSFS8A). Same pins, except pin 5, now to ground
+- [x] CAN surge protection: D10 clamps at 55 V, under the 58 V limit
+- [ ] TCAN3414 in standby shows nothing on RXD before a wake-up pattern. Any frame at 500 kbit/s contains one (TI). Calculated: `CAN_WAKE_N` stays low 39 µs or more, 22 µs needed (leakage of D12 when hot not included). To check on the first board
 - [ ] Modem card in hand and checked before ordering: model, firmware, SIM card accepted, TXD level ([modem.md](../docs/modem.md))
 - [ ] Modem sleep with a connection open, and wake-up by RI and WAKE#
 - [x] JLCPCB preview: transistors, chips, D2, D3 and D10 the right way round
