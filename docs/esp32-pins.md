@@ -9,19 +9,18 @@ hardware design V1.2, TI SN65HVD230 datasheet SLOS346O.
 
 ## Problems found, while the PCB can still change
 
-Each proposal is **not applied**: the schematic is unchanged. Voltages and times are calculated, not measured.
+Problems 1 to 5 are **corrected in the schematic and on the PCB** since 2026-12-31. Voltages and times are calculated or simulated
+(ngspice, approximate transistor models), not measured.
 
-| # | Problem | Consequence | Proposal |
+| # | Problem | Correction | To check on the first board |
 |---|---|---|---|
-| 1 | GPIO6 (CAN TXD) and GPIO7 (CAN RS) can both go **low for about 60 µs when the chip gets power** (datasheet, table 2-2). RS low turns the CAN driver on, TXD low makes it transmit | A pulse of up to 60 µs may reach the car's bus each time the 12 V is connected: other modules see an error, and it may wake a sleeping car. The firmware cannot prevent it | **Move CAN TXD to GPIO47** (pad 24, free): no such pulse is listed for it |
-| 2 | C14, between the gate and the **output** of the modem switch (Q1, Q2), holds the gate near 0 V while the 3.3 V rises: the switch conducts although GPIO10 is low | Each time the 12 V is connected, the "off" modem gets about 2 V, below its 3.0 V minimum, with a current peak while the converter starts. With problem 4, that voltage then stays | **1 µF between `MODEM_G` and `+3V3`**. Turning on then takes about 10 ms more, turning off about 0.3 s. Check with a simulation |
-| 3 | Pull-ups R35 (RI) and R54 (WAKE#) go to the permanent 3.3 V | They push up to 33 µA each into a modem without supply. Quectel asks for no current on the pins before it starts (page 15) | **Connect R35 and R54 to `+3V3_MODEM`** |
-| 4 | Nothing discharges the modem supply and its 820 µF | Once the modem stops drawing current, the voltage can stay up for an unknown time, so cutting the supply may not restart it | **4.7 kΩ from `+3V3_MODEM` to ground**: 0.7 mA while the modem is on, and below 0.5 V after about 7 s. Cut for 10 s or more |
-| 5 | In deep sleep, the wake source of a pin (EXT1) is only recorded if the level lasts more than 3 slow clock cycles, about 22 µs (TRM, table 10.4-3, note 2). A dominant level inside a CAN frame lasts 10 µs at most at 500 kbit/s | Waking up on CAN traffic is not guaranteed by Espressif, and the chip may not know that CAN woke it | **Lengthen the pulse on a second pin**, GPIO8 (free): Schottky diode with its cathode on RXD, 100 kΩ to 3.3 V and 2.2 nF to ground on the other side. Otherwise `[TO MEASURE]` on the first board |
-| 6 | The modem's flow control is not connected. Quectel recommends it | Bytes can be lost at high speed, or while the ESP32 sleeps lightly (plan B) | Modem pin 25 (`RTS`, an **output**) to GPIO16, and GPIO48 through 120 Ω to modem pin 23 (`CTS`, an **input**). GPIO48 stays off while the modem has no supply |
-| 7 | VN800PS, not fitted: needs 3.25 V to switch on (ST datasheet), while the ESP32 only guarantees 2.64 V | The 12 V output for 2011-2012 cars might not switch on | Nothing now. A transistor in front if this option is ever used |
-
-Priority: 1 and 2, then 3, 4 and 5.
+| 1 | GPIO6 (CAN TXD) and GPIO7 (CAN RS) can both go **low for about 60 µs when the chip gets power** (datasheet, table 2-2): a pulse on the car's bus each time the 12 V is connected | CAN TXD moved to **GPIO47**, which has no such pulse. **R58**, 10 kΩ, keeps it recessive while the ESP32 does not drive it, deep sleep included. TI advises 1 to 10 kΩ | No pulse on the bus at power-up |
+| 2 | C14, between the gate and the output of the modem switch (Q1, Q2), turned the switch on at power-up: 1.7 to 2.6 V on the "off" modem and a peak of about 1.3 A in simulation | **C39**, 1 µF between the gate and 3.3 V: less than 1 mV in simulation, even with the weakest gate threshold and C39 20 % low. The modem is on after 15 ms, and off about 0.3 s after GPIO10 goes low | Modem supply at power-up |
+| 3 | The pull-ups R35 (RI) and R54 (WAKE#) fed up to 33 µA each into a modem without supply | Both go to **`+3V3_MODEM`** | |
+| 4 | Nothing discharged the modem supply and its 820 µF, so cutting it might not restart the modem | **R55**, 4.7 kΩ to ground: 0.7 mA while the modem is on, below 0.5 V after 7 to 9 s | Cut for 12 s or more |
+| 5 | A CAN bit (10 µs at most) is shorter than the 22 µs that the ESP32 needs to record which pin woke it (TRM, table 10.4-3, note 2) | **`CAN_WAKE_N`** on GPIO8: D12, R56 and C40 hold it low during a frame and a little after. In simulation, at least 80 µs for the shortest frame, and 29 µs at 85 °C with the highest leakage listed for D12. R57, 1 kΩ, keeps C40 from delaying `CAN_RXD`: 10 ns instead of 80. **D12 must be a small Schottky such as the BAT54W**: a power one (B5819W) leaks enough when hot to recharge C40 too early | Wake-up on the first frame, cold and hot |
+| 6 | The modem's flow control is not connected. Quectel recommends it. Bytes can be lost at high speed, or while the ESP32 sleeps lightly (plan B) | **Not applied.** Modem pin 25 (`RTS`, an **output**) to GPIO16, and GPIO48 through 120 Ω to modem pin 23 (`CTS`, an **input**). GPIO48 stays off while the modem has no supply | |
+| 7 | VN800PS, not fitted: needs 3.25 V to switch on (ST datasheet), while the ESP32 only guarantees 2.64 V. The 12 V output for 2011-2012 cars might not switch on | **Not applied.** A transistor in front if this option is ever used | |
 
 ## Pins in use
 
@@ -33,12 +32,12 @@ Priority: 1 and 2, then 3, 4 and 5.
 | 1 | 39 | `VBAT_SENSE` | 12 V battery / 11 | off | ADC1 channel 0, usable with Wi-Fi on. 16 V gives 1.45 V: use the 6 dB range, 1.6 V at most. Digital input off, since the voltage sits between 0 and 1 |
 | 2 | 38 | `ACC_N` | ACC, low when on | input | RTC pin. 100 kΩ to 3.3 V |
 | 4 | 4 | `IGN_N` | IGN, low when on | input | Same |
-| 5 | 5 | `CAN_RXD` | From the transceiver | input | RTC pin, always driven, even in standby. Problem 5 |
-| 6 | 6 | `CAN_TXD_MCU` | To the transceiver | high | Recessive. Problem 1 |
+| 5 | 5 | `CAN_RXD` | From the transceiver | input | Always driven, even in standby |
 | 7 | 7 | `CAN_RS` | Transceiver standby | high | High: listens, **cannot transmit**. R40 keeps it high without firmware |
-| 9 | 17 | `MODEM_WAKE_N` | Message bell | input | RTC pin. Open collector on the modem, R54. Problem 3 |
-| 10 | 18 | `MODEM_PWR_EN` | Modem supply | low | RTC pin, so it can be held in deep sleep. R11 keeps it off at reset, but see problem 2 |
-| 11 | 19 | `MODEM_RI` | Message bell | input | RTC pin. Problem 3 |
+| 8 | 12 | `CAN_WAKE_N` | Wake-up on CAN traffic | input | RTC pin. Low during a frame and up to 0.3 ms after. Problem 5 |
+| 9 | 17 | `MODEM_WAKE_N` | Message bell | input | RTC pin. Open collector on the modem, R54 to the modem supply |
+| 10 | 18 | `MODEM_PWR_EN` | Modem supply | low | RTC pin, so it can be held in deep sleep. R11 keeps it off at reset. Problem 2 |
+| 11 | 19 | `MODEM_RI` | Message bell | input | RTC pin. R35 to the modem supply |
 | 12 | 20 | `MODEM_DTR` | Low: wakes the modem | off | The modem pulls it up. Off while the modem has no supply |
 | 13 | 21 | `MODEM_RST` | High: resets the modem | low | R36 keeps it low. Hold high 150 to 460 ms |
 | 14 | 22 | `HSD_IN` | 12 V output, not fitted | pull-down | Would float otherwise |
@@ -49,18 +48,21 @@ Priority: 1 and 2, then 3, 4 and 5.
 | 20 | 14 | `USB_DP` | Navigation unit | off | Same |
 | 21 | 23 | `VBUS_SENSE` | 5 V of the navigation unit | input | 5 V gives 2.98 V, and 4.16 V is the lowest value read as 1 for certain. No ADC on this pin |
 | 38 | 31 | `LED_A` | Status LED | low | Not an RTC pin: the LED is off in deep sleep |
+| 47 | 24 | `CAN_TXD_MCU` | To the transceiver | high | Recessive. No pulse at power-up, R58 pulls it up. Problem 1 |
 | 43 / 44 | 37 / 36 | `PROG_TX` / `PROG_RX` | Console and programming, J4 | left alone | UART0 |
 
-- **Free**: 3 (strapping), 8, 16, 39 to 42, 45 and 46 (strapping), 47, 48.
+- **Free**: 3 (strapping), 6, 16, 39 to 42, 45 and 46 (strapping), 48.
 - **Do not use**: 35, 36 and 37, taken by the PSRAM of the N16R8. The board leaves them open, as well as 3, 45 and 46, whose
   default levels suit both normal start and serial programming.
 
 ## Rules for the firmware
 
-- **Waking up**: ACC, IGN, CAN RXD, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
+- **Waking up**: ACC, IGN, CAN_WAKE_N, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and
   of RI and WAKE# with the modem off.
-- **An EXT1 wake-up without a recorded pin** most likely comes from CAN (problem 5).
+- **Before deep sleep**, wait until `CAN_WAKE_N` is high, but not for ever: if the bus stays busy with the car off, sleep without this pin in the group,
+  with a timer to add it again.
+- **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again.
 - **USB**: at each reset, wake-ups from deep sleep included, the chip shows its own USB serial port to the navigation unit, until the firmware
   detaches it. It also pushes a little current towards the unit's 5 V through U5. So detach first, and read `VBUS_SENSE` only after.
   The unit could also use this port to restart the chip. An eFuse can turn it off for good, but it cannot be undone `[TBD]`.

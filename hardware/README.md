@@ -38,7 +38,7 @@ board: stop using it once routing starts in KiCad.
   It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture),
   `fabrication.py` (Gerbers, parts and positions for JLCPCB, in `hardware/fabrication/`, not in git),
   `check_placement.py` (every part on its pads and the right way round, against JLCPCB's own footprints).
-- The script reports parts that overlap, sit on a post, or are too tall for their zone.
+- The script reports parts that overlap, sit on a post or under a screw of the modem card, or are too tall for their zone.
 
 ### Routing review, 2026-12-29 (4-layer version)
 
@@ -58,7 +58,7 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 122 and 126 mm, the modem recovery USB pair 29 and 27 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 124 and 128 mm, the modem recovery USB pair 30 and 27 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
 a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
@@ -66,7 +66,7 @@ a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
 ## Cost
 
 JLCPCB quote read on 2026-12-30 with the files of the current board, nothing ordered. 5 boards, 2 of them assembled,
-Economic assembly, CA$. All 38 part types were available. **The modem card, hand-fitted parts, shipping and taxes are not included.**
+Economic assembly, CA$. All 38 part types were available. The board has changed since: 7 small parts added for the circuit corrections, three new types, all without the "extended" fee. **The modem card, hand-fitted parts, shipping and taxes are not included.**
 
 | | 4 layers, first quote | 2 layers, 2026-12-29 | Now |
 |---|---|---|---|
@@ -99,7 +99,7 @@ the others soldered by hand, the quote was CA$45.49.
 
 - **1.0 mm board**: like the original. Hirose specifies M67 and M68 for 1.6 mm (M68: ± 0.2).
 - **Modem power**: 2 A available on 3.3 V, cut by two P-MOSFETs in parallel, off at reset.
-- **Wake sources**: ACC, IGN, CAN and modem RI and WAKE#, all active low on RTC GPIOs.
+- **Wake sources**: ACC, IGN, CAN (through `CAN_WAKE_N`, which makes its pulses longer) and modem RI and WAKE#, all active low on RTC GPIOs.
   RI and WAKE# both pulse low for 120 ms on a message, once `AT+QCFG="risignaltype","physical"` is set.
 - **Modem supply during deep sleep**: the firmware must hold GPIO10 high, or the modem loses power.
 - **Modem signals**: direct, at 3.3 V, through 120 Ω. Before switching the modem off, the firmware must set
@@ -126,10 +126,11 @@ the others soldered by hand, the quote was CA$45.49.
 
 ## Before ordering
 
-- [ ] Seven circuit problems found while checking the ESP32 pins, above all CAN TXD on GPIO6 and C14 at power-up: decide on each ([esp32-pins.md](../docs/esp32-pins.md#problems-found-while-the-pcb-can-still-change))
+- [x] Circuit problems 1 to 5 found while checking the ESP32 pins: corrected, on paper and in simulation ([esp32-pins.md](../docs/esp32-pins.md#problems-found-while-the-pcb-can-still-change))
 - [x] M68 (`GT17HN-16DP-2H`): drawing, pad numbers, footprint
 - [x] M67: footprint from the Hirose drawing
 - [x] mini PCIe socket and SIM holder: footprints against the TE and Same Sky drawings
+- [ ] Circuit problems 6 (modem flow control) and 7 (12 V output for 2011-2012 cars): not corrected, decide ([esp32-pins.md](../docs/esp32-pins.md#problems-found-while-the-pcb-can-still-change))
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
 - [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
