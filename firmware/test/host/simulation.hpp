@@ -8,6 +8,7 @@
 #include "core/link.hpp"
 #include "core/tcu.hpp"
 
+#include <algorithm>
 #include <array>
 #include <deque>
 #include <memory>
@@ -98,12 +99,13 @@ private:
 // Holds the messages of `cmd` for the car's own client, and rings the doorbell.
 class Broker {
 public:
-    std::vector<std::string> results, states;
+    std::vector<std::string> results, states, alerts;
 
     void publish_command(std::string message) {
         waiting_.push_back(std::move(message));
         ring_ = true;
     }
+    bool rings() const { return ring_; }
     bool take_ring() { return std::exchange(ring_, false); }
     std::deque<std::string>& waiting() { return waiting_; }
 
@@ -153,14 +155,14 @@ public:
     }
 
     void run(Uptime duration) {
-        for (const Uptime end = now_ + duration; now_ < end;) step();
+        for (const Uptime end = now_ + duration; now_ < end;) step(end);
     }
 
     // False if it did not happen in time.
     bool run_until(auto condition, Uptime limit) {
         for (const Uptime end = now_ + limit; now_ < end;) {
             if (condition()) return true;
-            step();
+            step(end);
         }
         return condition();
     }
@@ -201,8 +203,10 @@ private:
         connected_since_.reset();
     }
 
-    void step() {
-        now_ += kStep;
+    void step(Uptime end) {
+        // Everybody sleeps: go faster, but never past the next event.
+        const bool quiet = asleep() && !car.awake() && !ignition && !bell_at_ && !broker.rings();
+        now_ = quiet ? std::max(now_ + kStep, std::min({now_ + 1s, end, wake_at_})) : now_ + kStep;
         for (const CanFrame& frame : car.run(now_)) {
             if (tcu_) tcu_->on_frame(frame, now_ - booted_);
         }
@@ -241,7 +245,7 @@ private:
         awake_for += kStep;
         if (tcu_->may_sleep(inputs)) {
             plan = tcu_->plan_sleep(inputs, doorbell_ready());
-            wake_at_ = now_ + plan->duration;
+            wake_at_ = plan->duration ? now_ + *plan->duration : Uptime::max();
             tcu_.reset();
             disconnect();
         }
@@ -256,7 +260,10 @@ private:
         // To the broker, then its acknowledgement.
         for (Message& message : on_their_way_) {
             if (now_ - message.sent_at == kOneWay) {
-                (message.topic == Topic::kResult ? broker.results : broker.states).push_back(message.text);
+                auto& received = message.topic == Topic::kResult  ? broker.results
+                                 : message.topic == Topic::kState ? broker.states
+                                                                  : broker.alerts;
+                received.push_back(message.text);
             }
         }
         while (!on_their_way_.empty() && now_ - on_their_way_.front().sent_at >= 2 * kOneWay) {

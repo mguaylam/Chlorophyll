@@ -2,13 +2,28 @@
 
 #include "core/command.hpp"
 
+#include <array>
+#include <cstdint>
 #include <optional>
 
 namespace chlorophyll {
 
 // Safety rules of docs/mqtt.md. They hold even if the server is wrong or compromised.
 
-inline constexpr int kMinBatteryMv = 12000;  // proposal, to be measured on the car
+// The 12 V battery at rest, from good to empty: about 50, 30 and 20 % of charge for lead-acid. No published
+// value says when a Leaf no longer starts: to be checked on the car.
+enum class Battery : std::uint8_t {
+    kGood,
+    kLow,      // the modem is cut between check-ins
+    kVeryLow,  // the owner is told, commands are refused
+    kEmpty,    // the TCU stops until the car is used
+};
+inline constexpr std::array kBatteryLimitsMv{12000, 11800, 11600};
+inline constexpr int kMinBatteryMv = kBatteryLimitsMv[1];
+
+// The voltage rises by itself once a load is gone: each level is only left 0.3 V above its limit.
+// A voltage that cannot be read counts as low, or keeps a worse level.
+Battery battery_level(std::optional<int> battery_mv, Battery previous);
 
 // A command may not be planned, nor stay valid, for longer. Otherwise it could wait in the queue forever.
 inline constexpr std::chrono::seconds kHorizon = 48h;

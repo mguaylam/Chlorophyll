@@ -29,7 +29,8 @@ constexpr CanFrame frame_of(Action action) {
         case Action::kClimateOn: return request(0x4E);
         case Action::kClimateOff: return request(0x56);
         case Action::kChargeStart: return request(0x66);
-        case Action::kRefresh: break;  // waking the car is enough
+        case Action::kRefresh: break;    // waking the car is enough
+        case Action::kConfigure: break;  // nothing to do with the car
     }
     std::unreachable();
 }
@@ -101,6 +102,7 @@ bool LeafCommand::shown_by(const Car& car) const {
         case Action::kClimateOff: return is_new(car.climate_seen()) && car.state().climate == false;
         case Action::kChargeStart: return is_new(car.charging_seen()) && car.state().charging == true;
         case Action::kRefresh: return car.battery_known();
+        case Action::kConfigure: return true;
     }
     std::unreachable();
 }

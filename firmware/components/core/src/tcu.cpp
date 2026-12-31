@@ -12,12 +12,17 @@ constexpr Uptime kStatePeriod = 1min;       // for values that move slowly
 constexpr Uptime kQuietConnected = 5s;      // for the broker to deliver the next command
 constexpr Uptime kQuietDisconnected = 90s;  // to try cellular, then Wi-Fi [TO MEASURE]
 constexpr Uptime kLongestAwake = 3min;      // car unused, whatever the network and the broker do
+constexpr Uptime kBatterySteady = 2s;       // a short dip is not an empty battery
 constexpr std::size_t kMaxResults = 24;
 
 }  // namespace
 
 Tcu::Tcu(Outside& outside, Memory& memory, std::string_view saved_queue)
-    : outside_(outside), memory_(memory), queue_(CommandQueue::from_json(saved_queue)) {
+    : outside_(outside),
+      memory_(memory),
+      queue_(CommandQueue::from_json(saved_queue)),
+      configuration_(std::exchange(memory.first_start, false)),
+      battery_seen_(memory.battery) {
     outside_.allow_transmit(false);
     for (const auto& finished : queue_.finished()) {
         if (!finished.result.empty()) results_.push_back({finished.result});
@@ -53,6 +58,11 @@ void Tcu::on_published(int number) {
         memory_.unsent_state.reset();
         return;
     }
+    if (warning_number_ == number) {
+        warning_number_.reset();
+        memory_.unsent_warning.reset();
+        return;
+    }
     const auto found = std::ranges::find(results_, std::optional(number), &Message::number);
     if (found == results_.end()) return;
     const bool last_word = std::ranges::contains(queue_.finished(), found->text, &CommandQueue::Finished::result);
@@ -70,7 +80,9 @@ void Tcu::poll(const Inputs& inputs) {
     }
     if (std::exchange(heard_broker_, false)) busy_at_ = inputs.now;
 
+    watch_battery(inputs);
     if (!running_) start_next(inputs);
+    configuration_.poll(inputs.now, inputs.configured, inputs.ignition, inputs.connected);
     if (running_) advance(inputs);
     watch_state(inputs);
 
@@ -98,6 +110,10 @@ void Tcu::start_next(const Inputs& inputs) {
     // Without a trace in flash, the command would run again at each restart.
     if (!save()) return finish(Status::kRejected, Reason::kStorageFailed, inputs.time);
     memory_.last_use = inputs.time;
+    if (command->action == Action::kConfigure) {
+        configuration_.request(inputs.now);
+        return finish(Status::kConfirmed, {}, inputs.time);
+    }
     outside_.allow_transmit(true);
     sent_reported_ = false;
     running_.emplace(command->action, inputs.now);
@@ -126,6 +142,19 @@ void Tcu::finish(Status status, std::optional<Reason> reason, std::optional<Wall
     add_result(queue_.started()->id, status, reason, time);
     queue_.finish_started(results_.back().text);
     save();
+}
+
+void Tcu::watch_battery(const Inputs& inputs) {
+    const Battery level = battery_level(inputs.battery_mv, memory_.battery);
+    if (std::exchange(battery_seen_, level) != level) battery_steady_since_ = inputs.now;
+    if (level == memory_.battery || inputs.now - battery_steady_since_ < kBatterySteady) return;
+
+    if (level > memory_.battery && level >= Battery::kVeryLow) {
+        const Alert alert = level == Battery::kEmpty ? Alert::kBatteryEmpty : Alert::kBatteryLow;
+        memory_.unsent_warning = {alert, inputs.battery_mv, inputs.time};
+        warning_number_.reset();
+    }
+    memory_.battery = level;
 }
 
 void Tcu::watch_state(const Inputs& inputs) {
@@ -163,7 +192,12 @@ void Tcu::publish_waiting(bool connected) {
     if (!connected) {
         for (Message& message : results_) message.number.reset();
         state_number_.reset();
+        warning_number_.reset();
         return;
+    }
+    if (const auto& warning = memory_.unsent_warning; warning && !warning_number_) {
+        warning_number_ = outside_.publish(Outside::Topic::kAlert,
+                                           alert_message(warning->alert, warning->battery_mv, warning->at));
     }
     for (Message& message : results_) {
         if (!message.number) message.number = outside_.publish(Outside::Topic::kResult, message.text);
@@ -177,13 +211,13 @@ void Tcu::publish_waiting(bool connected) {
 bool Tcu::save() { return saved_ = outside_.save_queue(queue_.to_json()); }
 
 bool Tcu::may_sleep(const Inputs& inputs) const {
-    if (running_ || inputs.ignition || car_.awake(inputs.now)) return false;
+    if (running_ || inputs.ignition || car_.awake(inputs.now) || configuration_open(inputs.now)) return false;
     const auto planned = queue_.next_planned();
     if (inputs.time && planned && *planned - kEarly <= *inputs.time) return false;  // no time for a nap
     if (inputs.now - used_at_ >= kLongestAwake) return true;
 
     if (inputs.connected) {
-        if (!results_.empty() || memory_.unsent_state) return false;
+        if (!results_.empty() || memory_.unsent_state || memory_.unsent_warning) return false;
         if (!inputs.time && inputs.now - connected_at_ < kClockPatience) return false;
     }
     return inputs.now - busy_at_ >= (inputs.connected ? kQuietConnected : kQuietDisconnected);
@@ -193,20 +227,17 @@ SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) {
     if (!saved_) save();  // a second chance: otherwise the last result is lost
 
     Parked parked{
-        .battery_mv = inputs.battery_mv,
+        .battery = memory_.battery,
         .doorbell_ready = doorbell_ready,
         .bell_allowed = bell_allowed_,
-        .was_saving = memory_.saving,
         .sleeps_without_time = memory_.sleeps_without_time,
     };
     if (inputs.time) {
         parked.unused_for = *inputs.time - memory_.last_use.value_or(*inputs.time);
         if (const auto planned = queue_.next_planned()) parked.planned_in = *planned - *inputs.time;
     }
-    const SleepPlan plan = chlorophyll::plan_sleep(parked);
-    memory_.saving = plan.saving;
     memory_.sleeps_without_time = inputs.time ? 0 : memory_.sleeps_without_time + 1;
-    return plan;
+    return chlorophyll::plan_sleep(parked);
 }
 
 }  // namespace chlorophyll

@@ -6,6 +6,7 @@
 #include "core/parking.hpp"
 #include "core/queue.hpp"
 #include "core/rules.hpp"
+#include "core/service.hpp"
 
 #include <optional>
 #include <string>
@@ -17,7 +18,7 @@ namespace chlorophyll {
 // What the TCU does to the outside. Written once for the board, once for the simulation.
 class Outside {
 public:
-    enum class Topic { kResult, kState };
+    enum class Topic { kResult, kState, kAlert };
 
     // Called only while connected. Returns a number to give back to Tcu::on_published() once the broker
     // has the message (QoS 1), or nothing if it cannot be taken now. The Tcu keeps the message until
@@ -48,11 +49,19 @@ struct Memory {
         WallTime at;
     };
 
+    struct Warning {
+        Alert alert;
+        std::optional<int> battery_mv;
+        std::optional<WallTime> at;
+    };
+
     RateLimiter commands;
     RateLimiter bells;
     std::optional<WallTime> last_use{};   // of the car, or of a command
     std::optional<State> unsent_state{};  // the latest one, until the broker has it
-    bool saving = false;
+    std::optional<Warning> unsent_warning{};
+    Battery battery = Battery::kGood;
+    bool first_start = true;
     int sleeps_without_time = 0;
 };
 
@@ -65,7 +74,8 @@ public:
         std::optional<WallTime> time;   // empty until the network gave it
         std::optional<int> battery_mv;  // empty if it cannot be read
         bool ignition;
-        bool connected;  // to the broker
+        bool connected;          // to the broker
+        bool configured = true;  // the settings of the broker are known
     };
 
     Tcu(Outside& outside, Memory& memory, std::string_view saved_queue);
@@ -88,6 +98,9 @@ public:
     // Nothing left to do, and the broker had time to hand over what it kept. Or awake for too long.
     bool may_sleep(const Inputs& inputs) const;
 
+    // The owner may change the settings now.
+    bool configuration_open(Uptime now) const { return configuration_.is_open(now); }
+
     // Last call before deep sleep, once may_sleep() is true.
     SleepPlan plan_sleep(const Inputs& inputs, bool doorbell_ready);
 
@@ -100,6 +113,7 @@ private:
     void start_next(const Inputs& inputs);
     void advance(const Inputs& inputs);
     void finish(Status status, std::optional<Reason> reason, std::optional<WallTime> time);
+    void watch_battery(const Inputs& inputs);
     void watch_state(const Inputs& inputs);
     void publish_waiting(bool connected);
     void add_result(std::string_view id, Status status, std::optional<Reason> reason, std::optional<WallTime> time);
@@ -116,6 +130,11 @@ private:
 
     std::vector<Message> results_;  // not known to the broker yet, oldest first
     std::optional<int> state_number_;
+    std::optional<int> warning_number_;
+
+    ConfigurationWindow configuration_;
+    Uptime battery_steady_since_{};
+    Battery battery_seen_;
 
     CarState reported_;
     std::optional<Uptime> reported_at_;

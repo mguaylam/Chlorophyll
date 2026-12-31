@@ -84,3 +84,31 @@ TEST_CASE("a refused command does not use the allowance") {
     for (int i = 0; i < 20; ++i) judge(kHeat, low, limiter);
     CHECK(judge(kHeat, kGood, limiter).ruling == Ruling::kRun);
 }
+
+TEST_CASE("levels of the 12 V battery") {
+    const auto level = [](int mv, Battery previous) { return battery_level(mv, previous); };
+    CHECK(level(12000, Battery::kGood) == Battery::kGood);
+    CHECK(level(11999, Battery::kGood) == Battery::kLow);
+    CHECK(level(11800, Battery::kGood) == Battery::kLow);
+    CHECK(level(11799, Battery::kGood) == Battery::kVeryLow);
+    CHECK(level(11600, Battery::kGood) == Battery::kVeryLow);
+    CHECK(level(11599, Battery::kGood) == Battery::kEmpty);
+
+    // Each level is left 0.3 V above its limit.
+    CHECK(level(11899, Battery::kEmpty) == Battery::kEmpty);
+    CHECK(level(11900, Battery::kEmpty) == Battery::kVeryLow);
+    CHECK(level(12099, Battery::kVeryLow) == Battery::kVeryLow);
+    CHECK(level(12100, Battery::kVeryLow) == Battery::kLow);
+    CHECK(level(12299, Battery::kLow) == Battery::kLow);
+    CHECK(level(12300, Battery::kLow) == Battery::kGood);
+    CHECK(level(13800, Battery::kEmpty) == Battery::kGood);  // the car charges it
+
+    CHECK(battery_level({}, Battery::kGood) == Battery::kLow);
+    CHECK(battery_level({}, Battery::kEmpty) == Battery::kEmpty);
+}
+
+TEST_CASE("opening the configuration is allowed with the car on") {
+    Conditions driving = kGood;
+    driving.car_on = true;
+    CHECK(judge_once({Action::kConfigure, kHeat.expires_at}, driving).ruling == Ruling::kRun);
+}

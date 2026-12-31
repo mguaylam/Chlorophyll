@@ -133,7 +133,7 @@ TEST_CASE_FIXTURE(ParkedCar, "a car that does not react is reported as such") {
 }
 
 TEST_CASE_FIXTURE(ParkedCar, "refused without touching the car") {
-    SUBCASE("low 12 V battery") { battery_mv = 11800; }
+    SUBCASE("low 12 V battery") { battery_mv = 11799; }
     SUBCASE("car on") { set_ignition(true), run(30s); }
     broker.publish_command(command("climate_on", 2h));
     REQUIRE(answered(2, 70min));
@@ -249,7 +249,7 @@ TEST_CASE_FIXTURE(ParkedCar, "refused commands do not keep the TCU awake") {
         broker.publish_command(command("climate_on"));
         run(4s);
     }
-    CHECK(awake_for <= 6 * 3min);  // the modem is cut: one check-in an hour
+    CHECK(awake_for <= 6 * 3min);  // the modem is cut, and the TCU sleeps until the car is used
     CHECK(car.frames_received == 0);
 }
 
@@ -273,4 +273,33 @@ TEST_CASE_FIXTURE(ParkedCar, "a flash that stops working: nothing is acknowledge
     flash_works = true;
     REQUIRE(answered(3, 16min));
     CHECK(broker.statuses().back() == "confirmed");
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "a car stored all winter: the owner is told, then the TCU leaves the battery alone") {
+    run(24h * 20);  // still watched after 20 days, every 6 h
+    CHECK(broker.alerts.empty());
+    const int before = wake_ups;
+    run(24h);
+    CHECK(wake_ups - before == 4);
+
+    battery_mv = 11750;
+    run(24h);
+    REQUIRE(broker.alerts.size() == 1);
+    CHECK(broker.alerts[0].contains("battery_12v_low"));
+
+    battery_mv = 11550;
+    run(24h * 2);
+    REQUIRE(broker.alerts.size() == 2);
+    CHECK(broker.alerts[1].contains("battery_12v_empty"));
+    const int stopped = wake_ups;
+    run(24h * 5);
+    CHECK(wake_ups == stopped);
+    CHECK(car.frames_received == 0);
+
+    set_ignition(true);  // the owner is back, the car charges the battery
+    battery_mv = 14000;
+    run(1min);
+    set_ignition(false);
+    settle();
+    CHECK(plan->bell_on);
 }

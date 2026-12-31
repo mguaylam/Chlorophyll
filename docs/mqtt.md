@@ -52,8 +52,13 @@ The ESP32's own client can also go through a known Wi-Fi network, at home for ex
 
 - **Cellular first.** Wi-Fi is turned on after 45 s without cellular, and left once cellular has been steady for 2 min. A connection that comes and goes counts as not working.
 - **The doorbell is in the modem.** With Wi-Fi only, a parked car answers at its check-ins, about every 30 min, not at once.
-- **Updates and configuration use Wi-Fi only**, never cellular. There is no button on the board: switching the ignition on three
-  times within 10 s opens a configuration access point `[PROPOSAL]`.
+- **Updates and configuration use Wi-Fi only**, never cellular. There is no button on the board, so the configuration opens by itself, for 10 min:
+  - **not configured yet**: at the first start, and each time the car is on;
+  - **on request**: `configure` command, for example a button in an app;
+  - **car on and no network for 10 min**: the settings may be wrong.
+
+  It is a Wi-Fi access point with a password of its own for each TCU, and a web page: any phone will do, without an app. It is never open all
+  the time: listening takes roughly 30 mA from the 12 V battery `[ESTIMATE]`, against about 2.5 mA for a sleeping TCU.
 
 ### Alternatives
 
@@ -92,6 +97,7 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 | `climate_on` / `climate_off` | Remote climate |
 | `charge_start` | Start charging |
 | `refresh` | Wake the car and read fresh values |
+| `configure` | Open the configuration for 10 min. Never touches the car |
 
 - These are **intentions, never CAN frames**. There is no raw CAN topic.
 - `expires_at` is required. An expired command is refused, so an old request cannot
@@ -122,8 +128,8 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 |---|---|
 | `bad_message`, `unknown_action`, `unsupported_version` | The command could not be read. A missing or wrong `expires_at` is a `bad_message` |
 | `clock_not_set` | The TCU does not know the time yet, so it cannot tell whether the command expired |
-| `battery_12v_low` | Below 12.0 V (proposal), or the voltage could not be read |
-| `car_on` | Climate and charge requests are refused while the ignition is on. `refresh` works |
+| `battery_12v_low` | Below 11.8 V, or the voltage could not be read |
+| `car_on` | Climate and charge requests are refused while the ignition is on. `refresh` and `configure` work |
 | `too_many_commands` | More than 6 in a row, then one every 30 min (proposal) |
 | `too_far_ahead` | `expires_at` is more than 48 h ahead (proposal). Such commands could hold the queue forever |
 | `storage_failed` | The TCU cannot write to its flash, so it could not avoid running the command twice |
@@ -165,7 +171,8 @@ look like a failure.
 ```
 
 `charge_finished`, `charge_interrupted`, `not_plugged_in` (the reminder of the original
-TCU) or `battery_12v_low`.
+TCU), `battery_12v_low` (below 11.8 V) or `battery_12v_empty` (below 11.6 V: last message before the TCU stops). The last two carry
+`battery_12v` in volts, and are sent once each time the level is reached.
 
 ### `location`
 

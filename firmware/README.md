@@ -27,6 +27,7 @@ ctest --test-dir firmware/build/host --output-on-failure
 ```
 
 GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`).
+`firmware/test/run_all.sh` runs the same checks on this computer, in the container.
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
 
@@ -47,10 +48,11 @@ firmware/
 │       ├── link          # cellular or Wi-Fi
 │       ├── parking       # what stays on during deep sleep, and the next check-in
 │       ├── tcu           # ties the parts together, one command at a time
-│       └── service       # when to update, how to open the configuration
+│       └── service       # when to update, when the configuration is open
 ├── test/
 │   ├── host/             # tests on the computer, simulation.hpp: car, modem, Wi-Fi and broker
-│   └── boot_in_qemu.py   # start in the emulator
+│   ├── boot_in_qemu.py   # start in the emulator
+│   └── run_all.sh        # everything GitHub Actions checks, on this computer
 ├── partitions.csv        # two slots of 4 MB, to return to the previous version after a bad update
 ├── sdkconfig.defaults    # every setting that differs from ESP-IDF's, with the reason
 └── idf.sh                # idf.py in the container
@@ -68,6 +70,7 @@ The tests check, among others:
 - the 12 V cut at any moment of a command, every 70 ms: it runs at most once, and its end always reaches the broker;
 - an old command after two hours without network: `expired`, the heater stays off;
 - a lost bell, no cellular, a planned command without network, a car that does not answer, a flash that fails;
+- a car stored all winter: watched, then left alone before the 12 V battery is empty;
 - a flood of commands or rings, or a connection that comes and goes: the TCU still sleeps.
 
 The simulated car does what the docs say. What they mark as unknown, such as the frame that wakes a 2015 car, stays to be tested on the car.
