@@ -40,7 +40,10 @@ ANTS = (-6.65, 6.1)                                        # main and GNSS
 for x in ANTS: CARD += [(x - 1.3, 47.6, Z, x + 1.3, 50.2, Z + .35, CREAM), (x - 1.5, 47.3, Z, x - 1.1, 50.5, Z + .2, GOLD), (x + 1.1, 47.3, Z, x + 1.5, 50.5, Z + .2, GOLD)]
 # rings: x y z of the centre, outer radius, inner radius, length, axis, colour
 CARD_RINGS = [(x, 48.9, Z + .8, 1, .8, 1, "z", GOLD) for x in ANTS] + [(x, 48.9, Z + .6, .25, 0, .8, "z", GOLD) for x in ANTS]
-CARD_RINGS += [(x, 48.05, 1.55, 1.9, 1.1, 3.1, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .7, 1.9, .6, 1.3, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .3, .7, 0, .5, "z", METAL) for x in (-12.1, 12.1)]
+# one per hole, from under the board: M2 x 8 screw, spacer of 3.15 mm, card, hexagonal nut
+CARD_SCREWS = [r for x in (-12.1, 12.1) for r in ((x, 48.05, -1.8, 1.9, 0, 1.6, "z", SILVER), (x, 48.05, 1.57, 1.9, 1.1, 3.14, "z", SILVER), (x, 48.05, Z + .8, 2.31, 1, 1.6, "z", SILVER, 6))]
+CARD_SCREWS += [(x, 48.05, -.9 + .2 * k, .98 if k % 2 else .85, 0, .2, "z", SILVER) for x in (-12.1, 12.1) for k in range(40)]
+SLOTS = [(x - a, y - b, z - .02, x + a, y + b, z + .3, BLACK) for x, y, z in ((-12.1, 48.05, -2.6), (12.1, 48.05, -2.6)) for a, b in ((1.1, .2), (.2, 1.1))]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
 
 # ESP32-S3-WROOM-1U, from figures 10-2 and 10-3 of the Espressif datasheet v1.8; KiCad has no model of it. The footprint is the one of the WROOM-1.
@@ -56,8 +59,10 @@ M113 = [(-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2
         (-4.8, -5, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -3, 0, 4.8, 1, 8.65, HOUSING), (-2.4, -13.6, 10, -1.6, -5, 11.2, HOUSING), (1.6, -13.6, 10, 2.4, -5, 11.2, HOUSING),
         (-5.4, -9.075, 0, -4.8, -4.075, 4, HOUSING), (4.8, -9.075, 0, 5.4, -4.075, 4, HOUSING)]
 M113_RINGS = [(x, -6.575, 2, 2.5, 1.25, 4, "z", HOUSING) for x in (-6.6, 6.6)] + [(0, -8.5, 4.7, 2.7, 2.3, 7, "y", METAL), (0, -7, 4.7, 2.3, .5, 4, "y", (.8, .78, .7)), (0, -8.2, 4.7, .5, 0, 7, "y", GOLD)]
-# its two M3 x 6 screws, from under the 1.0 mm board
-M113_SCREWS = [r for x in (-6.6, 6.6) for r in ((x, -6.575, -2, 2.75, 0, 2, "z", SILVER), (x, -6.575, 2, 1.5, 0, 6, "z", SILVER))]
+# its two tapping screws ST2.9 x 6.5, from under the 1.0 mm board
+M113_SCREWS = [(x, -6.575, -2.2, 2.8, 0, 2.4, "z", SILVER) for x in (-6.6, 6.6)]
+M113_SCREWS += [(x, -6.575, -.75 + .5 * k, min(1.45 if k % 2 else 1.1, .35 + .3 * (12 - k)), 0, .5, "z", SILVER) for x in (-6.6, 6.6) for k in range(13)]
+M113_SLOTS = [(x - a, -6.575 - b, -3.42, x + a, -6.575 + b, -3.1, BLACK) for x in (-6.6, 6.6) for a, b in ((1.6, .3), (.3, 1.6))]
 
 
 def wrl(path, boxes, rings=()):
@@ -65,9 +70,8 @@ def wrl(path, boxes, rings=()):
     for a, b, c, d, e, f, col in boxes:
         s = [v / 2.54 for v in (d - a, e - b, f - c)]; t = [v / 5.08 for v in (a + d, b + e, c + f)]; rgb = "%g %g %g" % col
         out += f"Transform {{ translation {t[0]:.4f} {t[1]:.4f} {t[2]:.4f} children Shape {{ appearance Appearance {{ material Material {{ diffuseColor {rgb} specularColor .3 .3 .3 shininess .4 }} }} geometry Box {{ size {s[0]:.4f} {s[1]:.4f} {s[2]:.4f} }} }} }}\n"
-    n = 40
-    for x, y, z, ro, ri, h, axis, col in rings:            # KiCad ignores VRML cylinders: draw the facets
-        pts = []
+    for x, y, z, ro, ri, h, axis, col, *sides in rings:    # KiCad ignores VRML cylinders: draw the facets
+        pts = []; n = sides[0] if sides else 40
         for r, e in ((ro, -h / 2), (ro, h / 2), (ri, h / 2), (ri, -h / 2)):
             for i in range(n):
                 u, v = r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)
@@ -118,7 +122,7 @@ def main():
         if m67.exists(): blacken(m67, f"{t}/m67.stp")
         if card.exists(): recolour(card, f"{t}/quectel.stp")
         if real: paint(te, f"{t}/socket.stp", BLACK)
-        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/esp.wrl", ESP, ESP_RINGS); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", SLOTS if card.exists() else CARD + SLOTS, CARD_SCREWS if card.exists() else CARD_RINGS + CARD_SCREWS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/esp.wrl", ESP, ESP_RINGS); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", M113_SLOTS, M113_SCREWS)
         use = {"U3": (f"{t}/esp.wrl", (0, 0, 0), (0, 0, 0)), "J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
                "F1": (fuse, (-90, 0, 0), (0, 0, 0)) if fuse.exists() else (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
                "J1": (f"{t}/m67.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
