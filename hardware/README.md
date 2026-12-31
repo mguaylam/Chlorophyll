@@ -30,8 +30,9 @@ board: stop using it once routing starts in KiCad.
 - **Stack-up**: 1.0 mm, 2 layers `[PROPOSAL]`. Ground fills both sides, joined by a 5 mm grid of vias.
 - **Case posts**: no part and no copper within 4.6 mm of the six large holes.
 - **Height limits**, from caliper readings and a 3D scan of the case ([tcu-board.md](../docs/tcu-board.md#case)): nothing under the two
-  rails of the SIM door nor under the brass inserts of the right wall, 2 mm for X 22 to 50, 3 mm for X 50 to 70. Under the modem card:
-  1.2 mm. Every part has at least 2 mm to spare under the scanned cover, with 0.8 mm of tolerance on its position.
+  rails of the SIM door nor under the brass inserts of the right wall, 2 mm for X 22 to 50, 3 mm for X 50 to 70. Beside and below the SIM
+  holder (X 22 to 55, Y 44 to 65): no part at all, only flat test pads, since fingers and tools reach it through the open SIM door. Under the modem card:
+  1.2 mm. Every part has at least 2.8 mm to spare under the scanned cover, with 0.8 mm of tolerance on its position.
 - **ESP32-S3**: the pads take two modules. **WROOM-1U-N16R8** is the first choice: 6 mm shorter, no built-in antenna, so a small 2.4 GHz
   antenna goes on its socket and is glued in the case. **WROOM-1-N16R8** (built-in antenna) also fits, about 2.5 mm from the inserts. For
   it, the board is cut away under the antenna and beside it (X 136.3 to the edge, Y 33 to 59.5), and no track passes within
@@ -61,7 +62,7 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 116 and 124 mm, the modem recovery USB pair 29 and 27 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 121 and 122 mm, the modem recovery USB pair 29 and 27 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
 a full ground plane, and the 9.6 mm antenna track is not matched to 50 Ω.
@@ -148,7 +149,7 @@ the others soldered by hand, the quote was CA$45.49.
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
 - [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
-- [x] Free height on the SIM side of the case, X 22 to 70: D11, C36 and Q5 were under a rail of the SIM door, moved
+- [x] Free height on the SIM side of the case, X 22 to 70: D11, C36 and Q5 were under a rail of the SIM door, moved. The other small parts of that area moved too, to the right
 - [x] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch): checked by the owner
 - [x] Wi-Fi antenna for the ESP32-S3-WROOM-1U: its socket takes U.FL, MHF I and AMC plugs (Espressif datasheet v1.8, section 10.2). Not W.FL, MHF III or MHF 4, which are smaller
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes

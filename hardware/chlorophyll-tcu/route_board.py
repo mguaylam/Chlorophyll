@@ -85,6 +85,7 @@ def main():
     # ground of D11: left to the router, its via can end up in a pocket between the SIM lines
     for a, c in (((57.4, 29.6), (57.4, 30.2)), ((57.4, 30.2), (58.0, 30.8)), ((58.0, 30.8), (58.6, 30.8))): track(*a, *c, .2, F, "GND")
     via(58.6, 30.8, "GND")
+    track(112.0, 43.6, 105.5, 43.6, 1.0, B, "GND")         # ground of C7 to the ground plane under the converter: signals could cut it off
     for x in (91.4, 92.6):                                 # under the exposed pad of the buck converter
         for y in (47.8, 49.0, 50.2): via(x, y, "GND")
     for net, a, pitch in STITCH:

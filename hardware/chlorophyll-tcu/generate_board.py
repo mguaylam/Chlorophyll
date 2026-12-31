@@ -44,8 +44,8 @@ PLACE = {
     "U4": (62.0, 46.8, 0), "C19": (57.2, 47.4, 90), "R40": (62.0, 42.9, 0),
     "R18": (66.4, 53.6, 90), "JP1": (68.5, 53.6, 90),
     # ACC and IGN
-    "R19": (52.6, 63.8, 90), "R20": (50.8, 63.8, 90), "C21": (49.0, 63.8, 90), "Q4": (50.6, 60.2, 90), "R21": (47.0, 60.2, 90),
-    "R22": (52.6, 56.0, 90), "R23": (50.8, 56.0, 90), "C22": (49.0, 56.0, 90), "Q5": (57.2, 52.4, 90), "R24": (47.0, 52.4, 90),
+    "R19": (60.8, 39.6, 90), "R20": (62.8, 39.6, 90), "C21": (64.8, 39.6, 90), "Q4": (57.4, 39.6, 90), "R21": (66.8, 39.6, 90),
+    "R22": (60.8, 35.4, 90), "R23": (62.8, 35.4, 90), "C22": (64.8, 35.4, 90), "Q5": (57.4, 35.4, 90), "R24": (66.8, 35.4, 90),
     # navi USB
     "U5": (12.4, 66.4, 90), "R25": (15.6, 66.0, 90), "R26": (17.4, 66.0, 90), "R27": (19.2, 66.0, 90), "R28": (21.0, 66.0, 90), "R29": (28.9, 80.0, 90),
     # controller: WROOM-1U (external antenna) or WROOM-1 (its end stays 2.5 mm short of the brass inserts of the case); C16 and C15 beside the supply pin
@@ -76,7 +76,7 @@ HEIGHT = {"D_SMB": 2.6, "D_SOD-123": 1.35, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 
           "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
 # name, x1, y1, x2, y2, highest part allowed (caliper readings and 3D scan of the case, 2026-12-31; modem drawing)
 LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2),
-          ("left rail of the SIM door", 26.6, 14, 30.6, 52.0, 0), ("right rail of the SIM door", 48.5, 14, 53.8, 52.0, 0), ("upper brass insert", 143.5, 16, 150, 28, 0.4), ("lower brass insert", 143.5, 48, 150, 61, 0.4)]
+          ("left rail of the SIM door", 26.6, 14, 30.6, 52.0, 0), ("right rail of the SIM door", 48.5, 14, 53.8, 52.0, 0), ("beside and below the SIM holder, kept free", 22, 44, 55, 65, 0), ("upper brass insert", 143.5, 16, 150, 28, 0.4), ("lower brass insert", 143.5, 48, 150, 61, 0.4)]
 
 mm = pcbnew.FromMM
 P = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
