@@ -46,6 +46,15 @@ Expected delay: 1 to 4 s to reach the modem, then 3 to 7 s for the ESP32 to conn
 Both are estimates `[TO MEASURE]`. A connection that died without notice is only seen after up
 to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget).
 
+### Without cellular: Wi-Fi
+
+The ESP32's own client can also go through a known Wi-Fi network, at home for example. Same broker, same topics: the sender sees no difference.
+
+- **Cellular first.** Wi-Fi is turned on after 45 s without cellular, and left once cellular has been steady for 2 min. A connection that comes and goes counts as not working.
+- **The doorbell is in the modem.** With Wi-Fi only, a parked car answers at its check-ins, about every 30 min, not at once.
+- **Updates and configuration use Wi-Fi only**, never cellular. There is no button on the board: switching the ignition on three
+  times within 10 s opens a configuration access point `[PROPOSAL]`.
+
 ### Alternatives
 
 | Option | Why it is not the first choice |
@@ -92,8 +101,9 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
   sets its own wake-up for that time, so it works even without network at that moment.
   Repeating timers belong to the client, which sends each command in advance.
 - `v` may be left out of a command: it then means 1.
+- A command takes 512 bytes at most, and `id` is a text of 64 bytes at most.
 - `id` (optional) is copied into `result`, to match the two. Receiving a command twice (QoS 1
-  allows it) is harmless: asking for heating twice is the same as once.
+  allows it) is harmless: the TCU remembers the last ones, and asking for heating twice is the same as once.
 - The TCU **stores the command before acknowledging it** to the broker, so that a crash cannot lose it.
 - Commands run in the order received. Publish them all with QoS 1 from the same client.
 - There is no `charge_stop`: the factory TCU has no such request
@@ -106,6 +116,20 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 ```
 
 `received` → `sent` → `confirmed`, or `failed`, `expired`, `rejected` with a `reason`.
+
+| `reason` | Meaning |
+|---|---|
+| `bad_message`, `unknown_action`, `unsupported_version` | The command could not be read. A missing or wrong `expires_at` is a `bad_message` |
+| `clock_not_set` | The TCU does not know the time yet, so it cannot tell whether the command expired |
+| `battery_12v_low` | Below 12.0 V (proposal), or the voltage could not be read |
+| `car_on` | Climate and charge requests are refused while the ignition is on. `refresh` works |
+| `too_many_commands` | More than 6 in a row, then one every 30 min (proposal) |
+| `too_far_ahead` | `expires_at` is more than 48 h ahead (proposal). Such commands could hold the queue forever |
+| `queue_full` | 8 commands are already waiting, or 5 planned ones |
+| `interrupted` | The TCU restarted while running it. It is not run again |
+| `no_answer`, `car_asleep` | The car did not wake up, or went to sleep twice before the end |
+| `not_confirmed` | Sent, but the car did not show the change within 30 s `[TO MEASURE]` |
+
 `confirmed` means that **the car itself** shows the expected change on the CAN bus,
 not only that the command was sent.
 
@@ -174,8 +198,8 @@ They hold even if the server is wrong or compromised:
 
 1. Follow the bus rules of [leaf-2015.md](leaf-2015.md): never transmit on a sleeping
    bus except to run a command, and stop when the car asks for sleep.
-2. Limit how often commands and wake-ups can happen.
-3. Refuse commands when the 12 V battery is too low (threshold `[TBD]`).
+2. Limit how often commands and wake-ups can happen. A doorbell that rings too often is ignored until the next check-in.
+3. Refuse commands when the 12 V battery is too low (12.0 V, proposal).
 4. Accept only the actions listed above.
 5. Firmware updates must be signed, and keys stored encrypted.
 
