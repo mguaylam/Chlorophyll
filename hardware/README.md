@@ -132,7 +132,7 @@ the others soldered by hand, the quote was CA$45.49.
   The original is held by two soldered metal tabs, three holes each, about 11 mm apart
   `[estimate: photo]`; this one is held by **two M3 × 6 screws from under the board** (Hirose catalogue,
   page 53). Its three pins must not carry the pull of the car cable: never leave the screws out.
-- **Wi-Fi antenna, not in `bom.csv`**: 2.4 GHz, adhesive, with a short cable, for the WROOM-1U. Not needed with the WROOM-1.
+- **Wi-Fi antenna, not in `bom.csv`**: 2.4 GHz, 50 Ω, adhesive, with a short cable and a **U.FL (MHF I) plug**, for the WROOM-1U. Not needed with the WROOM-1.
 - **Screws and spacers, not in `bom.csv`**: 2 M3 × 6 screws for M113; 2 M2 screws, nuts and spacers of about
   3.1 mm for the modem card.
 - **CAN transceiver**: the TCAN3414 is not in JLCPCB's basic parts: about CA$4.44 more per order, plus the dearer chip
@@ -150,7 +150,7 @@ the others soldered by hand, the quote was CA$45.49.
 - [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
 - [x] Free height on the SIM side of the case, X 22 to 70: D11, C36 and Q5 were under a rail of the SIM door, moved
 - [x] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch): checked by the owner
-- [ ] Wi-Fi antenna for the ESP32-S3-WROOM-1U: check the type of its socket in the Espressif datasheet before buying
+- [x] Wi-Fi antenna for the ESP32-S3-WROOM-1U: its socket takes U.FL, MHF I and AMC plugs (Espressif datasheet v1.8, section 10.2). Not W.FL, MHF III or MHF 4, which are smaller
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes
 - [x] Modem supply: C38, 470 µF low ESR, as Quectel asks. Computed phase margin of the 3.3 V supply: about 80° or more, with or without the modem; real check on the bench
 - [x] Every factory part against JLCPCB's own footprints (`check_placement.py`): C38 was backwards, U.FL J6 a quarter turn off, SIM holder J5 0.35 mm off. All three corrected

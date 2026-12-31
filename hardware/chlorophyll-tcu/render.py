@@ -43,6 +43,13 @@ CARD_RINGS = [(x, 48.9, Z + .8, 1, .8, 1, "z", GOLD) for x in ANTS] + [(x, 48.9,
 CARD_RINGS += [(x, 48.05, 1.55, 1.9, 1.1, 3.1, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .7, 1.9, .6, 1.3, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .3, .7, 0, .5, "z", METAL) for x in (-12.1, 12.1)]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
 
+# ESP32-S3-WROOM-1U, from figures 10-2 and 10-3 of the Espressif datasheet v1.8; KiCad has no model of it. The footprint is the one of the WROOM-1.
+ESP = [(-9, -12.75, 0, 9, 6.45, .8, BLACK), (-7.73, -11.65, .8, 3.02, 5.85, 3.2, SILVER), (3.02, -11.65, .8, 7.92, 1.45, 3.2, SILVER)]
+ESP += [(s * 9 - .45, 5.26 - 1.27 * i - .45, -.01, s * 9 + .02 * s + (.45 if s < 0 else 0), 5.26 - 1.27 * i + .45, .82, GOLD) for s in (-1, 1) for i in range(14)]
+ESP += [(-6.985 + 1.27 * i - .45, -12.77, -.01, -6.985 + 1.27 * i + .45, -12.3, .82, GOLD) for i in range(12)]
+ESP += [(4.7, 2.69, .8, 7.3, 5.29, 1.15, CREAM), (5.1, 2.49, .8, 6.9, 5.49, 1.0, GOLD), (4.45, 3.69, .8, 7.55, 4.29, 1.0, GOLD)]      # its antenna socket
+ESP_RINGS = [(6, 3.99, 1.6, 1, .8, .9, "z", GOLD), (6, 3.99, 1.4, .25, 0, 1, "z", GOLD), (-6.9, -10.9, 3.2, .25, 0, .02, "z", BLACK)]
+
 HOUSING = (.62, .62, .64)
 # M113, from the Hirose drawing (GT16 catalogue, page 53): hollow housing, two screw ears, coaxial contact. Inside details are approximate.
 M113 = [(-4.8, -14.1, 0, -3.8, -3, 12.2, HOUSING), (3.8, -14.1, 0, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 11.2, 4.8, -3, 12.2, HOUSING), (-4.8, -14.1, 0, 4.8, -3, 1, HOUSING),
@@ -111,8 +118,8 @@ def main():
         if m67.exists(): blacken(m67, f"{t}/m67.stp")
         if card.exists(): recolour(card, f"{t}/quectel.stp")
         if real: paint(te, f"{t}/socket.stp", BLACK)
-        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
-        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/esp.wrl", ESP, ESP_RINGS); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
+        use = {"U3": (f"{t}/esp.wrl", (0, 0, 0), (0, 0, 0)), "J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
                "F1": (fuse, (-90, 0, 0), (0, 0, 0)) if fuse.exists() else (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
                "J1": (f"{t}/m67.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():
