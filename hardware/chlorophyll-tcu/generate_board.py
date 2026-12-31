@@ -50,7 +50,7 @@ PLACE = {
     "U5": (12.4, 66.4, 90), "R25": (15.6, 66.0, 90), "R26": (17.4, 66.0, 90), "R27": (19.2, 66.0, 90), "R28": (21.0, 66.0, 90), "R29": (28.9, 80.0, 90),
     # controller: WROOM-1U (external antenna) or WROOM-1 (its end stays 2.5 mm short of the brass inserts of the case); C16 and C15 beside the supply pin
     "U3": (129.2, 46.6, 270), "C15": (131.4, 34.4, 90), "C16": (133.5, 34.8, 90), "R12": (119.4, 58.4, 90), "C17": (129.6, 34.8, 90), "R13": (121.6, 58.4, 90),
-    "J4": (117.0, 63.4, 90), "R14": (126.6, 58.4, 0), "D4": (129.8, 58.4, 0),
+    "J4": (117.0, 63.4, 90), "J9": (111.4, 72.0, 90), "R14": (126.6, 58.4, 0), "D4": (129.8, 58.4, 0),
     # modem signals
     "R41": (67.6, 11.6, 0), "R32": (67.6, 13.6, 0), "R34": (67.6, 15.6, 0), "R35": (67.6, 17.6, 0), "R33": (67.6, 23.0, 0),
     "R54": (67.6, 19.6, 0), "R59": (67.6, 21.3, 0), "R60": (67.6, 24.7, 0),
@@ -73,7 +73,7 @@ PLACE = {
 HEIGHT = {"D_SMB": 2.6, "D_SOD-123": 1.35, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
           "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "CP_EIA-7343-31_Kemet-D": 3.0, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
-          "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
+          "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "PinHeader_1x07_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
 # name, x1, y1, x2, y2, highest part allowed (caliper readings and 3D scan of the case, 2026-12-31; modem drawing)
 LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2),
           ("left rail of the SIM door", 26.6, 14, 30.6, 52.0, 0), ("right rail of the SIM door", 48.5, 14, 53.8, 52.0, 0), ("beside and below the SIM holder, kept free", 22, 44, 55, 65, 0), ("upper brass insert", 143.5, 16, 150, 28, 0.4), ("lower brass insert", 143.5, 48, 150, 61, 0.4)]
@@ -200,6 +200,7 @@ def main():
         text((x1 + x2) / 2, y2 - 1.2, t, pcbnew.Cmts_User, 1)
     logo(b, 9, 7.5, 52)
     text(19, 4, "TCU rev A - DRAFT", pcbnew.F_SilkS)
+    for i, t in enumerate(("3V3", "GND", "39", "40", "41", "42", "6")): text(PLACE["J9"][0] + 2.54 * i, PLACE["J9"][1] - 2.5, t, pcbnew.F_SilkS, .8)      # GPIO numbers of J9
     pcbnew.SaveBoard(str(out), b)
     pro = HERE / f"{PROJ}.kicad_pro"; j = json.loads(pro.read_text())      # rules: within JLCPCB's standard 2-layer process
     d = j.setdefault("board", {}).setdefault("design_settings", {})
