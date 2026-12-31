@@ -36,6 +36,7 @@ enum class Reason : std::uint8_t {
     kTooFarAhead,
     kTooManyCommands,
     kQueueFull,
+    kStorageFailed,
     kInterrupted,   // the TCU restarted while it was running
     kNoAnswer,      // the car did not wake up
     kCarAsleep,     // the car went to sleep before the end

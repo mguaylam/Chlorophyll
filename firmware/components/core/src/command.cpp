@@ -45,6 +45,7 @@ std::string_view to_string(Reason reason) {
         case Reason::kTooFarAhead: return "too_far_ahead";
         case Reason::kTooManyCommands: return "too_many_commands";
         case Reason::kQueueFull: return "queue_full";
+        case Reason::kStorageFailed: return "storage_failed";
         case Reason::kInterrupted: return "interrupted";
         case Reason::kNoAnswer: return "no_answer";
         case Reason::kCarAsleep: return "car_asleep";
@@ -65,7 +66,9 @@ std::expected<Command, Refusal> command_from_json(JsonObjectConst json) {
         return std::unexpected(refusal);
     };
 
-    if (const auto version = json["v"]; !version.isNull() && !(version.is<int>() && version == 1)) return refuse(Reason::kUnsupportedVersion);
+    if (const auto version = json["v"]; !version.isNull() && !(version.is<int>() && version == 1)) {
+        return refuse(Reason::kUnsupportedVersion);
+    }
 
     const auto name = text(json["action"]);
     if (!name) return refuse(Reason::kBadMessage);

@@ -94,7 +94,9 @@ stateDiagram-v2
 - **Parked**: only the doorbell is connected. The modem sends its own keepalive, about every 10 min `[TO MEASURE: carrier]`.
 - **Awake**: the ESP32 connects, empties its queue, runs the commands, checks that the doorbell is still
   connected, then sleeps.
-- **Saving**: modem supply cut below 12.0 V and until 12.3 V, after 7 days without use, or without network (proposals). The TCU is only reachable at its check-ins, announced in `link`.
+- **Saving**: modem supply cut below 12.0 V and until 12.3 V, after 7 days without use, or without network (proposals). The TCU is only reachable at its check-ins, announced in `link`. If it has found no network since the 12 V was connected, it tries less and less often, down to every 6 h (proposal).
+
+While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do.
 
 Before each deep sleep, in this order: publish `state` and `link`, confirm that the doorbell is connected and subscribed,
 check that RI and WAKE# are high, arm the timer. A message that arrives in between keeps the ESP32 awake.

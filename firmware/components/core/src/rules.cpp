@@ -22,6 +22,7 @@ Verdict judge(const Command& command, const Conditions& conditions, RateLimiter&
 
     if (!conditions.now) return refuse(Reason::kClockNotSet);
     if (*conditions.now >= command.expires_at) return {Ruling::kExpired};
+    if (command.expires_at > *conditions.now + kHorizon) return refuse(Reason::kTooFarAhead);
     if (conditions.battery_mv.value_or(0) < kMinBatteryMv) return refuse(Reason::kBatteryLow);
     // Nobody published what these requests do while driving. Reading the battery stays allowed.
     if (conditions.car_on && command.action != Action::kRefresh) return refuse(Reason::kCarOn);

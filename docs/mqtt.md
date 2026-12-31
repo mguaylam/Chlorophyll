@@ -105,6 +105,7 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 - `id` (optional) is copied into `result`, to match the two. Receiving a command twice (QoS 1
   allows it) is harmless: the TCU remembers the last ones, and asking for heating twice is the same as once.
 - The TCU **stores the command before acknowledging it** to the broker, so that a crash cannot lose it.
+- The TCU also keeps the **last result** of a command until the broker has it. It may arrive late, or twice, always the same.
 - Commands run in the order received. Publish them all with QoS 1 from the same client.
 - There is no `charge_stop`: the factory TCU has no such request
   ([leaf-2015.md](leaf-2015.md)). Door commands are left out on purpose.
@@ -125,6 +126,7 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 | `car_on` | Climate and charge requests are refused while the ignition is on. `refresh` works |
 | `too_many_commands` | More than 6 in a row, then one every 30 min (proposal) |
 | `too_far_ahead` | `expires_at` is more than 48 h ahead (proposal). Such commands could hold the queue forever |
+| `storage_failed` | The TCU cannot write to its flash, so it could not avoid running the command twice |
 | `queue_full` | 8 commands are already waiting, or 5 planned ones |
 | `interrupted` | The TCU restarted while running it. It is not run again |
 | `no_answer`, `car_asleep` | The car did not wake up, or went to sleep twice before the end |
