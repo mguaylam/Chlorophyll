@@ -9,6 +9,27 @@ from the manual; a multimeter check before first wiring is still recommended
 Vehicle: Nissan Leaf AZE0, MY2015 (NAM). Original TCU: type GNOV1N,
 SW 06.42R, HW 95048, Continental `[VERIFIED: owner's unit label]`.
 
+## Measured on the original board (2026-12-31)
+
+Owner's 2015 TCU, unplugged, multimeter from the connector pins to the parts. This board
+worked in the car, so where a pin goes on it also tells what the car puts there. All values:
+[tcu-board.md](tcu-board.md#measured-at-the-connectors).
+
+| Pin | Signal | State |
+|---|---|---|
+| M67-1 | B+ | **Proven**: goes to the 12 V input protection |
+| M67-2 | GND | **Proven** |
+| M67-9 / M67-10 | EV-CAN H / L | **Proven**, and not swapped: CANH and CANL of the TJA1041AT |
+| M67-3 / M67-4 | ACC / IGN | Both are inputs of the TCU. Which is which: service manual only |
+| M68-55, shell | USB ground | **Proven** |
+| M68-48 / M68-56 | USB D− / D+ | **Proven** to be the USB pair. Which is which: service manual only |
+| M68-47 | USB VBUS | Not shorted to ground. Role: service manual only |
+| M113 | Antenna | **Proven**: ring to ground, centre separate |
+
+The three roles that rest on the manual cannot spoil a PCB: the ACC and IGN circuits are identical, the
+ESP32-S3 can exchange D+ and D− in software (`exchg_pins` in ESP-IDF), and VBUS is only sensed.
+The voltages are still to be checked in the car before the new board is plugged in.
+
 ## M67 — TCU main connector (white, 40-pin)
 
 `[VERIFIED: SM AV-538 (signal table), AV-590 (voltage checks), PG-53
@@ -51,20 +72,11 @@ car is off on those early cars; a 2015 car most likely does not need it
 > CAN message alone, and a 2015 car started its climate with no such wire (car
 > plugged in) `[TO CONFIRM: see evcan-telemetry.md, command frames]`.
 
-> **Second conflict (update 2026-12) — re-check the CAN pins before wiring.**
-> A third-party M67 (NAM) pin table on the
+> **Second conflict, settled 2026-12-31: CAN is on 9 and 10.** The
 > [Nissan Leaf car-hacking wiki](https://nissanleaf.carhackingwiki.com/index.php/Telematics_Control_Unit_(TCU))
-> lists **6/7 = CAN H / CAN L**, **26/27 = "M" CAN H / CAN L**, **10 = "Wake
-> Up/Ign"**, 8/9 unused and **11 = "Mic Out Gnd"** — no CAN on 9/10 and no "EV
-> System Activation Request" anywhere `[TO CONFIRM: third-party wiki]`. The
-> page labels that table as the one "used by the 4G TCU variant", so it most
-> likely describes a different unit than this project's 2G GNOV1N; it also
-> does not say whether the numbering is unit- or harness-side. The
-> service-manual reading above stands as the primary source for the 2015 car,
-> but do not wire on it alone. `[TO MEASURE: TCU unplugged, ignition off, find
-> the CAN pair by its ≈ 60 Ω termination (two 120 Ω terminators in parallel)
-> across the candidate pin pairs 9/10, 6/7 and 26/27, then sniff listen-only on
-> the pair that carries EV-CAN traffic with ignition on]`.
+> lists 6/7 and 26/27 instead. Its table is labelled "used by the 4G TCU variant", so it most likely describes
+> another unit. On this 2015 board, 9 and 10 go straight to the CAN transceiver, and 7 is grounded
+> `[VERIFIED: measured]`.
 
 The original board carries a VN800PS high-side driver, which supports this
 hypothesis without proving where its output goes: see [tcu-board.md](tcu-board.md).
@@ -131,13 +143,12 @@ not connected.
 
 ## Still to verify
 
-- [ ] Multimeter sanity check of M67 1/2/3/4 before first wiring `[TO MEASURE]`
+- [x] M67 1, 2, 9 and 10 on the original board (2026-12-31)
+- [ ] Voltages in the car before the first connection: M67-1 always, M67-3 in ACC, M67-4 in ON `[TO MEASURE]`
 - [ ] VBUS direction on M68 (USB host side) `[TO MEASURE]`
 - [x] M113 connector type: Hirose `GT16C-1P-H` `[VERIFIED: photo]`
 - [ ] EV-CAN bitrate and frame IDs visible at M67 9/10 `[TO MEASURE: CAN
       sniffer on the TCU connector]`
-- [ ] M67 CAN pair: 9/10 confirmed by a 2015 owner at the connector (forum, update
-      2026-12, see [leaf-2015.md](leaf-2015.md)); quick check vs wiki 6/7 + 26/27 `[TO MEASURE: 60 Ω
-      termination check, then sniff]` (update 2026-12)
+- [x] M67 CAN pair: 9/10, measured down to the transceiver (2026-12-31)
 - [ ] Which M67 pin (OVMS says 11) carries the "EV System Activation Request"
   +12 V discrete, vs the SM "–" listing `[TO CONFIRM / TO MEASURE]`

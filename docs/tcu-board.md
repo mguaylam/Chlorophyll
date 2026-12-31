@@ -215,8 +215,9 @@ is lead 2*k* - 1, and terminal 2*k* - 1 is lead 2*k*:
 
 Photos support this: a pair of three-pin protection parts sits right above leads 9
 and 10 from the left, and the TJA1041AT is at that end of M67. The original is
-assumed to have the same lead order as the GT25H2 `[TO MEASURE: continuity from
-lead 1 to ground, and from leads 10 and 9 to TJA1041AT pins 13 and 12]`.
+assumed to have the same lead order as the GT25H2: true for leads 9 and 10 (photo and
+measurement). The new part itself is to be checked when it arrives
+`[TO MEASURE: terminals 1, 2, 9 and 10 to leads 2, 1, 10 and 9]`.
 
 ### Fallbacks
 
@@ -255,6 +256,32 @@ coated, so probes make no contact on the solder leads.
 | M67-7 and M67-8 | About 0.4 Ω | Joined on the board |
 | M67-7 and M67-2 | Continuity | Terminals 7 and 8 are grounded on the board; the manual lists both as unused in the car |
 
+Second session, 2026-12-31, connector pins to the parts. The probes alone read 0.36 Ω. G and D are the left and
+right sides of a part, seen with the connectors towards you:
+
+| Between | Result | Meaning |
+|---|---|---|
+| M67-9 and TJA1041AT pin 13 (CANH) | 0.45 Ω | CAN H |
+| M67-10 and TJA1041AT pin 12 (CANL) | 0.46 Ω | CAN L |
+| M67-9 and TJA1041AT pin 12 | 14.248 kΩ | Lines not swapped; same value as 9 to 10 (14.246 kΩ) |
+| M67-7 to M67-2, and to TJA1041AT pin 2 (GND) | 0.38 and 0.36 Ω | Ground |
+| M67-7 and `BEZ 41A`, side G | 0.47 Ω | Ground side of the 12 V protection |
+| M67-7 and `BEZ 41A`, side D | Open | The other side is not ground |
+| M67-1 and `BEZ 41A`, side D | 0.47 Ω | **B+** |
+| M67-3 and M67-7 | 142.1 kΩ | Used as an input |
+| M67-4 and M67-7 | 42.95 kΩ | Used as an input, with another circuit than M67-3 |
+| M67-5 and M67-7 | Open | Unused, as in the manual |
+| M68-55 and M67-7 | 0.47 Ω | Ground |
+| M68-48 and `20A`, leg G | 0.47 Ω | USB line |
+| M68-56 and `20A`, leg D | 0.45 Ω | USB line |
+| M68-48 and M68-56 | 14.6 kΩ | Two separate lines |
+| M68-47 and M68-55 | 8.907 kΩ | VBUS not shorted |
+| M68 shell and M67-7 | 0 Ω | Shell grounded, as on our board |
+| M113 ring and M67-7 | 0 Ω | Ground |
+| M113 centre and ring | 18.035 kΩ | Not shorted; fits an antenna detection circuit |
+
+A first try on M67-2 and M67-10 read open: poor contact on the upper row, good on the second try.
+
 Terminals 9 and 10 are linked to each other but not to ground, and behave alike. That
 fits a differential pair on an unpowered transceiver, without proving it.
 
@@ -276,7 +303,8 @@ Hirose lead order, lead 1 is 48 (D-) and lead 2 is 56 (D+).
 - [x] Case: locating pins, 3.0 mm, in the two small holes
 - [x] Caliper position of the two small holes, and diameter of the right one
 - [ ] 1:1 paper template on the two locating pins
-- [ ] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
+- [x] Continuity from TJA1041AT pins 13 and 12 to M67-9 / M67-10 (leads 10 and 9 from the left)
+- [x] M67-1 to the 12 V input, M68 USB lines, M113
 - [ ] Optional: continuity from M67-11 to the expected VN800PS output leg, then to the other
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
