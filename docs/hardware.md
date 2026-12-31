@@ -180,6 +180,21 @@ it works with a 4G module ([OVMS forum](https://www.openvehicles.com/node/2435))
 measurements. It may be weak at 600 to 700 MHz (B12, B13, B71) `[TO MEASURE: RSRP]`.
 The connector itself is rated to 3 GHz, enough up to B7.
 
+## Audio: possible, not implemented
+
+Decided 2026-12-31: no audio circuit on this board. Remote climate, charging and battery state do not need it.
+
+- **What the car offers**, on M68 `[VERIFIED: SM AV-527, AV-538]`: 41 `U-VOICE`, an input of the TCU; 49 `D-VOICE`, an output of the TCU;
+  42, their ground. Most likely the microphone and the speakers, through the navigation unit `[TO CONFIRM]`. 46 is only called
+  "Manufacturer Specific".
+- **What our board has**: four test pads, TP8 (41), TP9 (42), TP10 (49) and TP11 (46), connected to nothing else.
+- **Calls through the modem: not possible for now.** Quectel marks the sound interface of the EG916Q-GL card (PCM and I2C) as under
+  development and not supported (hardware design V1.2). Those pins are left open on our socket.
+- **Spoken messages from the ESP32**: possible in theory, with a small I2S audio module wired to the pads. GPIO39 to 42 are free, on the
+  ESP32 module only, without pads.
+- **Unknown**: signal levels, and how the navigation unit is told to play the sound `[TO MEASURE]`. Never connect these pads
+  directly to the ESP32.
+
 ## To verify
 
 - [x] Canadian LTE bands identified `[VERIFIED: carrier band lists]`
