@@ -5,15 +5,18 @@ KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to reference
 The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
 The modem socket (TE) and M113 (from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets.
 Same for the modem card (Quectel, account needed) and the fuse (SnapMagic: a 12 V part of the same 1812 size, for the picture only).
+In a second git worktree, set REFERENCES to the references/ folder of the first one. Without the makers' models, the picture
+of the documentation is not replaced: give another file name to get a picture with the shapes drawn here.
 """
 import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
 import pcbnew
 from generate_board import HERE, PROJ, mm
 
-ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"; MAKERS = ROOT / "references/3dmodels/makers"
+ROOT = HERE.parent.parent; REFS = Path(os.environ.get("REFERENCES", ROOT / "references")); PDF = REFS / "pdf"; MAKERS = REFS / "3dmodels/makers"
 BLACK, GOLD, METAL = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45)
 TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
+ENGRAVED, PLATED = (.2, .2, .21), (.5, .36, .12)            # laser marking; flat gold pads, which the renderer makes brighter
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
 # mini PCIe socket, from the TE drawing C-1775838
 ODD, EVEN = [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.8, 8), (-2.2, 18))], [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.4, 8), (-1.8, 18))]
@@ -39,6 +42,13 @@ for x in ANTS: CARD += [(x - 1.3, 47.6, Z, x + 1.3, 50.2, Z + .35, CREAM), (x - 
 CARD_RINGS = [(x, 48.9, Z + .8, 1, .8, 1, "z", GOLD) for x in ANTS] + [(x, 48.9, Z + .6, .25, 0, .8, "z", GOLD) for x in ANTS]
 CARD_RINGS += [(x, 48.05, 1.55, 1.9, 1.1, 3.1, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .7, 1.9, .6, 1.3, "z", SILVER) for x in (-12.1, 12.1)] + [(x, 48.05, Z + .3, .7, 0, .5, "z", METAL) for x in (-12.1, 12.1)]
 FUSE = [(-2.3, -1.6, 0, 2.3, 1.6, .9, (.1, .3, .15)), (-2.35, -1.6, 0, -1.7, 1.6, .95, METAL), (1.7, -1.6, 0, 2.35, 1.6, .95, METAL)]
+
+# ESP32-S3-WROOM-1U, from figures 10-2 and 10-3 of the Espressif datasheet v1.8; KiCad has no model of it. The footprint is the one of the WROOM-1.
+ESP = [(-9, -12.75, 0, 9, 6.45, .8, BLACK), (-7.73, -11.65, .8, 3.02, 5.85, 3.2, SILVER), (3.02, -11.65, .8, 7.92, 1.45, 3.2, SILVER)]
+ESP += [(s * 9 - .45, 5.26 - 1.27 * i - .45, -.01, s * 9 + .02 * s + (.45 if s < 0 else 0), 5.26 - 1.27 * i + .45, .82, GOLD) for s in (-1, 1) for i in range(14)]
+ESP += [(-6.985 + 1.27 * i - .45, -12.77, -.01, -6.985 + 1.27 * i + .45, -12.3, .82, GOLD) for i in range(12)]
+ESP += [(4.7, 2.69, .8, 7.3, 5.29, 1.15, CREAM), (5.1, 2.49, .8, 6.9, 5.49, 1.0, GOLD), (4.45, 3.69, .8, 7.55, 4.29, 1.0, GOLD)]      # its antenna socket
+ESP_RINGS = [(6, 3.99, 1.6, 1, .8, .9, "z", GOLD), (6, 3.99, 1.4, .25, 0, 1, "z", GOLD), (-6.9, -10.9, 3.2, .25, 0, .02, "z", BLACK)]
 
 HOUSING = (.62, .62, .64)
 # M113, from the Hirose drawing (GT16 catalogue, page 53): hollow housing, two screw ears, coaxial contact. Inside details are approximate.
@@ -84,7 +94,9 @@ def recolour(src, dst):
         c = [float(v) for v in m[1].split(",")]
         return next((f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in n)})" for o, n in new.items() if all(abs(a - b) < .002 for a, b in zip(o, c))), m[0])
     s = re.sub(r"COLOUR_RGB\('',([^)]*)\)", f, Path(src).read_text(errors="ignore"))
-    for name, col in (("cyan", SILVER), ("yellow", GOLD)):   # the shield and the gold corners use named colours
+    yellow = "DRAUGHTING_PRE_DEFINED_COLOUR('yellow')"; head, tail = s.rsplit(yellow, 1)      # the last yellow is the engraving on the shield
+    s = head + f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in ENGRAVED)})" + tail
+    for name, col in (("cyan", SILVER), ("yellow", PLATED)):   # the shield, and the gold-plated pads and corners, use named colours
         s = s.replace(f"DRAUGHTING_PRE_DEFINED_COLOUR('{name}')", f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in col)})")
     Path(dst).write_text(s)
 
@@ -95,8 +107,10 @@ def blacken(src, dst):
 
 
 def main():
+    lost = [p.name for p in (MAKERS / "gt16c-1p-ds.step", MAKERS / "eg915q-na-minipcie.stp", MAKERS / "1812l200-12dr.step", MAKERS / "te-1775838-2.stp", PDF / "hirose-gt25h2-40dp-2.2h-10.stp", PDF / "hirose-gt17hn-16dp-2h.stp") if not p.exists()]
+    if lost and len(sys.argv) < 2: sys.exit(f"makers' models missing in {REFS}: {', '.join(lost)}. The picture of the documentation is not replaced.")
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
-    env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
+    env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(REFS / "3dmodels"))
     with tempfile.TemporaryDirectory() as t:
         m113 = MAKERS / "gt16c-1p-ds.step"; card = MAKERS / "eg915q-na-minipcie.stp"; fuse = MAKERS / "1812l200-12dr.step"
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
@@ -104,8 +118,8 @@ def main():
         if m67.exists(): blacken(m67, f"{t}/m67.stp")
         if card.exists(): recolour(card, f"{t}/quectel.stp")
         if real: paint(te, f"{t}/socket.stp", BLACK)
-        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
-        use = {"J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
+        wrl(f"{t}/socket.wrl", SOCKET[len(SOCKET_BODY):] if real else SOCKET); wrl(f"{t}/card.wrl", [] if card.exists() else CARD, CARD_RINGS[4:] if card.exists() else CARD_RINGS); wrl(f"{t}/fuse.wrl", FUSE); wrl(f"{t}/esp.wrl", ESP, ESP_RINGS); wrl(f"{t}/m113.wrl", M113, M113_RINGS); wrl(f"{t}/screws.wrl", [], M113_SCREWS)
+        use = {"U3": (f"{t}/esp.wrl", (0, 0, 0), (0, 0, 0)), "J3": [(f"{t}/socket.stp", (-90, 0, 180), (0, 4.5, 2.775)), (f"{t}/socket.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/card.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/quectel.stp", (0, 0, 0), (-15, 0, Z - 1))],
                "F1": (fuse, (-90, 0, 0), (0, 0, 0)) if fuse.exists() else (f"{t}/fuse.wrl", (0, 0, 0), (0, 0, 0)), "J7": [(m113, (-90, 0, 0), (-.19, -4.5, 5.71)) if m113.exists() else (f"{t}/m113.wrl", (0, 0, 0), (0, 0, 0)), (f"{t}/screws.wrl", (0, 0, 0), (0, 0, 0))],
                "J1": (f"{t}/m67.stp", (0, 0, 0), (0, -10.7, 0)), "J2": (PDF / "hirose-gt17hn-16dp-2h.stp", (-90, 0, 0), (0, -1.6, 6.65))}
         for f in b.GetFootprints():

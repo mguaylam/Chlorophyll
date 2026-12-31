@@ -14,7 +14,7 @@ redesigning the board.
 | Function | Part | Rationale | Status |
 |---|---|---|---|
 | Vehicle connector | Hirose `GT25H2-40DP-2.2H(10)` | Current equivalent of the original M67, see [tcu-board.md](tcu-board.md) | Proposal, test fit first |
-| MCU | ESP32-S3-WROOM-1-**N16R8**, soldered | Two cores at 240 MHz, 16 MB of flash, 8 MB of PSRAM, native USB OTG (Phase 2), TWAI/CAN, deep sleep. **Turn on PSRAM ECC in the firmware**: the limit goes from 65 to 85 °C and 7.5 MB stay usable. The PSRAM takes IO35 to IO37, which the board leaves open, and adds about 0.14 mA in light sleep `[VERIFIED: Espressif datasheet v1.8]`. N8, N16 and N16R2 fit the same pads | Chosen |
+| MCU | ESP32-S3-WROOM-**1U**-**N16R8**, soldered, with a small Wi-Fi antenna on its socket. The WROOM-1-N16R8 (built-in antenna) fits the same pads | Two cores at 240 MHz, 16 MB of flash, 8 MB of PSRAM, native USB OTG (Phase 2), TWAI/CAN, deep sleep. **Turn on PSRAM ECC in the firmware**: the limit goes from 65 to 85 °C and 7.5 MB stay usable. The PSRAM takes IO35 to IO37, which the board leaves open, and adds about 0.14 mA in light sleep `[VERIFIED: Espressif datasheet v1.8]`. N8, N16 and N16R2 fit the same pads | Chosen |
 | LTE modem | **Quectel EG916Q-GL Mini PCIe** (LTE Cat 1 bis, worldwide) | 51 × 30 mm card with UART on the edge connector, so the MCU's USB stays free for the navi. Low current even when it does not sleep | Chosen, see [modem.md](modem.md); not bought |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
 | CAN transceiver | TCAN3414 (SO-8) | Runs on 3.3 V, bus pins ±58 V, 10 µA in standby, wakes on CAN traffic, works with 5 V transceivers (TI). Replaces the cheaper SN65HVD230, limited to −4 to 16 V | Chosen 2026-12-31, see [Cost](../hardware/README.md#cost) |
@@ -69,11 +69,12 @@ From the Quectel hardware design V1.2, common to the EG915Q-NA and EG916Q-GL Min
 Board coordinates as in [tcu-board.md](tcu-board.md), about ±1 mm.
 
 - Modem and socket: X 73 to 133, Y 5 to 36 mm, under the label. About 10 mm tall
-  `[TO CONFIRM: socket height]` for about 19 mm free.
+  `[TO CONFIRM: socket height]` for 20.5 mm free.
 - SIM holder: under the door, X 31 to 48, Y 21 to 50 mm, long side along Y, hinge at the top like
   the original.
-- ESP32: away from the end-wall inserts, or the WROOM-1**U** version with an external
-  antenna.
+- ESP32: the end of the module faces the right wall, between the brass inserts. The first version put it **under** the inserts, where a
+  part of 3.3 mm has 1.1 mm: the scan of the case showed it. It has moved 7.4 mm to the left. The WROOM-1U ends about 9 mm before
+  the inserts, the longer WROOM-1 about 2.5 mm.
 
 ### Rejected options
 
