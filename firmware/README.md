@@ -3,12 +3,13 @@
 Original ESP32-S3 firmware for the Chlorophyll TCU, in C++ with [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/) v6.1.1.
 Only original code, licensed under GPLv3 like the rest of the repository: never any Nissan or Continental firmware.
 
-**Status: step 1 of 4.** It builds, starts in an emulator and puts the pins in a safe state. It has never run on a real board.
+**Status: step 2 of 4.** It builds, starts in an emulator and puts the pins in a safe state. The logic is written and tested on the
+computer, but not connected to anything yet. Nothing has run on a real board.
 
 | Step | Content | State |
 |---|---|---|
 | 1 | Project, pins of the board, each pin checked | Done |
-| 2 | Logic without hardware: commands, expiry, states, safety rules | |
+| 2 | Logic without hardware: commands, expiry, states, safety rules | Done |
 | 3 | Simulated car and modem, whole chain from `climate_on` to `confirmed` | |
 | 4 | Drivers: CAN, modem, MQTT, Wi-Fi, sleep, updates. Then measurements on the board | |
 
@@ -35,7 +36,17 @@ GitHub Actions does the same on each pull request, plus a start in the emulator 
 firmware/
 ├── main/                 # entry point, connects the parts together
 ├── components/
-│   └── board/            # pins and their safe state
+│   ├── board/            # pins and their safe state
+│   └── core/             # every decision, without any ESP-IDF header
+│       ├── command       # messages of the cmd topic
+│       ├── queue         # commands waiting, kept across restarts
+│       ├── rules         # expiry, 12 V battery, car on, number of commands
+│       ├── leaf          # what the bus says about the car
+│       ├── leaf_command  # wake, send, confirm. The only code that can make a frame to send
+│       ├── messages      # result, state and link topics
+│       ├── link          # cellular or Wi-Fi
+│       ├── parking       # what stays on during deep sleep, and the next check-in
+│       └── service       # when to update, how to open the configuration
 ├── test/
 │   ├── host/             # tests on the computer
 │   └── boot_in_qemu.py   # start in the emulator
@@ -50,7 +61,9 @@ firmware/
 
 - **Logic apart from hardware.** Code that decides includes no ESP-IDF header and is tested on the computer. Code that touches the
   chip stays thin.
-- **No CAN frame without a real command.** The transceiver starts in standby, where it hears but cannot transmit.
+- **No CAN frame without a real command.** The transceiver starts in standby, where it hears but cannot transmit. The CAN driver will
+  only take a `TxFrame`, and only a running command can make one. The factory TCU's periodic `46`/`86` is therefore not
+  sent, although it may avoid stored fault codes ([leaf-2015.md](../docs/leaf-2015.md)).
 - **Measured, not guessed.** Memory at each build, start time and free memory in the log. Currents and wake-up times on the first
   board: less than 5 mA on average in standby ([hardware.md](../docs/hardware.md#power-budget)).
 - **Pins** are in one table, [pins.hpp](components/board/include/board/pins.hpp), compared with the PCB file by a test. Reasons,
