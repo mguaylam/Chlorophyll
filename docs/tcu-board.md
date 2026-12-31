@@ -308,8 +308,9 @@ M67-1 to 4, which are used. **No visible trace therefore does not prove that a t
 | M68 | 43, 44, 51 | `BD3`, one each |
 
 The board uses more terminals than the manual lists for this car, so it was most likely made for several cars or options. The voice
-terminals of M68 (41, 42, 49) show no trace here. Which of these terminals have a wire in the car is
-`[TO MEASURE: photo of both plugs, wire side]`: a position without a wire needs nothing on our board.
+terminals of M68 (41, 42, 49) show no trace here. The manual lists every terminal of both plugs, with the wire color
+`[VERIFIED: SM AV-538]`: **none of the extra ones has a wire**. To be confirmed on the car
+`[TO MEASURE: photo of both plugs, wire side]`.
 
 ## To measure (board unplugged)
 
