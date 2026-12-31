@@ -151,7 +151,7 @@ the others soldered by hand, the quote was CA$45.49.
 - [x] Circuit problem 7 (12 V output for 2011-2012 cars): not corrected, the part is not fitted ([esp32-pins.md](../docs/esp32-pins.md#problems-found-while-the-pcb-can-still-change))
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
-- [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board. A standard ST2.9 pan head is up to about 2.4 mm high; the scan suggests only 2 to 3 mm free under the left screw (X 132.4, Y 80) `[TO MEASURE]`
+- [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board. A standard ST2.9 pan head is up to about 2.4 mm high; the owner found the floor of the case as deep there as at the foot of the posts, so 3.1 mm free under both screws (the 3D scan gave a little less). Try the real screws before closing the case
 - [ ] M113 is specified for a board of 1.6 ± 0.2 mm (Hirose sheet ELC4-165888); ours is 1.0 mm, so the screws come out about 1.5 mm above the ears
 - [x] Free height on the SIM side of the case, X 22 to 70: D11, C36 and Q5 were under a rail of the SIM door, moved. The other small parts of that area moved too, to the right
 - [x] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch): checked by the owner
