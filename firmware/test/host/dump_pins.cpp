@@ -13,6 +13,7 @@ constexpr struct {
 } kConstants[] = {
     PIN(kVbatSense), PIN(kAccN), PIN(kIgnN), PIN(kCanRxd), PIN(kCanTxd), PIN(kCanRs), PIN(kCanWakeN),
     PIN(kModemWakeN), PIN(kModemPowerOn), PIN(kModemRi), PIN(kModemDtr), PIN(kModemReset), PIN(kModemTx), PIN(kModemRx),
+    PIN(kModemRts), PIN(kModemCts),
     PIN(kActivationOn), PIN(kActivationStatus), PIN(kUsbDn), PIN(kUsbDp), PIN(kVbusSense), PIN(kBoot), PIN(kLed),
     PIN(kConsoleTx), PIN(kConsoleRx),
 };

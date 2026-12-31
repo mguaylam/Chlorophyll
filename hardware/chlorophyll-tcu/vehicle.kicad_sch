@@ -79,7 +79,129 @@
 (pin passive line (at 20.32 -10.16 180) (length 2.54) (name "57 SHELL" (effects (font (size 1.27 1.27)))) (number "SH" (effects (font (size 1.27 1.27)))))
 )
 )
-(symbol "Interface_CAN_LIN:SN65HVD230"
+(symbol "Connector:TestPoint"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.762)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "TP"
+			(at 0 6.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "test point tp"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Pin* Test*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TestPoint_0_1"
+			(circle
+				(center 0 3.302)
+				(radius 0.762)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TestPoint_1_1"
+			(pin passive line
+				(at 0 0 90)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)(symbol "Interface_CAN_LIN:SN65HVD230"
 		(pin_names
 			(offset 1.016)
 		)
@@ -2275,17 +2397,21 @@
 (pin "16" (uuid "4a1464cc-c8c2-55ad-a175-a5bb6a256599"))
 (pin "SH" (uuid "84dd7bf6-1596-50f0-8c8d-1da8f0a155d4"))
 (instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "J2") (unit 1)))))
-(no_connect (at 55.88 187.96) (uuid "801cc6c1-8a7d-59a5-a519-4110ab0f0e87"))
-(no_connect (at 55.88 190.50) (uuid "73f59da9-4e09-51f2-bef2-85c04f002c56"))
+(wire (pts (xy 55.88 187.96) (xy 53.34 187.96)) (stroke (width 0) (type default)) (uuid "18ad0269-1e09-51ed-99ca-1c7f36d5474a"))
+(global_label "U_VOICE" (shape passive) (at 53.34 187.96 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1434485f-1e8a-5691-8c67-e3645ef399a8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 53.34 187.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(wire (pts (xy 55.88 190.50) (xy 53.34 190.50)) (stroke (width 0) (type default)) (uuid "41070dc5-307b-5168-9698-4e30a50e1bb8"))
+(global_label "VOICE_GND" (shape passive) (at 53.34 190.50 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "699c1aa0-f8e9-5922-a431-4a2ce56ba1bf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 53.34 190.50 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (no_connect (at 55.88 193.04) (uuid "d6746f13-d94a-507a-9d0d-0388568bb960"))
 (no_connect (at 55.88 195.58) (uuid "44d76497-b4d1-562a-a378-c9f556e06b16"))
 (no_connect (at 55.88 198.12) (uuid "5c42a6a1-00b2-58ff-b541-546d0af95e3a"))
-(no_connect (at 55.88 200.66) (uuid "8255d88c-029a-5f17-be28-3fc6ff54a89e"))
+(wire (pts (xy 55.88 200.66) (xy 53.34 200.66)) (stroke (width 0) (type default)) (uuid "9ebc8911-169c-59d0-b073-ef3d6b3cc802"))
+(global_label "NAVI_46" (shape passive) (at 53.34 200.66 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "27d2aa44-95b1-5a1e-8a24-2d310fd67d13") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 53.34 200.66 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 55.88 203.20) (xy 53.34 203.20)) (stroke (width 0) (type default)) (uuid "6d9c606e-9fa1-5dc7-ad06-eaafbc2f498a"))
 (global_label "USB_VBUS" (shape passive) (at 53.34 203.20 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4b03f2b2-86a5-5562-8b4a-cd98ab29ad6e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 53.34 203.20 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 55.88 205.74) (xy 53.34 205.74)) (stroke (width 0) (type default)) (uuid "ac670209-ad2e-5fbb-8b95-571a45d97498"))
 (global_label "USB_BUS_DN" (shape passive) (at 53.34 205.74 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5d26a1e3-4c81-50d0-8b7e-e24502a899a6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 53.34 205.74 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(no_connect (at 96.52 187.96) (uuid "f650d2e2-b884-5e3a-8d90-6cdd8597d0b6"))
+(wire (pts (xy 96.52 187.96) (xy 99.06 187.96)) (stroke (width 0) (type default)) (uuid "0dc1e030-d01a-5f63-aa73-9bb7cff7df0f"))
+(global_label "D_VOICE" (shape passive) (at 99.06 187.96 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d4014634-b378-5d69-a25a-ba72ad7505af") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 99.06 187.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (no_connect (at 96.52 190.50) (uuid "530cd823-552d-52ae-b966-18bd8e746365"))
 (no_connect (at 96.52 193.04) (uuid "b26efcd2-78e4-53b8-b614-5e6c652c6074"))
 (no_connect (at 96.52 195.58) (uuid "6e8558ae-4c9d-5241-aa04-e43bd8412195"))
@@ -2297,6 +2423,46 @@
 (global_label "USB_BUS_DP" (shape passive) (at 99.06 205.74 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "0d6b3307-11b0-5003-94b6-aee55b3a3e66") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 99.06 205.74 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (wire (pts (xy 96.52 208.28) (xy 99.06 208.28)) (stroke (width 0) (type default)) (uuid "307d7638-a539-5056-8694-2b245d2a5bff"))
 (global_label "USB_SHELL" (shape passive) (at 99.06 208.28 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c26f38d1-34f9-5cca-8219-cca366bf13f5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 99.06 208.28 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 38.10 231.14 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "0df1e096-ef3e-5e04-abcf-e329add58654")
+(property "Reference" "TP8" (at 40.64 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 40.64 232.41 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 38.10 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 38.10 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 38.10 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "72a72a8f-23b5-52d0-9962-83a17c525c8d"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "TP8") (unit 1)))))
+(wire (pts (xy 38.10 231.14) (xy 38.10 233.68)) (stroke (width 0) (type default)) (uuid "d9e26f21-ba04-58aa-9d6e-391a710d41c1"))
+(global_label "U_VOICE" (shape passive) (at 38.10 233.68 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "5e6b0a19-77fc-5f03-9fee-f957e21f6988") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.10 233.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 63.50 231.14 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "d415320a-7c3f-58e6-9173-b17501410056")
+(property "Reference" "TP9" (at 66.04 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 66.04 232.41 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 63.50 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 63.50 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 63.50 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "a5d636d9-2904-5065-9767-0ba848b94213"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "TP9") (unit 1)))))
+(wire (pts (xy 63.50 231.14) (xy 63.50 233.68)) (stroke (width 0) (type default)) (uuid "21e0b8c6-fd53-5567-ab16-713dc2a9abcf"))
+(global_label "VOICE_GND" (shape passive) (at 63.50 233.68 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6d6520a4-0096-5ccb-8aa4-213c0356d657") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.50 233.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 88.90 231.14 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "326b9635-5112-531a-adcf-cfda8b952281")
+(property "Reference" "TP10" (at 91.44 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 91.44 232.41 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 88.90 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 88.90 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 88.90 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "3bc3500d-8802-54af-9f05-563d9749328b"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "TP10") (unit 1)))))
+(wire (pts (xy 88.90 231.14) (xy 88.90 233.68)) (stroke (width 0) (type default)) (uuid "b921cc16-b86f-5a51-8826-ec72e9650450"))
+(global_label "D_VOICE" (shape passive) (at 88.90 233.68 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "387d30bf-432c-5157-a65b-45fd57669c95") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 88.90 233.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
+(symbol (lib_id "Connector:TestPoint") (at 114.30 231.14 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "b6c8d9f5-0d58-5007-becf-f402fd83389d")
+(property "Reference" "TP11" (at 116.84 229.87 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TP" (at 116.84 232.41 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 114.30 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 114.30 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Description" "" (at 114.30 231.14 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "5eb160c0-12da-51ff-b9f7-0e9bf21ab680"))
+(instances (project "chlorophyll-tcu" (path "/48a7721e-32d7-5a2a-a63e-cda2acc50766/70995a9d-eb47-5dad-977f-b191fa7ff704" (reference "TP11") (unit 1)))))
+(wire (pts (xy 114.30 231.14) (xy 114.30 233.68)) (stroke (width 0) (type default)) (uuid "a79ef9fa-540e-5513-bf68-e3f746d3d6a8"))
+(global_label "NAVI_46" (shape passive) (at 114.30 233.68 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "dd7ff92d-d75a-5971-88e8-2381189acccd") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 114.30 233.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Interface_CAN_LIN:SN65HVD230") (at 203.20 106.68 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2f578ee7-35a1-5091-8246-89cede060208")
 (property "Reference" "U4" (at 195.58 95.25 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "SN65HVD230DR" (at 195.58 97.79 0) (effects (font (size 1.27 1.27)) (justify left)))
@@ -2824,4 +2990,5 @@
 (text "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset." (exclude_from_sim no) (at 12.7 270 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "135065e7-b535-5263-9c95-df113598564b"))
 (text "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only." (exclude_from_sim no) (at 12.7 274 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "3af9eb53-b1b6-5cb7-80f6-9770eaee98d0"))
 (text "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57." (exclude_from_sim no) (at 12.7 278 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "f3d316d9-46c7-5f43-b154-ebf9703e343a"))
+(text "TP8 to TP11: the other terminals of M68 that have a wire in a 2015 car (41, 42, 49, 46). Pads only, never connect them to the ESP32 without protection." (exclude_from_sim no) (at 12.7 282 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid "357a36d0-1c13-5706-bc4a-5beb6e5a2315"))
 )

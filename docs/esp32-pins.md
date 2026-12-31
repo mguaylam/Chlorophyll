@@ -9,7 +9,7 @@ hardware design V1.2, TI SN65HVD230 datasheet SLOS346O.
 
 ## Problems found, while the PCB can still change
 
-Problems 1 to 5 are **corrected in the schematic and on the PCB** since 2026-12-31. Voltages and times are calculated or simulated
+Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-31. Voltages and times are calculated or simulated
 (ngspice, approximate transistor models), not measured.
 
 | # | Problem | Correction | To check on the first board |
@@ -19,7 +19,7 @@ Problems 1 to 5 are **corrected in the schematic and on the PCB** since 2026-12-
 | 3 | The pull-ups R35 (RI) and R54 (WAKE#) fed up to 33 µA each into a modem without supply | Both go to **`+3V3_MODEM`** | |
 | 4 | Nothing discharged the modem supply and its 820 µF, so cutting it might not restart the modem | **R55**, 4.7 kΩ to ground: 0.7 mA while the modem is on, below 0.5 V after 7 to 9 s | Cut for 12 s or more |
 | 5 | A CAN bit (10 µs at most) is shorter than the 22 µs that the ESP32 needs to record which pin woke it (TRM, table 10.4-3, note 2) | **`CAN_WAKE_N`** on GPIO8: D12, R56 and C40 hold it low during a frame and a little after. In simulation, at least 80 µs for the shortest frame, and 29 µs at 85 °C with the highest leakage listed for D12. R57, 1 kΩ, keeps C40 from delaying `CAN_RXD`: 10 ns instead of 80. **D12 must be a small Schottky such as the BAT54W**: a power one (B5819W) leaks enough when hot to recharge C40 too early | Wake-up on the first frame, cold and hot |
-| 6 | The modem's flow control is not connected. Quectel recommends it. Bytes can be lost at high speed, or while the ESP32 sleeps lightly (plan B) | **Not applied.** Modem pin 25 (`RTS`, an **output**) to GPIO16, and GPIO48 through 120 Ω to modem pin 23 (`CTS`, an **input**). GPIO48 stays off while the modem has no supply | |
+| 6 | The modem's flow control was not connected. Quectel recommends it. Bytes could be lost at high speed, or while the ESP32 sleeps lightly (plan B) | Modem pin 25 (`RTS`, an **output**) to GPIO16, and GPIO48 to modem pin 23 (`CTS`, an **input**), each through 120 Ω (R59, R60): Quectel hardware design V1.2, pin table and figure 5. With a resistor on both lines, the firmware can exchange them if a card has them the other way round. Off in the modem by default, `AT+IFC` turns it on | Both directions, with `AT+IFC` on |
 | 7 | VN800PS, not fitted: needs 3.25 V to switch on (ST datasheet), while the ESP32 only guarantees 2.64 V. The 12 V output for 2011-2012 cars might not switch on | **Not applied.** A transistor in front if this option is ever used | |
 
 ## Pins in use
@@ -44,6 +44,8 @@ Problems 1 to 5 are **corrected in the schematic and on the PCB** since 2026-12-
 | 15 | 8 | `HSD_STATUS` | Same | pull-down | Same |
 | 17 | 10 | `MODEM_RXD_MCU` | UART1 TX, to the modem | off | Direct UART1 pin, 460 kbit/s at most (Quectel). Off while the modem has no supply |
 | 18 | 11 | `MODEM_TXD_MCU` | UART1 RX, from the modem | off | Direct UART1 pin. High for about 60 µs at power-up, through 120 Ω: harmless |
+| 16 | 9 | `MODEM_RTS_MCU` | UART1 CTS, from the modem's RTS | off | Low: the modem can receive. Problem 6 |
+| 48 | 25 | `MODEM_CTS_MCU` | UART1 RTS, to the modem's CTS | off | Low: the modem may send. Off while the modem has no supply. Problem 6 |
 | 19 | 13 | `USB_DN` | Navigation unit | off | Fixed by the chip. See below |
 | 20 | 14 | `USB_DP` | Navigation unit | off | Same |
 | 21 | 23 | `VBUS_SENSE` | 5 V of the navigation unit | input | 5 V gives 2.98 V, and 4.16 V is the lowest value read as 1 for certain. No ADC on this pin |
@@ -51,7 +53,7 @@ Problems 1 to 5 are **corrected in the schematic and on the PCB** since 2026-12-
 | 47 | 24 | `CAN_TXD_MCU` | To the transceiver | high | Recessive. No pulse at power-up, R58 pulls it up. Problem 1 |
 | 43 / 44 | 37 / 36 | `PROG_TX` / `PROG_RX` | Console and programming, J4 | left alone | UART0 |
 
-- **Free**: 3 (strapping), 6, 16, 39 to 42, 45 and 46 (strapping), 48.
+- **Free**: 3 (strapping), 6, 39 to 42, 45 and 46 (strapping).
 - **Do not use**: 35, 36 and 37, taken by the PSRAM of the N16R8. The board leaves them open, as well as 3, 45 and 46, whose
   default levels suit both normal start and serial programming.
 
@@ -62,6 +64,7 @@ Problems 1 to 5 are **corrected in the schematic and on the PCB** since 2026-12-
   of RI and WAKE# with the modem off.
 - **Before deep sleep**, wait until `CAN_WAKE_N` is high, but not for ever: if the bus stays busy with the car off, sleep without this pin in the group,
   with a timer to add it again.
+- **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake.
 - **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again.
 - **USB**: at each reset, wake-ups from deep sleep included, the chip shows its own USB serial port to the navigation unit, until the firmware
   detaches it. It also pushes a little current towards the unit's 5 V through U5. So detach first, and read `VBUS_SENSE` only after.

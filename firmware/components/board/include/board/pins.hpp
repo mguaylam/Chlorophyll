@@ -45,6 +45,8 @@ inline constexpr int kModemDtr = 12;     // low: wakes the modem
 inline constexpr int kModemReset = 13;   // high: pulls PERST# low
 inline constexpr int kModemTx = 17;      // to the modem's RXD
 inline constexpr int kModemRx = 18;      // from the modem's TXD
+inline constexpr int kModemRts = 48;     // to the modem's CTS, low: it may send
+inline constexpr int kModemCts = 16;     // from the modem's RTS, low: we may send
 
 // 12 V activation output of 2011-2012 cars, not fitted
 inline constexpr int kActivationOn = 14;
@@ -72,6 +74,8 @@ inline constexpr std::array kPins{
     Pin{kModemTx, "MODEM_RXD_MCU", Safe::kFloating},  // must not feed a modem without supply
     Pin{kModemDtr, "MODEM_DTR", Safe::kFloating},     // same
     Pin{kModemRx, "MODEM_TXD_MCU", Safe::kFloating},
+    Pin{kModemRts, "MODEM_CTS_MCU", Safe::kFloating},  // must not feed a modem without supply
+    Pin{kModemCts, "MODEM_RTS_MCU", Safe::kFloating},
     Pin{kModemRi, "MODEM_RI", Safe::kInput},
     Pin{kModemWakeN, "MODEM_WAKE_N", Safe::kInput},
     Pin{kUsbDn, "USB_DN", Safe::kFloating},  // detaches the chip's own USB serial port

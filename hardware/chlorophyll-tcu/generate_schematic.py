@@ -177,7 +177,7 @@ sheet("mcu", "Controller: ESP32-S3-WROOM-1-N16R8", [
     "IO35, IO36 and IO37 are used by the PSRAM inside the N16R8 module: leave them open."])
 part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: "ESP_EN", 27: "ESP_IO0", 39: "VBAT_SENSE", 38: "ACC_N",
     4: "IGN_N", 5: "CAN_RXD", 24: "CAN_TXD_MCU", 7: "CAN_RS", 12: "CAN_WAKE_N", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
-    21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
+    21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 9: "MODEM_RTS_MCU", 25: "MODEM_CTS_MCU", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
     31: "LED_A", 36: "PROG_RX", 37: "PROG_TX"})
 row("mcu", 18, [("10u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
 row("mcu", 78, [("1k", "CAN_RXD", "CAN_WAKE_K", {"ref": "R57"}), ("BAT54", "CAN_WAKE_K", "CAN_WAKE_N", {"ref": "D12"}), ("100k", "+3V3", "CAN_WAKE_N", {"ref": "R56"}),
@@ -190,10 +190,13 @@ sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H and CAN_L isolate the block for bring-up.",
     "SN65HVD230: CAN_RS high = standby, 0.37 mA, still listening: any bus activity pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
-    "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57."])
+    "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57.",
+    "TP8 to TP11: the other terminals of M68 that have a wire in a 2015 car (41, 42, 49, 46). Pads only, never connect them to the ESP32 without protection."])
 nets67 = {hirose(1): "+12V_IN", hirose(2): "GND", hirose(3): "ACC_12V", hirose(4): "IGN_12V", hirose(9): "BUS_CANH", hirose(10): "BUS_CANL", hirose(11): "EV_ACT_12V", "MP": "GND"}
 part("vehicle", "J1", "M67", 30, 38, nets67)
-part("vehicle", "J2", "M68", 30, 78, {7: "USB_VBUS", 8: "USB_BUS_DN", 15: "GND", 16: "USB_BUS_DP", "SH": "USB_SHELL"})
+part("vehicle", "J2", "M68", 30, 78, {7: "USB_VBUS", 8: "USB_BUS_DN", 15: "GND", 16: "USB_BUS_DP", "SH": "USB_SHELL",
+    1: "U_VOICE", 2: "VOICE_GND", 9: "D_VOICE", 6: "NAVI_46"})
+for i, n in {8: "U_VOICE", 9: "VOICE_GND", 10: "D_VOICE", 11: "NAVI_46"}.items(): part("vehicle", f"TP{i}", "TP", 10 * (i - 7) + 5, 91, {1: n})
 part("vehicle", "U4", "CAN", 80, 42, {1: "CAN_TXD_MCU", 2: "GND", 3: "+3V3", 4: "CAN_RXD", 6: "CAN_L", 7: "CAN_H", 8: "CAN_RS"})
 part("vehicle", "D10", "NUP", 104, 42, {1: "BUS_CANH", 2: "BUS_CANL", 3: "GND"})
 row("vehicle", 17, [("-", "R"), ("0R", "CAN_H", "BUS_CANH"), ("0R", "CAN_L", "BUS_CANL"), ("120R", "BUS_CANH", "CAN_TERM"), ("JP", "CAN_TERM", "BUS_CANL"),
@@ -211,7 +214,8 @@ row("vehicle", 17, [("10k", "HSD_IN", "GND", {"dnp": True}), ("10k", "+3V3", "HS
 sheet("modem", "LTE modem and SIM", [
     "Quectel mini PCIe card: EG916Q-GL (LTE Cat 1 bis, worldwide). Same pins on EG915Q-NA and EG25-GL. A SIMCom SIM7600 card does NOT fit: its UART is on pins 17, 19, 44, 46.",
     "Socket pin names are the generic PCIe ones. Quectel: 11 RXD in, 13 TXD out, 17 RI, 31 DTR, 1 WAKE#, all at 3.3 V: no level shifter.",
-    "Before cutting the modem supply, the firmware sets RXD and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself. RI and WAKE# are pulled up to the modem supply, so they are low while it is off.",
+    "Flow control: 23 CTS is an input of the modem, 25 RTS is an output (Quectel, figure 5). Off by default, AT+IFC turns it on. The firmware can exchange both lines.",
+    "Before cutting the modem supply, the firmware sets RXD, CTS and DTR low or floating. R41 keeps RXD high while the ESP32 sleeps. The card pulls DTR up itself. RI and WAKE# are pulled up to the modem supply, so they are low while it is off.",
     "RI and WAKE# pulse low for 120 ms on each message, after AT+QCFG=risignaltype,physical. MODEM_RST high pulls PERST# low: reset after 150 to 460 ms.",
     "R42: pull-up of the SIM data line, as in Quectel's reference circuit. SIM detect is not used.",
     "J8, recovery of the modem: 1 GND, 2 USB D-, 3 USB D+, 4 debug TX, 5 debug RX. Debug UART is 1.8 V: never connect 3.3 V to it.",
@@ -219,14 +223,15 @@ sheet("modem", "LTE modem and SIM", [
     "C38: 470 uF low ESR, as Quectel asks. The ceramic capacitors alone are 347 uF nominal, less at 3.3 V."])
 gnds = (4, 9, 15, 18, 21, 26, 27, 29, 34, 35, 37, 40, 43, 50, "MP")
 part("modem", "J3", "MPCIE", 32, 48, {**{g: "GND" for g in gnds}, **{v: "+3V3_MODEM" for v in (2, 39, 41, 52)},
-    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 11: "M_RXD", 13: "M_TXD", 17: "MODEM_RI", 31: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP", 28: "M_DBG_RXD", 48: "M_DBG_TXD"})
+    1: "MODEM_WAKE_N", 8: "SIM_VDD", 10: "M_SIM_IO", 12: "M_SIM_CLK", 14: "M_SIM_RST", 11: "M_RXD", 13: "M_TXD", 17: "MODEM_RI", 23: "M_CTS", 25: "M_RTS", 31: "M_DTR", 22: "M_PERST_N", 36: "M_USB_DN", 38: "M_USB_DP", 28: "M_DBG_RXD", 48: "M_DBG_TXD"})
 row("modem", 17, [("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("100u", "+3V3_MODEM", "GND"), ("47u", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("100n", "+3V3_MODEM", "GND"), ("1u", "+3V3_MODEM", "GND"), ("-", "C"),
     ("-", "C"), ("-", "C"), ("-", "C"), ("-", "C")], x0=52)
 two("modem", "470u", "+3V3_MODEM", "GND", 115, 17, ref="C38")
 # resistors in series: they limit the current if a pin of the ESP32 is left high while the modem is off
 row("modem", 62, [("120R", "MODEM_RXD_MCU", "M_RXD"), ("120R", "MODEM_DTR", "M_DTR"), ("120R", "M_TXD", "MODEM_TXD_MCU"), ("100k", "+3V3_MODEM", "MODEM_RI"),
     ("100k", "MODEM_RST", "GND"), ("100n", "M_PERST_N", "GND"), ("22R", "M_SIM_IO", "SIM_IO"), ("22R", "M_SIM_CLK", "SIM_CLK"), ("22R", "M_SIM_RST", "SIM_RST"), ("100n", "SIM_VDD", "GND")], x0=62)
-row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_VDD", "SIM_IO", {"ref": "R42"}), ("100k", "+3V3_MODEM", "MODEM_WAKE_N", {"ref": "R54"})], x0=62)
+row("modem", 40, [("100k", "+3V3_MODEM", "M_RXD", {"ref": "R41"}), ("15k", "SIM_VDD", "SIM_IO", {"ref": "R42"}), ("100k", "+3V3_MODEM", "MODEM_WAKE_N", {"ref": "R54"}),
+    ("120R", "MODEM_CTS_MCU", "M_CTS", {"ref": "R59"}), ("120R", "M_RTS", "MODEM_RTS_MCU", {"ref": "R60"})], x0=62)
 part("modem", "Q6", "NFET", 68, 86, {1: "MODEM_RST", 2: "GND", 3: "M_PERST_N"})
 part("modem", "J5", "SIM", 122, 88, {1: "SIM_VDD", 2: "SIM_RST", 3: "SIM_CLK", 5: "GND", 7: "SIM_IO", "SH": "GND"})
 part("modem", "D11", "ESD4", 92, 88, {1: "SIM_IO", 3: "SIM_CLK", 4: "SIM_RST", 2: "GND", 5: "SIM_VDD"})
