@@ -5,13 +5,15 @@ KiCad's 3D models: set KICAD10_3DMODEL_DIR, or copy the needed ones to reference
 The makers' models (references/pdf/ and references/3dmodels/makers/, not in the repository) are used when present.
 The modem socket (TE) and M113 (from SnapMagic) use the models in MAKERS if present, else shapes drawn here from their datasheets.
 Same for the modem card (Quectel, account needed) and the fuse (SnapMagic: a 12 V part of the same 1812 size, for the picture only).
+In a second git worktree, set REFERENCES to the references/ folder of the first one. Without the makers' models, the picture
+of the documentation is not replaced: give another file name to get a picture with the shapes drawn here.
 """
 import math, os, re, subprocess, sys, tempfile
 from pathlib import Path
 import pcbnew
 from generate_board import HERE, PROJ, mm
 
-ROOT = HERE.parent.parent; PDF = ROOT / "references/pdf"; MAKERS = ROOT / "references/3dmodels/makers"
+ROOT = HERE.parent.parent; REFS = Path(os.environ.get("REFERENCES", ROOT / "references")); PDF = REFS / "pdf"; MAKERS = REFS / "3dmodels/makers"
 BLACK, GOLD, METAL = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45)
 TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
@@ -95,8 +97,10 @@ def blacken(src, dst):
 
 
 def main():
+    lost = [p.name for p in (MAKERS / "gt16c-1p-ds.step", MAKERS / "eg915q-na-minipcie.stp", MAKERS / "1812l200-12dr.step", MAKERS / "te-1775838-2.stp", PDF / "hirose-gt25h2-40dp-2.2h-10.stp", PDF / "hirose-gt17hn-16dp-2h.stp") if not p.exists()]
+    if lost and len(sys.argv) < 2: sys.exit(f"makers' models missing in {REFS}: {', '.join(lost)}. The picture of the documentation is not replaced.")
     b = pcbnew.LoadBoard(str(HERE / f"{PROJ}.kicad_pcb"))
-    env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(ROOT / "references/3dmodels"))
+    env = dict(os.environ); env.setdefault("KICAD10_3DMODEL_DIR", str(REFS / "3dmodels"))
     with tempfile.TemporaryDirectory() as t:
         m113 = MAKERS / "gt16c-1p-ds.step"; card = MAKERS / "eg915q-na-minipcie.stp"; fuse = MAKERS / "1812l200-12dr.step"
         te = MAKERS / "te-1775838-2.stp"; real = te.exists()
