@@ -116,7 +116,16 @@ number, so these photos are not committed either.
 | Case length, outside | 155.0 mm | `[VERIFIED: caliper]` |
 | Case width at the rim, inside | 88.7 mm | `[VERIFIED: caliper]` |
 | Rim to ceiling, label side | 21.1 mm | `[VERIFIED: caliper]` |
-| Free height above the board, label side | about 19 mm | estimate `[TO MEASURE]` |
+| Free height above the board, label side | 20.5 mm | `[VERIFIED: caliper]` |
+| Free height above the board, SIM side (low ceiling) | 14 mm | `[VERIFIED: caliper]` |
+| Free height, brass insert in the middle (X 52 to 63, Y 37 to 47) | 10.5 mm | `[VERIFIED: caliper]` |
+| Free height, flat parts of the SIM door frame (X 27 to 64, Y 0 to 25, and X 27 to 55, Y 55 to 70) | about 3.1 mm | 3D scan |
+| Free height, **two rails of the SIM door** (X 27.2 to 30.1 and 49.8 to 52.7, Y 14.5 to 52) | **0.4 mm** | `[VERIFIED: caliper]`, place: 3D scan |
+| Free height, **brass inserts of the right wall** (X 144.5 to the wall, Y 16.5 to 25 and 49.5 to 61.5) | **1.1 mm** | `[VERIFIED: caliper]`, place: 3D scan |
+| Reach of those inserts from the inside of the wall | 5.9 mm | `[VERIFIED: caliper]` |
+| Free height under the board | 3.1 mm | `[VERIFIED: caliper]`, two points |
+| Outside, width × height | about 90 × 30 mm | 3D scan of the closed case, ± 1 mm |
+| M113 opening, width | 11.2 mm | `[VERIFIED: caliper]` |
 | SIM opening, width inside / outside | 19.7 / 20.7 mm | `[VERIFIED: caliper]` |
 | M67 opening, width | 50.1 mm | `[VERIFIED: caliper]` |
 | M68 opening, height | 14.0 mm | `[VERIFIED: caliper]` |
@@ -131,6 +140,10 @@ number, so these photos are not committed either.
   off by about 0.4 mm at most. Keep parts
   and exposed copper away from the holes on both sides.
 - **End walls**: brass inserts protrude inwards. Keep tall parts and antennas away.
+
+A simple 3D model of both halves, made from these numbers, is in [hardware/case](../hardware/README.md#case-model).
+Heights are taken from the top of the posts, where the board rests. The scan (iPhone, KIRI Engine) agrees with the caliper
+within about 0.6 mm on the cover. The scan files are not committed.
 
 ## Connectors
 
@@ -326,5 +339,5 @@ terminals of M68 (41, 42, 49) show no trace here. The manual lists every termina
   legs if it does not match
 - [ ] GT25H2 sample: real width and height, fit in the harness, fit in the case
 - [x] Board thickness and hole diameters
-- [ ] Clearance under the case lid
+- [x] Clearance under the case lid: caliper and 3D scan, 2026-12-31
 - [x] Moulded part numbers on M67, M68 and M113

@@ -1,6 +1,6 @@
 # ESP32-S3 pins of the TCU board
 
-Each pin of the ESP32-S3-WROOM-1-N16R8 used by the board, checked on 2026-12-31 against the schematic, the PCB file
+Each pin of the ESP32-S3-WROOM-1U-N16R8 (same pins as the WROOM-1) used by the board, checked on 2026-12-31 against the schematic, the PCB file
 and the datasheets. **On paper only: no board exists yet.** The table in the firmware is
 [pins.hpp](../firmware/components/board/include/board/pins.hpp); a test compares it with the PCB file at each change.
 

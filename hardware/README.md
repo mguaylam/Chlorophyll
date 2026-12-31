@@ -9,7 +9,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 | Sheet | Content |
 |---|---|
 | `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
-| `mcu` | ESP32-S3-WROOM-1-N16R8 (16 MB of flash, 8 MB of PSRAM), programming header, status LED |
+| `mcu` | ESP32-S3-WROOM-1U-N16R8 (16 MB of flash, 8 MB of PSRAM), programming header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
 | `modem` | mini PCIe socket for a Quectel card (EG916Q-GL), nano SIM, modem recovery header |
 
@@ -29,10 +29,13 @@ board: stop using it once routing starts in KiCad.
 
 - **Stack-up**: 1.0 mm, 2 layers `[PROPOSAL]`. Ground fills both sides, joined by a 5 mm grid of vias.
 - **Case posts**: no part and no copper within 4.6 mm of the six large holes.
-- **Height limits**, estimated from the case photos: 2 mm for X 22 to 50, 3 mm for X 50 to
-  70 `[TO MEASURE: case]`. Under the modem card: 1.2 mm.
-- **ESP32-S3**: antenna end at the right edge, between the case inserts. The board is cut away under the
-  antenna and beside it (X 143.7 to the edge, Y 33 to 59.5), as Espressif recommends.
+- **Height limits**, from caliper readings and a 3D scan of the case ([tcu-board.md](../docs/tcu-board.md#case)): nothing under the two
+  rails of the SIM door nor under the brass inserts of the right wall, 2 mm for X 22 to 50, 3 mm for X 50 to 70. Under the modem card:
+  1.2 mm. Every part has at least 2 mm to spare under the scanned cover, with 0.8 mm of tolerance on its position.
+- **ESP32-S3**: the pads take two modules. **WROOM-1U-N16R8** is the first choice: 6 mm shorter, no built-in antenna, so a small 2.4 GHz
+  antenna goes on its socket and is glued in the case. **WROOM-1-N16R8** (built-in antenna) also fits, about 2.5 mm from the inserts. For
+  it, the board is cut away under the antenna and beside it (X 136.3 to the edge, Y 33 to 59.5), and no track passes within
+  15 mm. Metal of the case near that antenna may shorten its range `[TO MEASURE]`: one more reason for the 1U.
 - **Logo**: on the front silkscreen, 50 mm wide, read by `generate_board.py` from `brand/svg/logo-mono-black.svg`.
 - **Routing**: `route_board.py` draws the power areas, then `maze.cpp` routes the signals.
   It also overwrites the board. Order: `generate_board.py`, `route_board.py`, `render.py` (picture),
@@ -58,10 +61,20 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 124 and 127 mm, the modem recovery USB pair 30 and 27 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 116 and 124 mm, the modem recovery USB pair 29 and 27 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
 Weak points: the converter's feedback track passes under the inductor, the back is no longer
-a full ground plane, and the 5.7 mm antenna track is not matched to 50 Ω.
+a full ground plane, and the 9.6 mm antenna track is not matched to 50 Ω.
+
+## Case model
+
+`case/generate_case.py` writes `case-cover.step` and `case-bottom.step`: the two halves of the original case, drawn from the
+caliper readings and completed by the scan. Their origin is the top left corner of the board, on the component side: in KiCad, add
+them as 3D models of any footprint placed on that corner. Colours only tell the parts apart: rails of the SIM door in
+orange, its frame in blue, the door in green, brass in yellow.
+
+**To check the board, not to make a case**: caliper values are good to about 0.2 mm, positions from the scan to about 0.5 mm. The thickness of the walls,
+floor and ceiling is assumed. Clips, ribs, rounded corners and outside brackets are left out.
 
 ## Cost
 
@@ -119,6 +132,7 @@ the others soldered by hand, the quote was CA$45.49.
   The original is held by two soldered metal tabs, three holes each, about 11 mm apart
   `[estimate: photo]`; this one is held by **two M3 × 6 screws from under the board** (Hirose catalogue,
   page 53). Its three pins must not carry the pull of the car cable: never leave the screws out.
+- **Wi-Fi antenna, not in `bom.csv`**: 2.4 GHz, adhesive, with a short cable, for the WROOM-1U. Not needed with the WROOM-1.
 - **Screws and spacers, not in `bom.csv`**: 2 M3 × 6 screws for M113; 2 M2 screws, nuts and spacers of about
   3.1 mm for the modem card.
 - **CAN transceiver**: the TCAN3414 is not in JLCPCB's basic parts: about CA$4.44 more per order, plus the dearer chip
@@ -134,8 +148,9 @@ the others soldered by hand, the quote was CA$45.49.
 - [ ] Paper template tried on the two case pins; new M67 and M68 tried in the harness
 - [ ] Second review of the routing by an electronics person: buck converter loop, modem current path, CAN, USB
 - [ ] M113 (`GT16C-1P-DS`): room in the case for the screw ears, and for the screw heads under the board
-- [ ] Free height on the SIM side of the case, X 22 to 70
-- [ ] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch)
+- [x] Free height on the SIM side of the case, X 22 to 70: D11, C36 and Q5 were under a rail of the SIM door, moved
+- [x] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch): checked by the owner
+- [ ] Wi-Fi antenna for the ESP32-S3-WROOM-1U: check the type of its socket in the Espressif datasheet before buying
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes
 - [x] Modem supply: C38, 470 µF low ESR, as Quectel asks. Computed phase margin of the 3.3 V supply: about 80° or more, with or without the modem; real check on the bench
 - [x] Every factory part against JLCPCB's own footprints (`check_placement.py`): C38 was backwards, U.FL J6 a quarter turn off, SIM holder J5 0.35 mm off. All three corrected
