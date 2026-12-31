@@ -16,6 +16,7 @@ from generate_board import HERE, PROJ, mm
 ROOT = HERE.parent.parent; REFS = Path(os.environ.get("REFERENCES", ROOT / "references")); PDF = REFS / "pdf"; MAKERS = REFS / "3dmodels/makers"
 BLACK, GOLD, METAL = (.06, .06, .07), (.75, .55, .15), (.42, .43, .45)
 TAN, SILVER = (.45, .33, .22), (.62, .63, .65)
+ENGRAVED, PLATED = (.2, .2, .21), (.5, .36, .12)            # laser marking; flat gold pads, which the renderer makes brighter
 # x1 y1 z1 x2 y2 z2 colour, in mm from the footprint origin, y up
 # mini PCIe socket, from the TE drawing C-1775838
 ODD, EVEN = [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.8, 8), (-2.2, 18))], [[x0 + .8 * i for i in range(n)] for x0, n in ((-11.4, 8), (-1.8, 18))]
@@ -86,7 +87,9 @@ def recolour(src, dst):
         c = [float(v) for v in m[1].split(",")]
         return next((f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in n)})" for o, n in new.items() if all(abs(a - b) < .002 for a, b in zip(o, c))), m[0])
     s = re.sub(r"COLOUR_RGB\('',([^)]*)\)", f, Path(src).read_text(errors="ignore"))
-    for name, col in (("cyan", SILVER), ("yellow", GOLD)):   # the shield and the gold corners use named colours
+    yellow = "DRAUGHTING_PRE_DEFINED_COLOUR('yellow')"; head, tail = s.rsplit(yellow, 1)      # the last yellow is the engraving on the shield
+    s = head + f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in ENGRAVED)})" + tail
+    for name, col in (("cyan", SILVER), ("yellow", PLATED)):   # the shield, and the gold-plated pads and corners, use named colours
         s = s.replace(f"DRAUGHTING_PRE_DEFINED_COLOUR('{name}')", f"COLOUR_RGB('',{','.join(f'{v:.4f}' for v in col)})")
     Path(dst).write_text(s)
 
