@@ -19,7 +19,6 @@ enum class Battery : std::uint8_t {
     kEmpty,    // the TCU stops until the car is used
 };
 inline constexpr std::array kBatteryLimitsMv{12000, 11800, 11600};
-inline constexpr int kMinBatteryMv = kBatteryLimitsMv[1];
 
 // The voltage rises by itself once a load is gone: each level is only left 0.3 V above its limit.
 // A voltage that cannot be read counts as low, or keeps a worse level.
@@ -43,9 +42,9 @@ private:
 };
 
 struct Conditions {
-    std::optional<WallTime> now;    // empty until the network gave the time
-    std::optional<int> battery_mv;  // empty if it cannot be read, which refuses commands
-    bool car_on;                    // IGN
+    std::optional<WallTime> now;     // empty until the network gave the time
+    std::optional<Battery> battery;  // empty if it cannot be read, which refuses commands
+    bool car_on;                     // IGN
 };
 
 enum class Ruling { kRun, kExpired, kRefused };

@@ -11,8 +11,9 @@ constexpr Uptime kFirstState = 1s;          // for the car to send all its value
 constexpr Uptime kStatePeriod = 1min;       // for values that move slowly
 constexpr Uptime kQuietConnected = 5s;      // for the broker to deliver the next command
 constexpr Uptime kQuietDisconnected = 90s;  // to try cellular, then Wi-Fi [TO MEASURE]
-constexpr Uptime kLongestAwake = 3min;      // car unused, whatever the network and the broker do
+constexpr Uptime kLongestAwake = 3min;      // car and configuration unused, whatever the network and the broker do
 constexpr Uptime kBatterySteady = 2s;       // a short dip is not an empty battery
+constexpr int kWarningTries = 3;            // one a day, before the TCU stops without having told anyone
 constexpr std::size_t kMaxResults = 24;
 
 }  // namespace
@@ -21,8 +22,7 @@ Tcu::Tcu(Outside& outside, Memory& memory, std::string_view saved_queue)
     : outside_(outside),
       memory_(memory),
       queue_(CommandQueue::from_json(saved_queue)),
-      configuration_(std::exchange(memory.first_start, false)),
-      battery_seen_(memory.battery) {
+      configuration_(std::exchange(memory.first_start, false)) {
     outside_.allow_transmit(false);
     for (const auto& finished : queue_.finished()) {
         if (!finished.result.empty()) results_.push_back({finished.result});
@@ -88,7 +88,7 @@ void Tcu::poll(const Inputs& inputs) {
 
     const bool in_use = inputs.ignition || car_.awake(inputs.now);
     if (inputs.time && (in_use || !memory_.last_use)) memory_.last_use = inputs.time;
-    if (in_use || running_) used_at_ = busy_at_ = inputs.now;
+    if (in_use || running_ || configuration_open(inputs.now)) used_at_ = busy_at_ = inputs.now;
 
     publish_waiting(inputs.connected);
 }
@@ -97,10 +97,15 @@ void Tcu::start_next(const Inputs& inputs) {
     // Without the time, nothing can be judged. It comes from the network soon after connecting.
     if (!inputs.time && (!inputs.connected || inputs.now - connected_at_ < kClockPatience)) return;
 
+    if (battery_unsure(inputs)) return;
+
     const auto command = queue_.start_next(inputs.time);
     if (!command) return;
 
-    const Conditions conditions{inputs.time, inputs.battery_mv, inputs.ignition};
+    std::optional<Battery> battery;
+    // Under load, a worse level is not kept, but it counts here.
+    if (inputs.battery_mv) battery = battery_change_ ? battery_change_->level : memory_.battery;
+    const Conditions conditions{inputs.time, battery, inputs.ignition};
     const Verdict verdict = judge(*command, conditions, memory_.commands);
     switch (verdict.ruling) {
         case Ruling::kExpired: return finish(Status::kExpired, {}, inputs.time);
@@ -145,16 +150,35 @@ void Tcu::finish(Status status, std::optional<Reason> reason, std::optional<Wall
 }
 
 void Tcu::watch_battery(const Inputs& inputs) {
-    const Battery level = battery_level(inputs.battery_mv, memory_.battery);
-    if (std::exchange(battery_seen_, level) != level) battery_steady_since_ = inputs.now;
-    if (level == memory_.battery || inputs.now - battery_steady_since_ < kBatterySteady) return;
+    if (inputs.battery_mv) battery_read_at_ = inputs.now;
+    // The limits are for a battery at rest. Under load, the level can only get better.
+    const bool at_rest = !running_ && !inputs.ignition && !inputs.accessory && !car_.awake(inputs.now);
+    if (std::exchange(at_rest_, at_rest) != at_rest) battery_change_.reset();
 
-    if (level > memory_.battery && level >= Battery::kVeryLow) {
-        const Alert alert = level == Battery::kEmpty ? Alert::kBatteryEmpty : Alert::kBatteryLow;
+    Battery& known = memory_.battery;
+    const Battery level = battery_level(inputs.battery_mv, known);
+    if (level == known) return battery_change_.reset();
+
+    const bool worse = level > known;
+    if (!battery_change_ || (battery_change_->level > known) != worse) battery_change_ = {inputs.now, level};
+    Battery& closest = battery_change_->level;
+    closest = worse ? std::min(closest, level) : std::max(closest, level);
+    if (inputs.now - battery_change_->since < kBatterySteady || (worse && !at_rest)) return;
+
+    known = closest;
+    battery_change_.reset();
+    if (worse && known >= Battery::kVeryLow) {
+        const Alert alert = known == Battery::kEmpty ? Alert::kBatteryEmpty : Alert::kBatteryLow;
         memory_.unsent_warning = {alert, inputs.battery_mv, inputs.time};
+        memory_.warning_tries = 0;
         warning_number_.reset();
     }
-    memory_.battery = level;
+}
+
+// Too early to judge a command: it would be refused for a short dip.
+bool Tcu::battery_unsure(const Inputs& inputs) const {
+    const Uptime since = battery_change_ ? battery_change_->since : inputs.now - kBatterySteady;
+    return inputs.now - std::max(since, inputs.battery_mv ? since : battery_read_at_) < kBatterySteady;
 }
 
 void Tcu::watch_state(const Inputs& inputs) {
@@ -212,6 +236,7 @@ bool Tcu::save() { return saved_ = outside_.save_queue(queue_.to_json()); }
 
 bool Tcu::may_sleep(const Inputs& inputs) const {
     if (running_ || inputs.ignition || car_.awake(inputs.now) || configuration_open(inputs.now)) return false;
+    if (inputs.updating || (inputs.time && queue_.has_due(inputs.time))) return false;
     const auto planned = queue_.next_planned();
     if (inputs.time && planned && *planned - kEarly <= *inputs.time) return false;  // no time for a nap
     if (inputs.now - used_at_ >= kLongestAwake) return true;
@@ -228,6 +253,7 @@ SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) {
 
     Parked parked{
         .battery = memory_.battery,
+        .alert_waiting = memory_.unsent_warning && memory_.warning_tries < kWarningTries,
         .doorbell_ready = doorbell_ready,
         .bell_allowed = bell_allowed_,
         .sleeps_without_time = memory_.sleeps_without_time,
@@ -236,6 +262,7 @@ SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) {
         parked.unused_for = *inputs.time - memory_.last_use.value_or(*inputs.time);
         if (const auto planned = queue_.next_planned()) parked.planned_in = *planned - *inputs.time;
     }
+    if (memory_.battery == Battery::kEmpty) ++memory_.warning_tries;
     memory_.sleeps_without_time = inputs.time ? 0 : memory_.sleeps_without_time + 1;
     return chlorophyll::plan_sleep(parked);
 }

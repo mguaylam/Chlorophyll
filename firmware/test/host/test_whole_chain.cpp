@@ -303,3 +303,17 @@ TEST_CASE_FIXTURE(ParkedCar, "a car stored all winter: the owner is told, then t
     settle();
     CHECK(plan->bell_on);
 }
+
+TEST_CASE_FIXTURE(ParkedCar, "no network when the battery gets empty: the owner is told the next day") {
+    cellular = false;
+    battery_mv = 11550;
+    run(2h);
+    CHECK(broker.alerts.empty());
+    cellular = true;
+    run(25h);
+    REQUIRE(broker.alerts.size() == 1);
+    CHECK(broker.alerts[0].contains("battery_12v_empty"));
+    const int stopped = wake_ups;
+    run(24h * 5);
+    CHECK(wake_ups == stopped);
+}

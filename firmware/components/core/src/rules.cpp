@@ -38,7 +38,7 @@ Verdict judge(const Command& command, const Conditions& conditions, RateLimiter&
     if (!conditions.now) return refuse(Reason::kClockNotSet);
     if (*conditions.now >= command.expires_at) return {Ruling::kExpired};
     if (command.expires_at > *conditions.now + kHorizon) return refuse(Reason::kTooFarAhead);
-    if (conditions.battery_mv.value_or(0) < kMinBatteryMv) return refuse(Reason::kBatteryLow);
+    if (conditions.battery.value_or(Battery::kEmpty) >= Battery::kVeryLow) return refuse(Reason::kBatteryLow);
     // Nobody published what these requests do while driving.
     const bool harmless = command.action == Action::kRefresh || command.action == Action::kConfigure;
     if (conditions.car_on && !harmless) return refuse(Reason::kCarOn);

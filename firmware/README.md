@@ -75,7 +75,10 @@ The tests check, among others:
 
 The simulated car does what the docs say. What they mark as unknown, such as the frame that wakes a 2015 car, stays to be tested on the car.
 
-Not written yet: the `link` and `alert` topics. They come with the drivers.
+Not written yet, they come with the drivers:
+
+- the `alert` topic, except the two alerts about the 12 V battery;
+- the `link` topic. Two points to settle: `next_check_in` is only known in `plan_sleep()`, too late to publish it, and a stopped TCU has none.
 
 ## Rules
 

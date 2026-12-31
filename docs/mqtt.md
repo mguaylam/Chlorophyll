@@ -38,7 +38,7 @@ persistent session, and finds the command waiting in the broker. Wires, states, 
 |---|---|
 | Driving or charging | ESP32 connected permanently, commands are immediate |
 | Parked | Doorbell, keepalive about 10 min. Check-in about every 15 min `[TO MEASURE]` |
-| Parked for several days, or 12 V battery low | Modem off, check-in every hour, then less often (thresholds `[TBD]`) |
+| Parked for several days, or 12 V battery low | Modem off, check-in every hour, then less often, then none: [thresholds](cellular-wake.md) |
 
 **Neither the doorbell nor a check-in touches the CAN bus.** Only a real command wakes the car.
 
@@ -108,7 +108,8 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
   Repeating timers belong to the client, which sends each command in advance.
 - `v` may be left out of a command: it then means 1.
 - A command takes 512 bytes at most, and `id` is a text of 64 bytes at most.
-- `id` (optional) is copied into `result`, to match the two. Receiving a command twice (QoS 1
+- `id` (optional, recommended) is copied into `result`, to match the two. Two commands with the same action, the same `expires_at` and no `id`
+  are the same command: the second one is dropped. Receiving a command twice (QoS 1
   allows it) is harmless: the TCU remembers the last ones, and asking for heating twice is the same as once.
 - The TCU **stores the command before acknowledging it** to the broker, so that a crash cannot lose it.
 - The TCU also keeps the **last result** of a command until the broker has it. It may arrive late, or twice, always the same.
@@ -128,11 +129,11 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 |---|---|
 | `bad_message`, `unknown_action`, `unsupported_version` | The command could not be read. A missing or wrong `expires_at` is a `bad_message` |
 | `clock_not_set` | The TCU does not know the time yet, so it cannot tell whether the command expired |
-| `battery_12v_low` | Below 11.8 V, or the voltage could not be read |
+| `battery_12v_low` | Below 11.8 V for 2 s, and until 12.1 V, or the voltage could not be read |
 | `car_on` | Climate and charge requests are refused while the ignition is on. `refresh` and `configure` work |
 | `too_many_commands` | More than 6 in a row, then one every 30 min (proposal) |
 | `too_far_ahead` | `expires_at` is more than 48 h ahead (proposal). Such commands could hold the queue forever |
-| `storage_failed` | The TCU cannot write to its flash, so it could not avoid running the command twice |
+| `storage_failed` | The TCU cannot write to its flash, so it could not avoid running the command twice. If the flash works again after a restart, the command may still run until it expires |
 | `queue_full` | 8 commands are already waiting, or 5 planned ones |
 | `interrupted` | The TCU restarted while running it. It is not run again |
 | `no_answer`, `car_asleep` | The car did not wake up, or went to sleep twice before the end |
@@ -172,7 +173,7 @@ look like a failure.
 
 `charge_finished`, `charge_interrupted`, `not_plugged_in` (the reminder of the original
 TCU), `battery_12v_low` (below 11.8 V) or `battery_12v_empty` (below 11.6 V: last message before the TCU stops). The last two carry
-`battery_12v` in volts, and are sent once each time the level is reached.
+`battery_12v` in volts, and are sent once each time the level is reached, with the car at rest.
 
 ### `location`
 
@@ -208,7 +209,7 @@ They hold even if the server is wrong or compromised:
 1. Follow the bus rules of [leaf-2015.md](leaf-2015.md): never transmit on a sleeping
    bus except to run a command, and stop when the car asks for sleep.
 2. Limit how often commands and wake-ups can happen. A doorbell that rings too often is ignored until the next check-in.
-3. Refuse commands when the 12 V battery is too low (12.0 V, proposal).
+3. Refuse commands when the 12 V battery is too low (11.8 V, proposal).
 4. Accept only the actions listed above.
 5. Firmware updates must be signed, and keys stored encrypted.
 

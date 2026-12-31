@@ -90,6 +90,8 @@ TEST_CASE("the lower the 12 V battery, the less the TCU does") {
     parked.battery = Battery::kEmpty;
     parked.planned_in = 1h;
     CHECK(plan_sleep(parked) == SleepPlan{false, false, std::nullopt});  // only the car wakes it up
+    parked.alert_waiting = true;
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, 24h});  // to tell the owner, not for the command
 }
 
 TEST_CASE("a stored car is still watched, less often") {

@@ -19,7 +19,7 @@ constexpr seconds kCheckInVeryLow = 24h;
 constexpr seconds kShortest = 5s;
 
 seconds interval(const Parked& parked, bool saving) {
-    if (parked.battery == Battery::kVeryLow) return kCheckInVeryLow;
+    if (parked.battery >= Battery::kVeryLow) return kCheckInVeryLow;
     if (parked.unused_for >= kVeryLongParking) return kCheckInStored;
     const seconds usual = saving ? kCheckInSaving : parked.doorbell_ready ? kCheckIn : kCheckInNoDoorbell;
     if (parked.doorbell_ready) return usual;
@@ -30,11 +30,12 @@ seconds interval(const Parked& parked, bool saving) {
 }  // namespace
 
 SleepPlan plan_sleep(const Parked& parked) {
-    if (parked.battery == Battery::kEmpty) return {false, false, std::nullopt};
+    const bool empty = parked.battery == Battery::kEmpty;
+    if (empty && !parked.alert_waiting) return {false, false, std::nullopt};
 
     const bool saving = parked.battery != Battery::kGood || parked.unused_for >= kLongParking;
     seconds duration = interval(parked, saving);
-    if (parked.planned_in) duration = std::min(duration, *parked.planned_in - kEarly);
+    if (parked.planned_in && !empty) duration = std::min(duration, *parked.planned_in - kEarly);
     const bool modem_on = !saving && parked.doorbell_ready;
     return {modem_on, modem_on && parked.bell_allowed, std::max(duration, kShortest)};
 }

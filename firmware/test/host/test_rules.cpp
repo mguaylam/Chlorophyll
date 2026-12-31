@@ -9,7 +9,7 @@ namespace {
 const WallTime kNow = *parse_time("2026-12-29T19:00:00Z");
 const Command kHeat{Action::kClimateOn, kNow + 5min};
 const Command kRefresh{Action::kRefresh, kNow + 5min};
-const Conditions kGood{kNow, 12600, false};
+const Conditions kGood{kNow, Battery::kGood, false};
 
 Verdict judge_once(const Command& command, const Conditions& conditions) {
     RateLimiter limiter;
@@ -44,11 +44,11 @@ TEST_CASE("without the time, nothing runs") {
 
 TEST_CASE("a low or unreadable 12 V battery refuses") {
     Conditions low = kGood;
-    low.battery_mv = kMinBatteryMv - 1;
+    low.battery = Battery::kVeryLow;
     CHECK(judge_once(kRefresh, low).reason == Reason::kBatteryLow);
-    low.battery_mv = kMinBatteryMv;
+    low.battery = Battery::kLow;
     CHECK(judge_once(kRefresh, low).ruling == Ruling::kRun);
-    low.battery_mv.reset();
+    low.battery.reset();
     CHECK(judge_once(kHeat, low).reason == Reason::kBatteryLow);
 }
 
@@ -80,7 +80,7 @@ TEST_CASE("a flood of commands is slowed down") {
 TEST_CASE("a refused command does not use the allowance") {
     RateLimiter limiter;
     Conditions low = kGood;
-    low.battery_mv = 11000;
+    low.battery = Battery::kEmpty;
     for (int i = 0; i < 20; ++i) judge(kHeat, low, limiter);
     CHECK(judge(kHeat, kGood, limiter).ruling == Ruling::kRun);
 }

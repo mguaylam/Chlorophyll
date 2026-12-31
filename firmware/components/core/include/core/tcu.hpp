@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace chlorophyll {
@@ -23,6 +24,8 @@ public:
     // Called only while connected. Returns a number to give back to Tcu::on_published() once the broker
     // has the message (QoS 1), or nothing if it cannot be taken now. The Tcu keeps the message until
     // then, and publishes it again after a disconnection: the MQTT client may forget it.
+    // Must never wait for the MQTT client: esp-mqtt holds its own lock while it hands over a command, and
+    // each would wait for the other. Put the message in a queue, and return a number of your own.
     virtual std::optional<int> publish(Topic topic, const std::string& message) = 0;
 
     // Writes to flash, and returns once it is there. False if that failed. Up to about 10 kB: in NVS, a
@@ -42,6 +45,8 @@ protected:
 };
 
 // Kept in RTC memory during deep sleep, lost when the 12 V is disconnected. Plain data only.
+// RTC_DATA_ATTR is not enough: it is reset after a crash or an update too, which would give a fresh
+// allowance of commands. Use RTC_NOINIT_ATTR, with a checksum.
 struct Memory {
     struct State {
         CarState car;
@@ -60,10 +65,12 @@ struct Memory {
     std::optional<WallTime> last_use{};   // of the car, or of a command
     std::optional<State> unsent_state{};  // the latest one, until the broker has it
     std::optional<Warning> unsent_warning{};
+    int warning_tries = 0;  // sleeps with an empty battery and this warning still unsent
     Battery battery = Battery::kGood;
     bool first_start = true;
     int sleeps_without_time = 0;
 };
+static_assert(std::is_trivially_copyable_v<Memory>);
 
 // Ties the parts together: commands in, results and state out, one command at a time on the car.
 // All calls must come from the same task, or be protected by the same lock.
@@ -76,6 +83,8 @@ public:
         bool ignition;
         bool connected;          // to the broker
         bool configured = true;  // the settings of the broker are known
+        bool accessory = false;  // ACC: the 12 V battery feeds the car
+        bool updating = false;   // new firmware on its way; the driver gives up by itself if it stalls
     };
 
     Tcu(Outside& outside, Memory& memory, std::string_view saved_queue);
@@ -87,8 +96,8 @@ public:
     // The broker has the message that publish() gave this number to.
     void on_published(int number);
 
-    // The doorbell woke the TCU up.
-    void on_bell(WallTime time) { bell_allowed_ = memory_.bells.try_take(time); }
+    // The doorbell woke the TCU up. Without the time, rings cannot be counted: only check-ins until then.
+    void on_bell(std::optional<WallTime> time) { bell_allowed_ = time && memory_.bells.try_take(*time); }
 
     void on_frame(const CanFrame& frame, Uptime now) { car_.on_frame(frame, now); }
 
@@ -100,6 +109,11 @@ public:
 
     // The owner may change the settings now.
     bool configuration_open(Uptime now) const { return configuration_.is_open(now); }
+
+    // The owner did something in the configuration page: leave time to finish.
+    void on_configuration_used(Uptime now) {
+        if (configuration_open(now)) configuration_.request(now);
+    }
 
     // Last call before deep sleep, once may_sleep() is true.
     SleepPlan plan_sleep(const Inputs& inputs, bool doorbell_ready);
@@ -114,6 +128,7 @@ private:
     void advance(const Inputs& inputs);
     void finish(Status status, std::optional<Reason> reason, std::optional<WallTime> time);
     void watch_battery(const Inputs& inputs);
+    bool battery_unsure(const Inputs& inputs) const;
     void watch_state(const Inputs& inputs);
     void publish_waiting(bool connected);
     void add_result(std::string_view id, Status status, std::optional<Reason> reason, std::optional<WallTime> time);
@@ -133,8 +148,14 @@ private:
     std::optional<int> warning_number_;
 
     ConfigurationWindow configuration_;
-    Uptime battery_steady_since_{};
-    Battery battery_seen_;
+    // The voltage shows another level than the one in memory.
+    struct BatteryChange {
+        Uptime since;
+        Battery level;  // of those seen since, the closest to the one in memory
+    };
+    std::optional<BatteryChange> battery_change_;
+    Uptime battery_read_at_{};
+    bool at_rest_ = false;
 
     CarState reported_;
     std::optional<Uptime> reported_at_;

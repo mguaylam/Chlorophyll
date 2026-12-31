@@ -11,6 +11,7 @@ namespace chlorophyll {
 // does not know the time. Life of a parked TCU: docs/cellular-wake.md.
 struct Parked {
     Battery battery = Battery::kGood;
+    bool alert_waiting = false;          // the broker does not have the last alert yet: worth another try
     bool doorbell_ready = false;         // modem connected to the broker and subscribed
     bool bell_allowed = true;            // it has not rung too often
     std::chrono::seconds unused_for{};   // since the car was last used

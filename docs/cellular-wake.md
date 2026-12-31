@@ -107,9 +107,9 @@ stateDiagram-v2
 | Not used for 7 days, then 14 days | every hour, then every 6 h |
 | 12 V below 12.0 V | every hour |
 | 12 V below 11.8 V | once a day. The owner gets an alert, commands are refused |
-| 12 V below 11.6 V | none, after a last alert |
+| 12 V below 11.6 V | none, after a last alert. Without network, it is tried again once a day, three times |
 
-Voltages are at rest, about 50, 30 and 20 % of charge for a lead-acid battery. Each level is left 0.3 V above its limit. **No published value
+Voltages are at rest: with the car on or awake, a level can only get better. They are about 50, 30 and 20 % of charge for a lead-acid battery. Each level is left 0.3 V above its limit. **No published value
 says when a Leaf no longer starts** `[TO MEASURE: car]`.
 
 If the TCU has found no network since the 12 V was connected, it tries less and less often, down to every 6 h (proposal).

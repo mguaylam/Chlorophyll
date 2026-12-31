@@ -218,7 +218,7 @@ private:
             const bool rung = bell && plan && plan->bell_on && cellular;
             if (rung || car.awake() || ignition || now_ >= wake_at_) {
                 boot(false);
-                if (rung) tcu_->on_bell(time());
+                if (rung) tcu_->on_bell(clock_set_ ? std::optional(time()) : std::nullopt);
             }
             return;
         }
