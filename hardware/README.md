@@ -9,7 +9,7 @@ KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schema
 | Sheet | Content |
 |---|---|
 | `power` | Fuse, TVS, reverse protection, 3.3 V / 3.5 A buck, modem switch |
-| `mcu` | ESP32-S3-WROOM-1U-N16R8 (16 MB of flash, 8 MB of PSRAM), programming header, status LED |
+| `mcu` | ESP32-S3-WROOM-1U-N16R8 (16 MB of flash, 8 MB of PSRAM), programming header, expansion header, status LED |
 | `vehicle` | M67, M68, CAN transceiver, ACC/IGN inputs, navi USB |
 | `modem` | mini PCIe socket for a Quectel card (EG916Q-GL), nano SIM, modem recovery header |
 
@@ -94,7 +94,7 @@ Economic assembly, CA$. All 38 part types were available. The board has changed 
 The last increase is C38, the 470 µF capacitor that Quectel asks for on the modem supply: the part and one more fee.
 The site asks to confirm the SRV05-4 (U5, D11) by hand in the parts list. If left unticked, it is not fitted.
 
-By hand: the vehicle connectors, the two pin headers and the ESP32, which would need the dearer
+By hand: the vehicle connectors, the pin headers (J4, J8, and J9 if wanted) and the ESP32, which would need the dearer
 Standard assembly. Eight part types still carry the fee, with no fee-free equivalent found: buck converter, CAN transceiver, inductor, fuse,
 modem socket, SIM holder, U.FL and C38. On 2026-12-29, before C38, with only the buck converter left and
 the others soldered by hand, the quote was CA$45.49.
@@ -126,6 +126,10 @@ the others soldered by hand, the quote was CA$45.49.
   access to the debug UART (V1.2, table 5): it was missing. J8 is there because the case is too low
   left of the socket for pins of 11.5 mm. **Pins 4 and 5 of J8 are at 1.8 V.** Details:
   [cellular-wake.md](../docs/cellular-wake.md#updates-and-recovery).
+- **Expansion, J9**: seven holes at 2.54 mm for a module added later (sensor, screen, relay board). JLCPCB leaves them empty; solder a pin header
+  if you need it. In order: 3.3 V, GND, GPIO39, 40, 41, 42 and 6. Names are printed on the board. GPIO6 can wake the ESP32 from deep sleep, the others cannot.
+  **3.3 V signals only, without protection**: for a module inside the case, not for wires that leave it. Its 3.3 V stays on when the car is parked:
+  the module must sleep, or it drains the 12 V battery. The case has about 20 mm of height there.
 - **CAN termination**: fitted but disconnected (solder jumper open), like the original.
 - **Not fitted**: 12 V activation output (2011-2012 cars).
 - **M113**: `GT16C-1P-DS`, soldered by hand, centred at X 139.0 (from a photo, ±0.5 mm), front at

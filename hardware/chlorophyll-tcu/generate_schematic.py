@@ -123,6 +123,7 @@ P = {
     "M67": ("Chlorophyll", "M67_GT25H2-40DP", "GT25H2-40DP-2.2H(10)", "Chlorophyll:Hirose_GT25H2-40DP-2.2H", ""),
     "M68": ("Chlorophyll", "M68_GT17HN-16DP", "GT17HN-16DP-2H(56)", "Chlorophyll:Hirose_GT17HN-16DP-2H", ""),
     "HDR": ("Connector_Generic", "Conn_01x06", "PROG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ""),
+    "HDR7": ("Connector_Generic", "Conn_01x07", "EXPANSION", "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical", ""),
     "HDR5": ("Connector_Generic", "Conn_01x05", "MODEM RECOVERY", "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical", ""),
     "UFL": ("Connector", "Conn_Coaxial", "U.FL", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", "C88374"),
     "M113": ("Connector", "Conn_Coaxial", "GT16C-1P-DS", "Chlorophyll:Hirose_GT16C-1P-DS", ""),
@@ -178,15 +179,17 @@ sheet("mcu", "Controller: ESP32-S3-WROOM-1U-N16R8", [
     "CAN_TXD_MCU is on IO47: IO1 to IO20 can go low for 60 us at power-up, which would transmit on the bus. R58 keeps it recessive.",
     "VBAT_SENSE = battery / 11 on ADC1. The USB port goes to the car, so programming uses header J4.",
     "J4: 1 +3V3, 2 GND, 3 board TX, 4 board RX, 5 EN, 6 IO0.",
+    "J9, for a module added later, pins optional: 1 +3V3 (always on), 2 GND, 3 IO39, 4 IO40, 5 IO41, 6 IO42, 7 IO6 (can wake the ESP32). 3.3 V signals only.",
     "IO35, IO36 and IO37 are used by the PSRAM inside the N16R8 module: leave them open."])
 part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: "ESP_EN", 27: "ESP_IO0", 39: "VBAT_SENSE", 38: "ACC_N",
     4: "IGN_N", 5: "CAN_RXD", 24: "CAN_TXD_MCU", 7: "CAN_RS", 12: "CAN_WAKE_N", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
     21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 9: "MODEM_RTS_MCU", 25: "MODEM_CTS_MCU", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
-    31: "LED_A", 36: "PROG_RX", 37: "PROG_TX"})
+    31: "LED_A", 36: "PROG_RX", 37: "PROG_TX", 6: "EXP_IO6", 32: "EXP_IO39", 33: "EXP_IO40", 34: "EXP_IO41", 35: "EXP_IO42"})
 row("mcu", 18, [("10u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
 row("mcu", 78, [("1k", "CAN_RXD", "CAN_WAKE_K", {"ref": "R57"}), ("BAT54", "CAN_WAKE_K", "CAN_WAKE_N", {"ref": "D12"}), ("100k", "+3V3", "CAN_WAKE_N", {"ref": "R56"}),
     ("2n2", "CAN_WAKE_N", "GND", {"ref": "C40"}), ("10k", "+3V3", "CAN_TXD_MCU", {"ref": "R58"})], x0=92)
 part("mcu", "J4", "HDR", 110, 48, {1: "+3V3", 2: "GND", 3: "PROG_TX", 4: "PROG_RX", 5: "ESP_EN", 6: "ESP_IO0"})
+part("mcu", "J9", "HDR7", 128, 48, {1: "+3V3", 2: "GND", 3: "EXP_IO39", 4: "EXP_IO40", 5: "EXP_IO41", 6: "EXP_IO42", 7: "EXP_IO6"})
 
 # ================================================================ VEHICLE
 sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [

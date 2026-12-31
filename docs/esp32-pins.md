@@ -51,9 +51,11 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 | 21 | 23 | `VBUS_SENSE` | 5 V of the navigation unit | input | 5 V gives 2.98 V, and 4.16 V is the lowest value read as 1 for certain. No ADC on this pin |
 | 38 | 31 | `LED_A` | Status LED | low | Not an RTC pin: the LED is off in deep sleep |
 | 47 | 24 | `CAN_TXD_MCU` | To the transceiver | high | Recessive. No pulse at power-up, R58 pulls it up. Problem 1 |
+| 6 | 6 | `EXP_IO6` | Expansion header J9 | off | RTC pin, so a module can wake the chip. **Goes low for about 60 µs at power-up**: not for a signal that starts something. ADC1 |
+| 39 to 42 | 32 to 35 | `EXP_IO39` to `EXP_IO42` | Expansion header J9 | off | Not RTC pins: no wake-up from deep sleep. Any digital use: serial port, I²C, SPI. Also the chip's JTAG pins |
 | 43 / 44 | 37 / 36 | `PROG_TX` / `PROG_RX` | Console and programming, J4 | left alone | UART0 |
 
-- **Free**: 3 (strapping), 6, 39 to 42, 45 and 46 (strapping).
+- **Free**: 3, 45 and 46, all strapping pins.
 - **Do not use**: 35, 36 and 37, taken by the PSRAM of the N16R8. The board leaves them open, as well as 3, 45 and 46, whose
   default levels suit both normal start and serial programming.
 

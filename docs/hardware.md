@@ -38,7 +38,7 @@ stay unpopulated. The goal is the lowest cost with the least soldering risk:
 | Who | What |
 |---|---|
 | Factory (JLCPCB Economic assembly, one side only) | Power supply, CAN transceiver, protections, mini PCIe socket, SIM holder, U.FL |
-| By hand | M67, M68, M113, ESP32-S3 module, programming header J4, modem recovery header J8 |
+| By hand | M67, M68, M113, ESP32-S3 module, programming header J4, modem recovery header J8, expansion header J9 (optional) |
 | Plugged in | LTE modem card and its antenna cable |
 
 - **ESP32**: soldered as a WROOM module, not a socketed dev board. A dev board adds

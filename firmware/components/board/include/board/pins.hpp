@@ -87,6 +87,11 @@ inline constexpr std::array kPins{
     Pin{kActivationOn, "HSD_IN", Safe::kPullDown},
     Pin{kActivationStatus, "HSD_STATUS", Safe::kPullDown},
     Pin{kLed, "LED_A", Safe::kLow},
+    Pin{6, "EXP_IO6", Safe::kFloating},  // expansion header J9, nothing connected yet
+    Pin{39, "EXP_IO39", Safe::kFloating},
+    Pin{40, "EXP_IO40", Safe::kFloating},
+    Pin{41, "EXP_IO41", Safe::kFloating},
+    Pin{42, "EXP_IO42", Safe::kFloating},
     Pin{kBoot, "ESP_IO0", Safe::kLeave},
     Pin{kConsoleTx, "PROG_TX", Safe::kLeave},
     Pin{kConsoleRx, "PROG_RX", Safe::kLeave},
