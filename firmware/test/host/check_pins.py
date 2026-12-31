@@ -22,6 +22,7 @@ CONSTANT_TO_NET = {
     "kCanRxd": "CAN_RXD", "kCanTxd": "CAN_TXD_MCU", "kCanRs": "CAN_RS", "kCanWakeN": "CAN_WAKE_N",
     "kModemWakeN": "MODEM_WAKE_N", "kModemPowerOn": "MODEM_PWR_EN", "kModemRi": "MODEM_RI", "kModemDtr": "MODEM_DTR",
     "kModemReset": "MODEM_RST", "kModemTx": "MODEM_RXD_MCU", "kModemRx": "MODEM_TXD_MCU",
+    "kModemRts": "MODEM_CTS_MCU", "kModemCts": "MODEM_RTS_MCU",
     "kActivationOn": "HSD_IN", "kActivationStatus": "HSD_STATUS",
     "kUsbDn": "USB_DN", "kUsbDp": "USB_DP", "kVbusSense": "VBUS_SENSE",
     "kBoot": "ESP_IO0", "kLed": "LED_A", "kConsoleTx": "PROG_TX", "kConsoleRx": "PROG_RX",

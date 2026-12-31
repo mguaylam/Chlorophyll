@@ -44,7 +44,7 @@ The voltages are still to be checked in the car before the new board is plugged 
 | 9 | L | **EV CAN H** | Direct EV-CAN access at the TCU |
 | 10 | G | **EV CAN L** | |
 | 11 | — | listed "–" in SM, but see activation-request note below | `[VERIFIED: SM AV-538 — "–"]` / `[TO CONFIRM: OVMS]` |
-| others | — | not connected / unlabeled | `[VERIFIED: SM AV-538 — listed as "–"]` |
+| 5 to 8, 12 to 40 | — | no wire | `[VERIFIED: SM AV-538 — each one listed as "–"]` |
 
 **EV System Activation Request (candidate — TX path for remote climate)**:
 on the **2011–2012 Leaf (ZE0)**, OVMS generates the *"EV System Activation
@@ -111,6 +111,8 @@ Separate analog voice channel on the same connector
 `[VERIFIED: SM AV-538/AV-540]`: TCU 41 (U VOICE) ↔ AV 68 (U-VOICE),
 TCU 49 (D VOICE) ↔ AV 76 (D-VOICE), TCU 42 (VOICE GND) ↔ AV 67 (GND),
 TCU 46 ↔ AV 63 ("MANUFACTURE SPECIFIC"), TCU 57 = connector chassis ground.
+Terminals 43 to 45 and 50 to 54 have no wire `[VERIFIED: SM AV-538]`. On our board, 41, 42, 46 and 49 go to test
+pads only (TP8 to TP11), and 57 to ground.
 
 Who supplies VBUS (i.e. which side is USB host): `[TO MEASURE: voltage on
 TCU 47 with TCU unplugged — if the AV unit drives 5 V, the AV unit is host]`.

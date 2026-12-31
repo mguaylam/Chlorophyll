@@ -12,7 +12,7 @@ from generate_board import HERE, PROJ, W, H, OX, OY, HOLES, KEEP, P, mm
 
 F, B = pcbnew.F_Cu, pcbnew.B_Cu
 CL, VIA, DRILL = 0.15, 0.6, 0.3
-SEED = 2                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
+SEED = 3                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
 G3, VM, V12 = "+3V3", "+3V3_MODEM", "+12V_P"
 box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
 # front copper areas: net, outline
