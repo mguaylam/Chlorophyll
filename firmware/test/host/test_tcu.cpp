@@ -1,0 +1,342 @@
+#include "core/tcu.hpp"
+
+#include <doctest/doctest.h>
+
+#include <vector>
+
+using namespace chlorophyll;
+
+namespace {
+
+const WallTime kStart = *parse_time("2026-12-29T19:00:00Z");
+constexpr CanFrame kKeepAwake{0x50B, 7, {0, 0, 0, 0xC0}};
+constexpr CanFrame kSoc{0x55B, 8, {0x85, 0x80}};
+constexpr CanFrame kGids{0x5BC, 8, {0x1D, 0x80, 0, 0, 82 << 1}};
+constexpr CanFrame kCharging{0x390, 8, {0, 0, 0, 0, 0, 4 << 1}};
+constexpr CanFrame kNotCharging{0x390, 8, {0, 0, 0, 0, 0, 12 << 1}};
+
+struct Desk : Outside {
+    std::vector<std::string> results, states;
+    std::string flash;
+    bool flash_works = true;
+    bool may_transmit = true;
+    int transmitted = 0;
+
+    Memory memory;
+    Tcu tcu{*this, memory, ""};
+    Tcu::Inputs inputs{0ms, kStart, 12600, false, true};
+
+    bool broker_acknowledges = true;
+    int last_number = 0, acknowledged = 0;
+
+    std::optional<int> publish(Topic topic, const std::string& message) override {
+        (topic == Topic::kResult ? results : states).push_back(message);
+        return ++last_number;
+    }
+    bool save_queue(std::string_view json) override {
+        if (flash_works) flash = json;
+        return flash_works;
+    }
+    void allow_transmit(bool allowed) override { may_transmit = allowed; }
+    void transmit(const TxFrame&) override { ++transmitted; }
+
+    void run(Uptime duration, std::initializer_list<CanFrame> every_100_ms = {}) {
+        for (const Uptime end = inputs.now + duration; inputs.now < end;) {
+            inputs.now += 10ms;
+            if (inputs.now.count() % 100 == 0) {
+                for (const CanFrame& frame : every_100_ms) tcu.on_frame(frame, inputs.now);
+            }
+            tcu.poll(inputs);
+            while (broker_acknowledges && acknowledged < last_number) tcu.on_published(++acknowledged);
+        }
+    }
+    bool send(std::string_view action) {
+        return tcu.on_command(R"({"action":")" + std::string(action) + R"(","expires_at":"2026-12-29T20:00:00Z"})",
+                              inputs.time);
+    }
+};
+
+}  // namespace
+
+TEST_CASE_FIXTURE(Desk, "a command that cannot be stored is left to the broker") {
+    flash_works = false;
+    CHECK_FALSE(send("climate_on"));
+    CHECK(results.empty());
+    run(1s);
+    CHECK(transmitted == 0);
+
+    flash_works = true;
+    CHECK(send("climate_on"));
+    run(10ms);
+    CHECK(results.size() == 1);
+}
+
+TEST_CASE_FIXTURE(Desk, "a bad message is refused and acknowledged, so that it does not come back forever") {
+    CHECK(tcu.on_command("nonsense", kStart));
+    run(10ms);
+    CHECK(results.back().contains("bad_message"));
+    CHECK(flash.empty());
+}
+
+TEST_CASE_FIXTURE(Desk, "a ninth command is refused") {
+    inputs.time.reset();
+    for (int i = 0; i < 9; ++i) {
+        CHECK(tcu.on_command(R"({"id":")" + std::to_string(i) +
+                                 R"(","action":"refresh","expires_at":"2026-12-29T20:00:00Z"})", {}));
+    }
+    run(10ms);
+    CHECK(results.back() == R"({"v":1,"id":"8","status":"rejected","reason":"queue_full"})");
+}
+
+TEST_CASE_FIXTURE(Desk, "the transceiver may transmit only while a command runs") {
+    CHECK_FALSE(may_transmit);
+    send("climate_on");
+    run(10ms);
+    CHECK(may_transmit);
+    run(5s);  // no car answers
+    CHECK(results.back().contains("no_answer"));
+    CHECK_FALSE(may_transmit);
+}
+
+TEST_CASE_FIXTURE(Desk, "a command waits for the time to be known") {
+    inputs.time.reset();
+    send("climate_on");
+    run(20s);
+    CHECK(results.size() == 1);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+
+    SUBCASE("it comes") {
+        inputs.time = kStart;
+        run(1s);
+        CHECK(transmitted > 0);
+    }
+    SUBCASE("it does not: refused") {
+        run(11s);
+        CHECK(results.back().contains("clock_not_set"));
+        CHECK(transmitted == 0);
+    }
+}
+
+TEST_CASE_FIXTURE(Desk, "the state is published at once when something is switched, else every minute") {
+    run(2s, {kKeepAwake, kSoc, kGids, kNotCharging});
+    CHECK(states.empty());  // the car may not have sent everything yet
+    run(500ms, {kKeepAwake, kSoc, kGids, kNotCharging});
+    CHECK(states.size() == 1);
+    run(1s, {kKeepAwake, kSoc, kGids, kCharging});
+    CHECK(states.size() == 2);
+    run(30s, {kKeepAwake, {0x55B, 8, {0x86, 0x00}}, kGids, kCharging});
+    CHECK(states.size() == 2);
+    run(31s, {kKeepAwake, {0x55B, 8, {0x86, 0x00}}, kGids, kCharging});
+    CHECK(states.size() == 3);
+    run(10min, {kKeepAwake, {0x55B, 8, {0x86, 0x00}}, kGids, kCharging});
+    CHECK(states.size() == 3);
+}
+
+TEST_CASE_FIXTURE(Desk, "sleep: soon with the broker, later without, never with the car on") {
+    run(4900ms);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(200ms);
+    CHECK(tcu.may_sleep(inputs));
+
+    inputs.connected = false;
+    run(80s);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(11s);
+    CHECK(tcu.may_sleep(inputs));
+    inputs.connected = true;  // just connected: the broker needs a moment
+    run(1s);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+
+    inputs.ignition = true;
+    run(1h);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "sleep plan: a weak battery must recover clearly before the modem stays on again") {
+    run(1s);
+    CHECK(tcu.plan_sleep(inputs, true).modem_on);
+    inputs.battery_mv = 11900;
+    CHECK_FALSE(tcu.plan_sleep(inputs, true).modem_on);
+    inputs.battery_mv = 12100;
+    CHECK_FALSE(tcu.plan_sleep(inputs, true).modem_on);
+    inputs.battery_mv = 12300;
+    CHECK_FALSE(tcu.plan_sleep(inputs, false).modem_on);  // no network: nothing to do with the battery
+    inputs.battery_mv = 12100;
+    CHECK(tcu.plan_sleep(inputs, true).modem_on);
+    inputs.time.reset();  // the battery is protected without the time too
+    CHECK(tcu.plan_sleep(inputs, true).modem_on);
+    inputs.battery_mv = 11900;
+    CHECK(tcu.plan_sleep(inputs, true).saving);
+}
+
+TEST_CASE_FIXTURE(Desk, "after a week without use, the modem is cut until someone uses the car") {
+    run(1s);
+    *inputs.time += std::chrono::days{7};
+    run(1s);
+    CHECK(tcu.plan_sleep(inputs, true).saving);
+
+    SUBCASE("ignition") {
+        inputs.ignition = true;
+        run(1s);
+    }
+    SUBCASE("a command") {
+        tcu.on_command(R"({"action":"refresh","expires_at":"2027-01-06T00:00:00Z"})", inputs.time);
+        run(1s);
+    }
+    CHECK_FALSE(tcu.plan_sleep(inputs, true).saving);
+}
+
+TEST_CASE_FIXTURE(Desk, "a refresh publishes the state even if nothing changed") {
+    run(3s, {kKeepAwake, kSoc, kGids, kNotCharging});
+    CHECK(states.size() == 1);
+    send("refresh");
+    run(1s, {kKeepAwake, kSoc, kGids, kNotCharging});
+    CHECK(results.back().contains("confirmed"));
+    CHECK(states.size() == 2);
+}
+
+TEST_CASE_FIXTURE(Desk, "a command valid for more than two days is refused, or it could hold the queue forever") {
+    CHECK(tcu.on_command(R"({"action":"climate_on","expires_at":"9999-01-01T00:00:00Z"})", inputs.time));
+    run(100ms);
+    CHECK(results.back().contains("too_far_ahead"));
+    CHECK(transmitted == 0);
+    CHECK_FALSE(flash.contains(R"("waiting":[{)"));
+}
+
+TEST_CASE_FIXTURE(Desk, "the TCU stays up when a planned command is close") {
+    tcu.on_command(R"({"action":"refresh","not_before":"2026-12-29T19:02:00Z","expires_at":"2026-12-29T19:30:00Z"})",
+                   inputs.time);
+    run(10s);
+    CHECK(tcu.may_sleep(inputs));
+    inputs.time = kStart + 1min;
+    CHECK_FALSE(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "a message is kept until the broker has it, and published again after a disconnection") {
+    broker_acknowledges = false;
+    tcu.on_command("nonsense", kStart);
+    run(10s);
+    CHECK(results.size() == 1);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    inputs.connected = false;
+    run(1s);
+    CHECK(results.size() == 1);
+    inputs.connected = true;
+    run(1s);
+    CHECK(results.size() == 2);
+    tcu.on_published(1);  // the old number means nothing any more
+    run(6s);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    tcu.on_published(2);
+    CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "a broker that never acknowledges does not keep the TCU awake") {
+    broker_acknowledges = false;
+    tcu.on_command("nonsense", kStart);
+    run(3min - 10ms);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(10ms);
+    CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "deep sleep before the broker has the result: it is published at the next start") {
+    broker_acknowledges = false;
+    send("climate_on");
+    run(5s);  // no car answers
+    results.clear();
+
+    Tcu next(*this, memory, flash);
+    next.poll({10ms, kStart, 12600, false, true});
+    REQUIRE(results.size() == 1);
+    CHECK(results[0].contains("no_answer"));
+    next.on_published(last_number);
+
+    Tcu last(*this, memory, flash);
+    last.poll({10ms, kStart, 12600, false, true});
+    CHECK(results.size() == 1);
+}
+
+TEST_CASE_FIXTURE(Desk, "deep sleep before the broker has the state: it is published at the next start") {
+    broker_acknowledges = false;
+    run(3s, {kKeepAwake, kSoc, kGids, kNotCharging});
+    REQUIRE(states.size() == 1);
+    Tcu next(*this, memory, flash);
+    next.poll({10ms, kStart + 1h, 12600, false, true});
+    REQUIRE(states.size() == 2);
+    CHECK(states[1] == states[0]);
+}
+
+TEST_CASE_FIXTURE(Desk, "the last values before the car goes to sleep are published") {
+    run(3s, {kKeepAwake, kSoc, kGids, kNotCharging});
+    run(5s, {kKeepAwake, {0x55B, 8, {0x6E, 0x00}}, kGids, kNotCharging});
+    CHECK(states.size() == 1);
+    *inputs.time += 8s;
+    run(990ms);  // silent, but not for long enough to say that it sleeps
+    *inputs.time += 2s;
+    run(1s);
+    REQUIRE(states.size() == 2);
+    CHECK(states[1].contains(R"("soc":44)"));
+    CHECK(states[1].contains(R"("at":"2026-12-29T19:00:08Z")"));  // when they were read
+    run(1min);
+    CHECK(states.size() == 2);
+}
+
+TEST_CASE_FIXTURE(Desk, "driving without network: only the latest state is published") {
+    inputs.connected = false;
+    for (std::uint8_t soc = 0x85; soc > 0x70; --soc) run(1min, {kKeepAwake, {0x55B, 8, {soc, 0}}, kGids, kNotCharging});
+    CHECK(states.empty());
+    inputs.connected = true;
+    run(1s);
+    CHECK(states.size() == 1);
+}
+
+TEST_CASE_FIXTURE(Desk, "flash fails after the command was stored: it is refused, not run at each restart") {
+    inputs.time.reset();
+    send("climate_on");
+    flash_works = false;
+    inputs.time = kStart;
+    run(1s);
+    CHECK(results.back().contains("storage_failed"));
+    CHECK(transmitted == 0);
+    CHECK_FALSE(may_transmit);
+
+    flash_works = true;  // a second chance before sleep
+    tcu.plan_sleep(inputs, true);
+    CHECK_FALSE(flash.contains(R"("waiting":[{)"));
+}
+
+TEST_CASE_FIXTURE(Desk, "without the time: waits for it if connected, refuses nothing without network") {
+    inputs.time.reset();
+    run(20s);
+    CHECK_FALSE(tcu.may_sleep(inputs));  // the network may still give it
+    run(11s);
+    CHECK(tcu.may_sleep(inputs));
+
+    inputs.connected = false;
+    run(1s);
+    send("climate_on");
+    run(2min);
+    CHECK(results.empty());
+    CHECK(tcu.may_sleep(inputs));  // the command stays in flash
+    CHECK(flash.contains(R"("waiting":[{"action":"climate_on")"));
+}
+
+TEST_CASE_FIXTURE(Desk, "each message from the broker leaves it time for the next one") {
+    run(10s);
+    CHECK(tcu.may_sleep(inputs));
+    tcu.on_command("nonsense", kStart);
+    run(4900ms);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    run(200ms);
+    CHECK(tcu.may_sleep(inputs));
+}
+
+TEST_CASE_FIXTURE(Desk, "the TCU waits for the broker to have the state") {
+    broker_acknowledges = false;
+    run(3s, {kKeepAwake, kSoc, kGids, kNotCharging});
+    run(1min);
+    CHECK_FALSE(tcu.may_sleep(inputs));
+    tcu.on_published(last_number);
+    CHECK(tcu.may_sleep(inputs));
+}

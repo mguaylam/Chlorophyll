@@ -8,8 +8,7 @@ using namespace chlorophyll;
 using std::chrono::days;
 
 namespace {
-const WallTime kNow = *parse_time("2026-12-29T19:00:00Z");
-const Parked kParked{kNow, kNow - 2h, 12600, true, true, false};
+const Parked kParked{.battery_mv = 12600, .doorbell_ready = true, .unused_for = 2h};
 }  // namespace
 
 TEST_CASE("cellular first, then Wi-Fi") {
@@ -55,30 +54,43 @@ TEST_CASE("cellular first, then Wi-Fi") {
     }
 }
 
-TEST_CASE("parked with the doorbell ready") { CHECK(plan_sleep(kParked) == SleepPlan{false, true, true, kNow + 15min}); }
+TEST_CASE("parked with the doorbell ready") { CHECK(plan_sleep(kParked) == SleepPlan{false, true, true, 15min}); }
 
 TEST_CASE("without a doorbell, the modem is cut and only check-ins remain") {
     Parked parked = kParked;
     parked.doorbell_ready = false;
-    CHECK(plan_sleep(parked) == SleepPlan{false, false, false, kNow + 30min});
+    CHECK(plan_sleep(parked) == SleepPlan{false, false, false, 30min});
+}
+
+TEST_CASE("without network since the 12 V was connected, the TCU tries less and less often") {
+    Parked parked = kParked;
+    parked.sleeps_without_time = 3;
+    CHECK(plan_sleep(parked).duration == 15min);  // the doorbell works: no need
+    parked.doorbell_ready = false;
+    CHECK(plan_sleep(parked).duration == 4h);
+    parked.sleeps_without_time = 32;
+    CHECK(plan_sleep(parked).duration == 6h);
+    parked.sleeps_without_time = 1;
+    parked.battery_mv = 11000;
+    CHECK(plan_sleep(parked).duration == 2h);
 }
 
 TEST_CASE("a doorbell that rings too often is ignored until the next check-in") {
     Parked parked = kParked;
     parked.bell_allowed = false;
-    CHECK(plan_sleep(parked) == SleepPlan{false, true, false, kNow + 15min});
+    CHECK(plan_sleep(parked) == SleepPlan{false, true, false, 15min});
 }
 
 TEST_CASE("a low 12 V battery or a long parking cuts the modem") {
     Parked parked = kParked;
     parked.battery_mv = 11999;
-    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, kNow + 1h});
+    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, 1h});
 
     parked = kParked;
-    parked.since = kNow - days{7};
-    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, kNow + 1h});
-    parked.since = kNow - days{14};
-    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, kNow + 6h});
+    parked.unused_for = days{7};
+    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, 1h});
+    parked.unused_for = days{14};
+    CHECK(plan_sleep(parked) == SleepPlan{true, false, false, 6h});
 }
 
 TEST_CASE("the modem comes back only once the battery has clearly recovered") {
@@ -94,12 +106,12 @@ TEST_CASE("the modem comes back only once the battery has clearly recovered") {
 
 TEST_CASE("the TCU wakes up just before a planned command") {
     Parked parked = kParked;
-    parked.planned_command = kNow + 10min;
-    CHECK(plan_sleep(parked).check_in == kNow + 9min);
-    parked.planned_command = kNow + 10h;
-    CHECK(plan_sleep(parked).check_in == kNow + 15min);
-    parked.planned_command = kNow - 1h;  // never a wake-up in the past
-    CHECK(plan_sleep(parked).check_in == kNow + 5s);
+    parked.planned_in = 10min;
+    CHECK(plan_sleep(parked).duration == 9min);
+    parked.planned_in = 10h;
+    CHECK(plan_sleep(parked).duration == 15min);
+    parked.planned_in = -1h;  // never a wake-up in the past
+    CHECK(plan_sleep(parked).duration == 5s);
 }
 
 TEST_CASE("updates: on Wi-Fi, car off, nothing waiting, good battery") {

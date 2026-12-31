@@ -15,25 +15,33 @@ class CommandQueue {
 public:
     static constexpr std::size_t kCapacity = 8;
     static constexpr std::size_t kMaxPlanned = 5;  // always leaves room for immediate commands
-    static constexpr std::size_t kRemembered = 4;
+    static constexpr std::size_t kRemembered = 8;
+
+    struct Finished {
+        Command command;
+        std::string result;  // last message about it, empty once the broker has it
+    };
 
     enum class Added { kNew, kKnown, kFull };
 
     // kKnown: already waiting, or just finished. QoS 1 may deliver a command twice.
     Added add(Command command);
 
-    // Marks the first command whose time has come as started. A planned command does not hold back the
-    // ones after it. To be called only when none is started.
-    std::optional<Command> start_next(WallTime now);
+    // Marks the first command to handle now as started: its time has come, or it is too far ahead and
+    // has to be refused. A planned command does not hold back the ones after it, and waits while the
+    // time is unknown. To be called only when none is started.
+    std::optional<Command> start_next(std::optional<WallTime> now);
+    bool has_due(std::optional<WallTime> now) const;
 
-    // Removes the started command. After a restart, it is one that was interrupted: it must not run
-    // again, or a command that causes the restart would do so forever.
-    std::optional<Command> take_started();
+    // After a restart, this one was interrupted: it must not run again, or a command that causes the
+    // restart would do so forever.
+    const std::optional<Command>& started() const { return started_; }
 
-    // Removes a command that lasts beyond `limit`.
-    std::optional<Command> take_beyond(WallTime limit);
+    // Ends the started command, and keeps its result until delivered().
+    void finish_started(std::string result);
+    void delivered(std::string_view result);
+    const std::vector<Finished>& finished() const { return finished_; }  // the last ones, oldest first
 
-    bool has_due(WallTime now) const;
     std::optional<WallTime> next_planned() const;
     bool empty() const { return waiting_.empty(); }
     std::size_t size() const { return waiting_.size(); }
@@ -44,7 +52,7 @@ public:
 private:
     std::vector<Command> waiting_;
     std::optional<Command> started_;
-    std::vector<Command> finished_;  // the last ones, oldest first
+    std::vector<Finished> finished_;
 };
 
 }  // namespace chlorophyll

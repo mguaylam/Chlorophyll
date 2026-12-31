@@ -28,6 +28,14 @@ TEST_CASE("an expired command never runs, from the very second it expires") {
     CHECK(judge_once(kHeat, late).ruling == Ruling::kRun);
 }
 
+TEST_CASE("a command valid for more than 48 h is refused") {
+    Command far = kHeat;
+    far.expires_at = *kGood.now + kHorizon;
+    CHECK(judge_once(far, kGood).ruling == Ruling::kRun);
+    far.expires_at += 1s;
+    CHECK(judge_once(far, kGood).reason == Reason::kTooFarAhead);
+}
+
 TEST_CASE("without the time, nothing runs") {
     Conditions no_clock = kGood;
     no_clock.now.reset();

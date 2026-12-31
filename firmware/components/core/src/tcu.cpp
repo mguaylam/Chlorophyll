@@ -1,0 +1,212 @@
+#include "core/tcu.hpp"
+
+#include <algorithm>
+#include <utility>
+
+namespace chlorophyll {
+namespace {
+
+constexpr Uptime kClockPatience = 30s;      // to get the time once connected, before refusing commands
+constexpr Uptime kFirstState = 1s;          // for the car to send all its values
+constexpr Uptime kStatePeriod = 1min;       // for values that move slowly
+constexpr Uptime kQuietConnected = 5s;      // for the broker to deliver the next command
+constexpr Uptime kQuietDisconnected = 90s;  // to try cellular, then Wi-Fi [TO MEASURE]
+constexpr Uptime kLongestAwake = 3min;      // car unused, whatever the network and the broker do
+constexpr std::size_t kMaxResults = 24;
+
+}  // namespace
+
+Tcu::Tcu(Outside& outside, Memory& memory, std::string_view saved_queue)
+    : outside_(outside), memory_(memory), queue_(CommandQueue::from_json(saved_queue)) {
+    outside_.allow_transmit(false);
+    for (const auto& finished : queue_.finished()) {
+        if (!finished.result.empty()) results_.push_back({finished.result});
+    }
+    if (queue_.started()) finish(Status::kFailed, Reason::kInterrupted, {});
+}
+
+bool Tcu::on_command(std::string_view message, std::optional<WallTime> time) {
+    heard_broker_ = true;
+    auto command = parse_command(message);
+    if (!command) {
+        add_result(command.error().id, Status::kRejected, command.error().reason, time);
+        return true;
+    }
+    const std::string id = command->id;
+    const CommandQueue before = queue_;
+    switch (queue_.add(*std::move(command))) {
+        case CommandQueue::Added::kNew: break;
+        case CommandQueue::Added::kKnown: return true;
+        case CommandQueue::Added::kFull: add_result(id, Status::kRejected, Reason::kQueueFull, time); return true;
+    }
+    if (!save()) {
+        queue_ = before;
+        return false;
+    }
+    add_result(id, Status::kReceived, {}, time);
+    return true;
+}
+
+void Tcu::on_published(int number) {
+    if (state_number_ == number) {
+        state_number_.reset();
+        memory_.unsent_state.reset();
+        return;
+    }
+    const auto found = std::ranges::find(results_, std::optional(number), &Message::number);
+    if (found == results_.end()) return;
+    const bool last_word = std::ranges::contains(queue_.finished(), found->text, &CommandQueue::Finished::result);
+    if (last_word) {
+        queue_.delivered(found->text);
+        save();
+    }
+    results_.erase(found);
+}
+
+void Tcu::poll(const Inputs& inputs) {
+    if (inputs.connected != connected_) {
+        connected_ = inputs.connected;
+        connected_at_ = busy_at_ = inputs.now;
+    }
+    if (std::exchange(heard_broker_, false)) busy_at_ = inputs.now;
+
+    if (!running_) start_next(inputs);
+    if (running_) advance(inputs);
+    watch_state(inputs);
+
+    const bool in_use = inputs.ignition || car_.awake(inputs.now);
+    if (inputs.time && (in_use || !memory_.last_use)) memory_.last_use = inputs.time;
+    if (in_use || running_) used_at_ = busy_at_ = inputs.now;
+
+    publish_waiting(inputs.connected);
+}
+
+void Tcu::start_next(const Inputs& inputs) {
+    // Without the time, nothing can be judged. It comes from the network soon after connecting.
+    if (!inputs.time && (!inputs.connected || inputs.now - connected_at_ < kClockPatience)) return;
+
+    const auto command = queue_.start_next(inputs.time);
+    if (!command) return;
+
+    const Conditions conditions{inputs.time, inputs.battery_mv, inputs.ignition};
+    const Verdict verdict = judge(*command, conditions, memory_.commands);
+    switch (verdict.ruling) {
+        case Ruling::kExpired: return finish(Status::kExpired, {}, inputs.time);
+        case Ruling::kRefused: return finish(Status::kRejected, verdict.reason, inputs.time);
+        case Ruling::kRun: break;
+    }
+    // Without a trace in flash, the command would run again at each restart.
+    if (!save()) return finish(Status::kRejected, Reason::kStorageFailed, inputs.time);
+    memory_.last_use = inputs.time;
+    outside_.allow_transmit(true);
+    sent_reported_ = false;
+    running_.emplace(command->action, inputs.now);
+}
+
+void Tcu::advance(const Inputs& inputs) {
+    using Progress = LeafCommand::Progress;
+    if (inputs.ignition && running_->action() != Action::kRefresh) {
+        return finish(Status::kFailed, Reason::kCarOn, inputs.time);
+    }
+    if (const auto frame = running_->poll(inputs.now, car_)) outside_.transmit(*frame);
+
+    const Progress progress = running_->progress();
+    if (progress == Progress::kConfirming && !std::exchange(sent_reported_, true)) {
+        add_result(queue_.started()->id, Status::kSent, {}, inputs.time);
+    }
+    if (progress == Progress::kConfirmed) finish(Status::kConfirmed, {}, inputs.time);
+    if (progress == Progress::kFailed) finish(Status::kFailed, running_->failure(), inputs.time);
+}
+
+// Ends the started command, whether or not it ran.
+void Tcu::finish(Status status, std::optional<Reason> reason, std::optional<WallTime> time) {
+    outside_.allow_transmit(false);
+    if (running_) reported_at_.reset();  // the car changed: publish its state at once
+    running_.reset();
+    add_result(queue_.started()->id, status, reason, time);
+    queue_.finish_started(results_.back().text);
+    save();
+}
+
+void Tcu::watch_state(const Inputs& inputs) {
+    if (!inputs.time || !car_.battery_known()) return;
+    const CarState& state = car_.state();
+    const auto report = [&](WallTime at) {
+        memory_.unsent_state = {state, inputs.battery_mv, at};
+        state_number_.reset();
+        reported_ = state;
+        reported_at_ = inputs.now;
+    };
+
+    if (!car_.awake(inputs.now)) {
+        // The car just went to sleep: its last values stay true until it wakes up.
+        if (std::exchange(battery_known_at_, std::nullopt) && state != reported_) {
+            report(memory_.last_use.value_or(*inputs.time));
+        }
+        return;
+    }
+    if (!battery_known_at_) battery_known_at_ = inputs.now;
+    if (inputs.now - *battery_known_at_ < kFirstState) return;
+
+    const bool switched = state.charging != reported_.charging || state.climate != reported_.climate ||
+                          state.plugged != reported_.plugged;
+    const bool due = !reported_at_ || (state != reported_ && (switched || inputs.now - *reported_at_ >= kStatePeriod));
+    if (due) report(*inputs.time);
+}
+
+void Tcu::add_result(std::string_view id, Status status, std::optional<Reason> reason, std::optional<WallTime> time) {
+    if (results_.size() == kMaxResults) results_.erase(results_.begin());
+    results_.push_back({result_message(id, status, reason, time)});
+}
+
+void Tcu::publish_waiting(bool connected) {
+    if (!connected) {
+        for (Message& message : results_) message.number.reset();
+        state_number_.reset();
+        return;
+    }
+    for (Message& message : results_) {
+        if (!message.number) message.number = outside_.publish(Outside::Topic::kResult, message.text);
+        if (!message.number) return;  // later, to keep the order
+    }
+    if (const auto& state = memory_.unsent_state; state && !state_number_) {
+        state_number_ = outside_.publish(Outside::Topic::kState, state_message(state->car, state->battery_mv, state->at));
+    }
+}
+
+bool Tcu::save() { return saved_ = outside_.save_queue(queue_.to_json()); }
+
+bool Tcu::may_sleep(const Inputs& inputs) const {
+    if (running_ || inputs.ignition || car_.awake(inputs.now)) return false;
+    const auto planned = queue_.next_planned();
+    if (inputs.time && planned && *planned - kEarly <= *inputs.time) return false;  // no time for a nap
+    if (inputs.now - used_at_ >= kLongestAwake) return true;
+
+    if (inputs.connected) {
+        if (!results_.empty() || memory_.unsent_state) return false;
+        if (!inputs.time && inputs.now - connected_at_ < kClockPatience) return false;
+    }
+    return inputs.now - busy_at_ >= (inputs.connected ? kQuietConnected : kQuietDisconnected);
+}
+
+SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) {
+    if (!saved_) save();  // a second chance: otherwise the last result is lost
+
+    Parked parked{
+        .battery_mv = inputs.battery_mv,
+        .doorbell_ready = doorbell_ready,
+        .bell_allowed = bell_allowed_,
+        .was_saving = memory_.saving,
+        .sleeps_without_time = memory_.sleeps_without_time,
+    };
+    if (inputs.time) {
+        parked.unused_for = *inputs.time - memory_.last_use.value_or(*inputs.time);
+        if (const auto planned = queue_.next_planned()) parked.planned_in = *planned - *inputs.time;
+    }
+    const SleepPlan plan = chlorophyll::plan_sleep(parked);
+    memory_.saving = plan.saving;
+    memory_.sleeps_without_time = inputs.time ? 0 : memory_.sleeps_without_time + 1;
+    return plan;
+}
+
+}  // namespace chlorophyll
