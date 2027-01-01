@@ -5,6 +5,7 @@
 #include "core/wake.hpp"
 
 #include "driver/gpio.h"
+#include "esp_attr.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_sleep.h"
@@ -32,8 +33,12 @@ constexpr bool covers_the_pin_table() {
 }
 static_assert(covers_the_pin_table());
 
-// CAN_WAKE_N stays low up to 0.3 ms after the last frame.
-constexpr std::int64_t kBusQuietUs = 500'000;
+// An awake bus is never quiet for more than about 50 ms in the 2015 captures.
+constexpr std::int64_t kBusQuietUs = 100'000;
+constexpr std::int64_t kPatienceUs = 500'000;
+
+// The modem could ring during the sleep that just ended.
+RTC_DATA_ATTR bool bell_armed = false;
 
 std::uint32_t pins_high() {
     std::uint32_t high = 0;
@@ -46,7 +51,7 @@ std::uint32_t pins_high() {
 }  // namespace
 
 bool rung() {
-    if (!(esp_sleep_get_wakeup_causes() & BIT(ESP_SLEEP_WAKEUP_EXT1))) return false;
+    if (!bell_armed || !(esp_sleep_get_wakeup_causes() & BIT(ESP_SLEEP_WAKEUP_EXT1))) return false;
     // A pulse of the modem's TXD can be too short for the chip to record its pin. Not counted, it could
     // wake the TCU without limit.
     const std::uint64_t pins = esp_sleep_get_ext1_wakeup_status();
@@ -64,11 +69,21 @@ void enter(const SleepPlan& plan) {
     ESP_ERROR_CHECK(board::hold_modem_supply(plan.modem_on));
     gpio_input_enable(static_cast<gpio_num_t>(board::kModemRx));  // the last owner may have left it off
 
-    std::uint32_t high = pins_high();
+    const std::uint32_t before = pins_high();
+    std::uint32_t high = before;
     const std::int64_t start = esp_timer_get_time();
-    while (!(high & kPins.can) && esp_timer_get_time() - start < kBusQuietUs) high = pins_high();
+    std::int64_t quiet_since = start;
+    for (std::int64_t now = start; now - quiet_since < kBusQuietUs; now = esp_timer_get_time()) {
+        high = pins_high();
+        if (!(high & kPins.can)) quiet_since = now;
+        if (now - start >= kPatienceUs) {
+            high &= ~kPins.can;  // busy, even if it is quiet right now
+            break;
+        }
+    }
 
-    const WakeUp wake_up = plan_wake_up(plan, kPins, high);
+    const WakeUp wake_up = plan_wake_up(plan, kPins, before, high);
+    bell_armed = wake_up.pins & kPins.bell;
     if (wake_up.pins) ESP_ERROR_CHECK(esp_sleep_enable_ext1_wakeup_io(wake_up.pins, ESP_EXT1_WAKEUP_ANY_LOW));
     if (wake_up.after) {
         ESP_ERROR_CHECK(esp_sleep_enable_timer_wakeup(std::chrono::microseconds(*wake_up.after).count()));

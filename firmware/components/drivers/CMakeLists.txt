@@ -2,5 +2,5 @@
 idf_component_register(SRC_DIRS "src"
                        INCLUDE_DIRS "include"
                        REQUIRES board core esp_adc esp_driver_twai
-                       PRIV_REQUIRES esp_driver_gpio esp_hw_support esp_timer nvs_flash)
+                       PRIV_REQUIRES esp_driver_gpio esp_hw_support esp_rom esp_timer nvs_flash)
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra -Werror)

@@ -32,4 +32,7 @@ struct SleepPlan {
 
 SleepPlan plan_sleep(const Parked& parked);
 
+// A firmware that crashes again and again would empty the 12 V battery: rest between the tries.
+std::optional<SleepPlan> rest_after_crashes(int crashes_in_a_row);
+
 }  // namespace chlorophyll

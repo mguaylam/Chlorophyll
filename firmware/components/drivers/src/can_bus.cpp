@@ -3,10 +3,9 @@
 #include "board/pins.hpp"
 
 #include "driver/gpio.h"
-#include "esp_attr.h"
 #include "esp_check.h"
 #include "esp_log.h"
-#include "esp_timer.h"
+#include "esp_rom_sys.h"
 #include "esp_twai.h"
 #include "esp_twai_onchip.h"
 
@@ -21,15 +20,17 @@ constexpr auto kRx = static_cast<gpio_num_t>(board::kCanRxd);
 constexpr auto kStandby = static_cast<gpio_num_t>(board::kCanRs);
 
 constexpr std::uint32_t kBitrate = 500'000;
-constexpr std::size_t kReceiveQueue = 128;             // 60 ms of a full bus
-constexpr std::int64_t kGiveUpAfterUs = 200'000;       // nobody acknowledges on a sleeping bus
+constexpr std::size_t kReceiveQueue = 128;  // about 30 ms of a full bus
 
 }  // namespace
 
 esp_err_t CanBus::start() {
     received_ = xQueueCreate(kReceiveQueue, sizeof(CanFrame));
     ESP_RETURN_ON_FALSE(received_, ESP_ERR_NO_MEM, kTag, "receive queue");
-    ESP_RETURN_ON_ERROR(open(true), kTag, "start");
+    if (const esp_err_t error = open(true); error != ESP_OK) {
+        close();
+        return error;
+    }
     // In standby, the TCAN3414 only shows that there is traffic: frames need it awake.
     return gpio_set_level(kStandby, 0);
 }
@@ -43,7 +44,7 @@ esp_err_t CanBus::open(bool listen_only) {
     twai_onchip_node_config_t config = {};
     config.io_cfg = {kTx, kRx, GPIO_NUM_NC, GPIO_NUM_NC};
     config.bit_timing.bitrate = kBitrate;
-    config.tx_queue_depth = kWaiting;
+    config.tx_queue_depth = 1;
     // On this chip, any other value means a single attempt (twai_hal_v1.c, ESP-IDF 6.1.1). The first
     // frame has to be repeated until a module of the car is awake enough to acknowledge it.
     config.fail_retry_cnt = -1;
@@ -65,52 +66,58 @@ void CanBus::close() {
     ESP_ERROR_CHECK(twai_node_delete(node_));
     node_ = nullptr;
     transmitting_ = false;
-    waiting_ = 0;
+    sent_ = false;
+}
+
+// If it fails, the TCU is deaf: it finds the car asleep, goes to sleep, and tries again at its next start.
+void CanBus::reopen(bool listen_only) {
+    close();
+    if (const esp_err_t error = open(listen_only); error != ESP_OK) {
+        ESP_LOGE(kTag, "restart: %s", esp_err_to_name(error));
+        close();
+    }
 }
 
 void CanBus::allow_transmit(bool allowed) {
-    if (!node_ || allowed == transmitting_) return;
-    close();
-    ESP_ERROR_CHECK(open(!allowed));
-}
-
-void CanBus::transmit(const TxFrame& tx) {
-    if (!transmitting_ || waiting_ > static_cast<int>(kWaiting)) return;
-    Slot& slot = slots_[next_slot_];
-    next_slot_ = (next_slot_ + 1) % slots_.size();
-
-    const CanFrame& frame = tx.frame();
-    slot.data = frame.data;
-    slot.frame = {};
-    slot.frame.header.id = frame.id;
-    slot.frame.header.dlc = frame.size;
-    slot.frame.buffer = slot.data.data();
-    slot.frame.buffer_len = frame.size;
-
-    if (waiting_++ == 0) progress_at_ = esp_timer_get_time();
-    if (twai_node_transmit(node_, &slot.frame, 0) != ESP_OK) --waiting_;
+    // A frame cut in the middle would be an error on the car's bus. The longest one takes 0.3 ms.
+    for (int i = 0; line_.busy() && !sent_ && i < 10; ++i) esp_rom_delay_us(100);
+    line_.clear();
+    if (node_ && allowed != transmitting_) reopen(!allowed);
 }
 
 std::optional<CanFrame> CanBus::receive() {
     CanFrame frame;
-    if (xQueueReceive(received_, &frame, 0) != pdTRUE) return std::nullopt;
+    if (!received_ || xQueueReceive(received_, &frame, 0) != pdTRUE) return std::nullopt;
     return frame;
 }
 
-void CanBus::poll() {
+void CanBus::poll(Uptime now) {
     if (!node_) return;
-    twai_node_status_t status;
-    if (twai_node_get_info(node_, &status, nullptr) != ESP_OK) return;
-    const bool stuck = waiting_ > 0 && esp_timer_get_time() - progress_at_ >= kGiveUpAfterUs;
-    if (status.state != TWAI_ERROR_BUS_OFF && !stuck) return;
+    if (sent_.exchange(false)) line_.finished();
 
-    ESP_LOGW(kTag, "%s: %d frames dropped", stuck ? "no acknowledgement" : "bus-off", waiting_.load());
-    const bool was_transmitting = transmitting_;
-    close();
-    ESP_ERROR_CHECK(open(!was_transmitting));
+    twai_node_status_t status = {};
+    twai_node_get_info(node_, &status, nullptr);
+    if (status.state == TWAI_ERROR_BUS_OFF || line_.stuck(now)) {
+        ESP_LOGW(kTag, "frame given up, state %d", static_cast<int>(status.state));
+        reopen(!transmitting_);
+        line_.finished();
+        if (!node_) return;
+    }
+    if (!transmitting_) return;
+
+    const auto next = line_.next(now);
+    if (!next) return;
+    const CanFrame& frame = next->frame();
+    data_ = frame.data;
+    frame_ = {};
+    frame_.header.id = frame.id;
+    frame_.header.dlc = frame.size;
+    frame_.buffer = data_.data();
+    frame_.buffer_len = frame.size;
+    if (twai_node_transmit(node_, &frame_, 0) != ESP_OK) line_.finished();
 }
 
-bool IRAM_ATTR CanBus::on_receive(twai_node_handle_t node, const twai_rx_done_event_data_t*, void* self) {
+bool CanBus::on_receive(twai_node_handle_t node, const twai_rx_done_event_data_t*, void* self) {
     CanFrame frame{};
     twai_frame_t received = {};
     received.buffer = frame.data.data();
@@ -125,10 +132,8 @@ bool IRAM_ATTR CanBus::on_receive(twai_node_handle_t node, const twai_rx_done_ev
     return woken == pdTRUE;
 }
 
-bool IRAM_ATTR CanBus::on_sent(twai_node_handle_t, const twai_tx_done_event_data_t*, void* self) {
-    auto& bus = *static_cast<CanBus*>(self);
-    --bus.waiting_;
-    bus.progress_at_ = esp_timer_get_time();
+bool CanBus::on_sent(twai_node_handle_t, const twai_tx_done_event_data_t*, void* self) {
+    static_cast<CanBus*>(self)->sent_ = true;
     return false;
 }
 

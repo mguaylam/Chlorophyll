@@ -68,6 +68,7 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
   ring, and turn off the other messages of the modem before sleep: each one would ring.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and
   of RI, WAKE# and TXD with the modem off.
+- **After three crashes in a row**, the TCU rests for an hour, modem off: a faulty firmware must not empty the 12 V battery.
 - **After deep sleep**, GPIO10 must be high **before** its hold is released, or each message would cut the modem.
 - **First board**: GPIO12, 17 and 48 stay floating until TXD has been measured at 3.3 V on the modem card.
 - **12 V voltage**: read it with the factory calibration of the ADC, which is in the eFuses.

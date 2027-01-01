@@ -21,8 +21,9 @@ struct WakeUp {
     bool operator==(const WakeUp&) const = default;
 };
 
-// `high`: pins that are high now. A pin that is already low would end the sleep at once: it is left out.
-WakeUp plan_wake_up(const SleepPlan& plan, const WakePins& pins, std::uint32_t high);
+// `before`: pins that were high when the sleep was decided. `high`: pins that are high now. A pin that is
+// already low would end the sleep at once: it is left out.
+WakeUp plan_wake_up(const SleepPlan& plan, const WakePins& pins, std::uint32_t before, std::uint32_t high);
 
 // An input is only believed once it has been the same for a while: contacts bounce.
 class Steady {
@@ -37,6 +38,8 @@ public:
         if (now - since_ >= kDelay) value_ = seen_;
         return value_;
     }
+
+    bool changing() const { return seen_ != value_; }
 
 private:
     static constexpr Uptime kDelay = 50ms;

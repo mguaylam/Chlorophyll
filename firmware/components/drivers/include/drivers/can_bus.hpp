@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/leaf_command.hpp"
+#include "core/tx_line.hpp"
 
 #include "esp_err.h"
 #include "esp_twai_types.h"
@@ -22,21 +22,17 @@ public:
 
     // False forgets the frames that wait.
     void allow_transmit(bool allowed);
-    void transmit(const TxFrame& frame);
+    void transmit(const TxFrame& frame) { line_.push(frame); }  // leaves at the next poll()
 
     std::optional<CanFrame> receive();
 
-    // To be called every 10 ms: gives up frames that nobody acknowledges, and comes back from bus-off.
-    void poll();
+    // To be called every 10 ms: sends what waits, gives up frames that nobody acknowledges, and comes back
+    // from bus-off.
+    void poll(Uptime now);
 
 private:
-    struct Slot {
-        twai_frame_t frame;
-        std::array<std::uint8_t, 8> data;
-    };
-    static constexpr std::size_t kWaiting = 4;
-
     esp_err_t open(bool listen_only);
+    void reopen(bool listen_only);
     void close();
     static bool on_receive(twai_node_handle_t node, const twai_rx_done_event_data_t*, void* self);
     static bool on_sent(twai_node_handle_t, const twai_tx_done_event_data_t*, void* self);
@@ -45,10 +41,10 @@ private:
     QueueHandle_t received_ = nullptr;
     bool transmitting_ = false;
 
-    std::array<Slot, kWaiting + 2> slots_{};  // the driver reads them until they are sent
-    std::size_t next_slot_ = 0;
-    std::atomic<int> waiting_ = 0;
-    std::atomic<std::int64_t> progress_at_ = 0;  // microseconds
+    TxLine line_;
+    twai_frame_t frame_{};  // the controller reads it until it is sent
+    std::array<std::uint8_t, 8> data_{};
+    std::atomic<bool> sent_ = false;
 };
 
 }  // namespace chlorophyll

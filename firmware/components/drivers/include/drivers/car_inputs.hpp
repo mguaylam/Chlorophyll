@@ -22,6 +22,7 @@ public:
 
     bool ignition() const { return ignition_on_; }
     bool accessory() const { return accessory_on_; }
+    bool changing() const { return ignition_.changing() || accessory_.changing(); }  // not believed yet
     std::optional<int> battery_mv() const { return battery_mv_; }  // empty if it cannot be read
 
 private:

@@ -45,10 +45,10 @@ esp_err_t start() {
 bool save_queue(std::string_view json) {
     const Space space(NVS_READWRITE);
     if (!space) return false;
-    const esp_err_t written = nvs_set_blob(*space, kQueue, json.data(), json.size());
-    const bool saved = written == ESP_OK && nvs_commit(*space) == ESP_OK;
-    if (!saved) ESP_LOGE(kTag, "queue not saved: %s", esp_err_to_name(written));
-    return saved;
+    esp_err_t result = nvs_set_blob(*space, kQueue, json.data(), json.size());
+    if (result == ESP_OK) result = nvs_commit(*space);
+    if (result != ESP_OK) ESP_LOGE(kTag, "queue not saved: %s", esp_err_to_name(result));
+    return result == ESP_OK;
 }
 
 std::string load_queue() {

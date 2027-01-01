@@ -53,7 +53,9 @@ firmware/
 │       ├── link          # cellular or Wi-Fi
 │       ├── parking       # what stays on during deep sleep, and the next check-in
 │       ├── wake          # what ends deep sleep, contacts that bounce
-│       ├── sealed        # memory that survives a crash, believed only if it is whole
+│       ├── kept          # memory that survives a crash, believed only if it is whole
+│       ├── tx_line       # frames on their way to the bus, one at a time
+│       ├── tx_line       # frames on their way to the bus, one at a time
 │       ├── tcu           # ties the parts together, one command at a time
 │       └── service       # when to update, when the configuration is open
 ├── test/
