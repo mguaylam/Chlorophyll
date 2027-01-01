@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -55,14 +56,14 @@ def make_certificates(folder: Path) -> None:
 class World:
     """A broker, and a TCU that starts."""
 
-    def __init__(self, folder: Path, ca: str = "ca.pem", flash: str = "normal"):
+    def __init__(self, folder: Path, ca: str = "ca.pem", flash: str = "normal", more: dict | None = None):
         self.name = f"chlorophyll-test-{folder.name}"
         (folder / "mosquitto.conf").write_text(BROKER_CONFIG)
         self.folder, self.mount = folder, ["--security-opt", "label=disable", "-v", f"{folder}:/test"]
         settings = {"car_id": CAR, "wifi_ssid": "none", "broker_host": ADDRESS, "time_server": ADDRESS,
-                    "broker_ca": (folder / ca).read_text()}  # fmt: skip
+                    "broker_ca": (folder / ca).read_text(), **(more or {})}  # fmt: skip
         (folder / "settings.json").write_text(json.dumps(settings))
-        self.broker = self.start("broker", [*self.mount, *USER, "-p", "127.0.0.1::8080", "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
+        self.broker = self.start("broker", [*self.mount, *USER, "-p", "127.0.0.1::8080", "-p", "127.0.0.1::8081", "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
                                             "mosquitto", "-c", "/test/mosquitto.conf"])  # fmt: skip
         self.wait_for(self.broker, "running", 20)
         self.start_tcu(flash)
@@ -78,8 +79,13 @@ class World:
         subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log.open("w"), stderr=subprocess.STDOUT)
         return log
 
+    def published(self, port: int) -> str:
+        """Where a port of the emulator is, on this computer."""
+        done = subprocess.run([ENGINE, "port", f"{self.name}-broker", str(port)], capture_output=True, text=True, check=True)
+        return done.stdout.split()[0]
+
     def stop(self, *names: str) -> None:
-        for name in names or ("tcu", "broker"):
+        for name in names or ("tcu", "opencarwings", "broker"):
             subprocess.run([ENGINE, "rm", "-f", "-t", "1", f"{self.name}-{name}"], capture_output=True)
 
     def wait_for(self, log: Path, text: str, seconds: float, count: int = 1) -> str:
@@ -172,8 +178,8 @@ def passes(scenario) -> bool:
             scenario(Path(name))
             print(f"{scenario.__name__}: ok", flush=True)
             return True
-        except AssertionError as error:
-            print(f"{scenario.__name__}: FAILED\n{error}", flush=True)
+        except Exception:  # one scenario must not hide the others
+            print(f"{scenario.__name__}: FAILED\n{traceback.format_exc()}", flush=True)
             return False
 
 

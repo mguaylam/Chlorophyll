@@ -95,7 +95,8 @@ void Tcu::poll(const Inputs& inputs) {
 
     const bool in_use = inputs.ignition || car_.awake(inputs.now);
     if (inputs.time && (in_use || !memory_.last_use)) memory_.last_use = inputs.time;
-    if (in_use || running_ || configuration_open(inputs.now)) used_at_ = busy_at_ = inputs.now;
+    const bool serves_unit = inputs.serves_unit && memory_.battery < Battery::kVeryLow;
+    if (in_use || running_ || serves_unit || configuration_open(inputs.now)) used_at_ = busy_at_ = inputs.now;
 
     publish_waiting(inputs);
 }

@@ -13,6 +13,7 @@
 #include "esp_netif.h"
 
 #include <atomic>
+#include <cstdlib>
 
 namespace chlorophyll::network {
 namespace {
@@ -40,6 +41,15 @@ esp_err_t start() {
     ESP_RETURN_ON_ERROR(esp_netif_attach(netif, esp_eth_new_netif_glue(card)), kTag, "attach");
     const auto on_ip = [](void*, esp_event_base_t, std::int32_t, void*) { has_address = true; };
     ESP_RETURN_ON_ERROR(esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, on_ip, nullptr), kTag, "event");
+    // The interface only exists a moment after the card starts. With PPP in the build, a packet in between crashes ESP-IDF
+    // 6.1.1, in ethernetif_input(). Not with the Wi-Fi: a station gives its packets to the network once it is connected.
+    const auto receive = [](esp_eth_handle_t, std::uint8_t* packet, std::uint32_t size, void* owner) -> esp_err_t {
+        auto* const netif = static_cast<esp_netif_t*>(owner);
+        if (esp_netif_is_netif_up(netif)) return esp_netif_receive(netif, packet, size, nullptr);
+        free(packet);
+        return ESP_OK;
+    };
+    ESP_RETURN_ON_ERROR(esp_eth_update_input_path(card, receive, netif), kTag, "input");
     return esp_eth_start(card);
 }
 

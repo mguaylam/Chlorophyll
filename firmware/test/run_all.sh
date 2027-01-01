@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs on this computer the same checks as GitHub Actions: host tests with memory error detection, build for
-# the ESP32-S3, start in the emulator. Then two more: the emulator against a real broker, and its configuration page. Needs Podman or Docker,
-# Python and openssl.
+# the ESP32-S3, start in the emulator. Then three more: the emulator against a real broker, its configuration page, and a
+# navigation unit with a real OpenCARWINGS. Needs Podman or Docker, Python and openssl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,8 +35,12 @@ emulator() {
 LOGS=$(mktemp -d)
 host_tests >"$LOGS/host-tests" 2>&1 & HOST=$!
 firmware >"$LOGS/firmware" 2>&1 & FIRMWARE=$!
-wait $FIRMWARE && BUILT=0 || BUILT=$?  # not at the same time: both fetch the components
+# Not at the same time if the components are still to be fetched: both would do it.
+fetched=0
+[[ -d managed_components && -z $(find components main -name idf_component.yml -newer dependencies.lock) ]] && fetched=1
+[[ $fetched == 1 ]] || wait $FIRMWARE || true
 emulator >"$LOGS/emulator" 2>&1 & EMULATOR=$!
+wait $FIRMWARE && BUILT=0 || BUILT=$?
 
 failed=0
 wait $HOST && echo "host tests: passed" || { failed=1; tail -40 "$LOGS/host-tests"; echo "host tests: FAILED"; }
@@ -45,8 +49,10 @@ if wait $EMULATOR; then
     echo "emulator: started"
     python3 test/talk_to_broker.py >"$LOGS/broker" 2>&1 & BROKER=$!
     python3 test/use_the_page.py >"$LOGS/page" 2>&1 & PAGE=$!
+    python3 test/play_the_unit.py >"$LOGS/unit" 2>&1 & UNIT=$!
     wait $BROKER && echo "broker: passed" || { failed=1; tail -40 "$LOGS/broker"; echo "broker: FAILED"; }
     wait $PAGE && echo "page and updates: passed" || { failed=1; tail -40 "$LOGS/page"; echo "page and updates: FAILED"; }
+    wait $UNIT && echo "navigation unit: passed" || { failed=1; tail -40 "$LOGS/unit"; echo "navigation unit: FAILED"; }
 else
     failed=1; tail -40 "$LOGS/emulator"; echo "emulator: FAILED"
 fi

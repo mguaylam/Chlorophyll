@@ -28,10 +28,19 @@ bool valid_wifi_password(std::string_view password) {
     return password.empty() || (password.size() >= 8 && password.size() <= 63 && printable(password));
 }
 
-bool looks_like_pem(std::string_view text) {
-    return text.size() <= 8192 && text.starts_with("-----BEGIN CERTIFICATE-----") &&
+bool looks_like_pem(std::string_view text, std::size_t longest) {
+    return text.size() <= longest && text.starts_with("-----BEGIN CERTIFICATE-----") &&
            text.contains("-----END CERTIFICATE-----");
 }
+
+// Also part of an answer to the navigation unit.
+bool valid_identity(std::string_view text, std::size_t size) {
+    const auto allowed = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'); };
+    return text.empty() || (text.size() == size && std::ranges::all_of(text, allowed));
+}
+
+// Part of a header: a space would be a second value.
+bool valid_key(std::string_view key) { return key.size() <= 128 && printable(key) && !key.contains(' '); }
 
 }  // namespace
 
@@ -64,12 +73,24 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     read("time_server", settings.time_server);
     read("answer_car", settings.answer_car);
     read("contacts_swapped", settings.contacts_swapped);
+    read("navigation", settings.navigation);
+    read("vin", settings.vin);
+    read("dcm_id", settings.dcm_id);
+    read("carwings_host", settings.carwings_host);
+    read("carwings_port", settings.carwings_port);
+    read("carwings_key", settings.carwings_key);
+    read("carwings_ca", settings.carwings_ca);
+    read("other_sites", settings.other_sites);
+    read("megabytes_per_day", settings.megabytes_per_day);
     if (!wrong.empty()) return std::unexpected(wrong);
 
     if (settings.wifi_ssid != current.wifi_ssid && json["wifi_password"].isNull()) settings.wifi_password.clear();
     const bool same_broker = settings.broker_host == current.broker_host && settings.broker_port == current.broker_port &&
                              settings.broker_user == current.broker_user && settings.broker_ca == current.broker_ca;
     if (!same_broker && json["broker_password"].isNull()) settings.broker_password.clear();
+    const bool same_carwings = settings.carwings_host == current.carwings_host &&
+                               settings.carwings_port == current.carwings_port && settings.carwings_ca == current.carwings_ca;
+    if (!same_carwings && json["carwings_key"].isNull()) settings.carwings_key.clear();
 
     if (!valid_car_id(settings.car_id)) return std::unexpected("car_id");
     if (settings.wifi_ssid.empty() || settings.wifi_ssid.size() > 32) return std::unexpected("wifi_ssid");
@@ -80,8 +101,15 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     if (settings.broker_password.size() > 128 || !printable(settings.broker_password)) {
         return std::unexpected("broker_password");
     }
-    if (!looks_like_pem(settings.broker_ca)) return std::unexpected("broker_ca");
+    if (!looks_like_pem(settings.broker_ca, 8192)) return std::unexpected("broker_ca");
     if (!valid_host(settings.time_server)) return std::unexpected("time_server");
+    if (!valid_identity(settings.vin, 17)) return std::unexpected("vin");
+    if (!valid_identity(settings.dcm_id, 12)) return std::unexpected("dcm_id");
+    if (!settings.carwings_host.empty() && !valid_host(settings.carwings_host)) return std::unexpected("carwings_host");
+    if (settings.carwings_port == 0) return std::unexpected("carwings_port");
+    if (!valid_key(settings.carwings_key)) return std::unexpected("carwings_key");
+    if (!settings.carwings_ca.empty() && !looks_like_pem(settings.carwings_ca, 4096)) return std::unexpected("carwings_ca");
+    if (settings.megabytes_per_day < 1 || settings.megabytes_per_day > 1000) return std::unexpected("megabytes_per_day");
     return settings;
 }
 
@@ -98,6 +126,14 @@ JsonDocument without_passwords(const Settings& settings) {
     json["time_server"] = settings.time_server;
     json["answer_car"] = settings.answer_car;
     json["contacts_swapped"] = settings.contacts_swapped;
+    json["navigation"] = settings.navigation;
+    json["vin"] = settings.vin;
+    json["dcm_id"] = settings.dcm_id;
+    json["carwings_host"] = settings.carwings_host;
+    json["carwings_port"] = settings.carwings_port;
+    json["carwings_ca"] = settings.carwings_ca;
+    json["other_sites"] = settings.other_sites;
+    json["megabytes_per_day"] = settings.megabytes_per_day;
     return json;
 }
 
@@ -113,6 +149,7 @@ std::string to_json(const Settings& settings) {
     JsonDocument json = without_passwords(settings);
     json["wifi_password"] = settings.wifi_password;
     json["broker_password"] = settings.broker_password;
+    json["carwings_key"] = settings.carwings_key;
     return text_of(json);
 }
 
@@ -120,6 +157,7 @@ std::string public_json(const Settings& settings) {
     JsonDocument json = without_passwords(settings);
     json["wifi_password_set"] = !settings.wifi_password.empty();
     json["broker_password_set"] = !settings.broker_password.empty();
+    json["carwings_key_set"] = !settings.carwings_key.empty();
     return text_of(json);
 }
 

@@ -20,8 +20,7 @@ SECRET = "a secret one"
 
 class Page:
     def __init__(self, tcu: World):
-        port = subprocess.run([ENGINE, "port", f"{tcu.name}-broker", "8080"], capture_output=True, text=True, check=True)
-        self.address = port.stdout.split()[0]
+        self.address = tcu.published(8080)
 
     def ask(self, method: str, path: str, body: bytes | str | None = None, headers: dict = MARK) -> tuple[int, str]:
         connection = http.client.HTTPConnection(self.address, timeout=20)

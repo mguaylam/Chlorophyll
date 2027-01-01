@@ -3,6 +3,7 @@
 #include "core/leaf.hpp"
 #include "core/leaf_command.hpp"
 #include "core/messages.hpp"
+#include "core/gateway.hpp"
 #include "core/parking.hpp"
 #include "core/presence.hpp"
 #include "core/queue.hpp"
@@ -66,6 +67,7 @@ struct Memory {
     std::optional<Warning> unsent_warning{};
     int warning_tries = 0;  // sleeps with an empty battery and this warning still unsent
     Battery battery = Battery::kGood;
+    DataBudget unit_data{};  // of the navigation unit
     bool first_start = true;
     bool configuring = false;  // set before a restart asked by the configuration page: it opens again
     int sleeps_without_time = 0;
@@ -85,6 +87,7 @@ public:
         bool configured = true;  // the settings of the broker are known
         bool accessory = false;  // ACC: the 12 V battery feeds the car
         bool answer_car = false;  // say that the TCU is there, as the factory one does
+        bool serves_unit = false;  // the navigation unit is on, and counts on its modem
         bool updating = false;   // new firmware on its way, or restart asked: no command starts. The driver gives up if it stalls
     };
 

@@ -12,6 +12,7 @@
 #include "drivers/deep_sleep.hpp"
 #include "drivers/firmware_update.hpp"
 #include "drivers/mqtt.hpp"
+#include "drivers/navigation.hpp"
 #include "drivers/network.hpp"
 #include "drivers/storage.hpp"
 
@@ -24,6 +25,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 
 #include <new>
 
@@ -46,6 +48,12 @@ RTC_NOINIT_ATTR Raw<int> kept_crashes;  // in a row
 
 constexpr Uptime kGoodbye = 1s;  // for the last answer of the page to reach the phone
 constexpr Uptime kStable = 1min;  // after that, the next crash is the first one again
+
+#if CONFIG_CHLOROPHYLL_EMULATOR
+constexpr bool kUnitAlwaysOn = true;  // the contacts are off there, and the TCU would fall asleep during a call
+#else
+constexpr bool kUnitAlwaysOn = false;
+#endif
 
 Uptime uptime() { return std::chrono::floor<Uptime>(std::chrono::microseconds(esp_timer_get_time())); }
 
@@ -151,6 +159,8 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
     } else {
         ESP_LOGW(kTag, "not configured");
     }
+    static Navigation navigation;
+    if (settings.navigation) report("navigation unit", navigation.start(settings, storage::load_navi_id()));
     static ConfigurationPage page(settings);
     bool reached = false;  // by the owner, since the start
     std::optional<Uptime> restart_at;
@@ -200,10 +210,15 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
             .configured = configured,
             .accessory = inputs.accessory(),
             .answer_car = settings.answer_car,
+            .serves_unit = settings.navigation && (inputs.accessory() || kUnitAlwaysOn),
             .updating = page.updating() || page.restart_asked(),
         };
         tcu.poll(seen);
         app.can().poll(now);  // after it: a frame leaves at once, and is gone before the next decision
+
+        memory.unit_data.add(navigation.take_bytes(), seen.time);
+        navigation.show(network::up(), memory.unit_data.left(settings.megabytes_per_day, seen.time));
+        if (const auto id = navigation.take_navi_id()) storage::save_navi_id(*id);
 
         page.show({
             .version = firmware_update::version(),

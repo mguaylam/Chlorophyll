@@ -156,6 +156,7 @@ public:
     std::optional<int> battery_mv = 12600;
     bool ignition = false;
     bool answer_car = true;
+    bool unit_on = false;  // the navigation unit
 
     bool flash_works = true;
     Uptime modem_starts = 15s;
@@ -262,6 +263,7 @@ private:
         Tcu::Inputs inputs{up, clock_set_ ? std::optional(time()) : std::nullopt, battery_mv, ignition,
                            connected_since_.has_value()};
         inputs.answer_car = answer_car;
+        inputs.serves_unit = unit_on;
         if (inputs.connected) exchange_messages(inputs);
         tcu_->poll(inputs);
 

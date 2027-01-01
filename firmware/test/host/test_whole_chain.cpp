@@ -407,3 +407,13 @@ TEST_CASE_FIXTURE(ParkedCar, "a tired 12 V battery silences the answer, unless t
     run(1s);
     CHECK_FALSE(car.presence.empty());
 }
+
+TEST_CASE_FIXTURE(ParkedCar, "the TCU stays awake for the navigation unit, but not until the 12 V battery is empty") {
+    unit_on = true;
+    REQUIRE(run_until([&] { return !asleep(); }, 20min));
+    run(3h);
+    CHECK_FALSE(asleep());
+    SUBCASE("the unit goes off") { unit_on = false; }
+    SUBCASE("the battery gets low") { battery_mv = 11700; }
+    CHECK(run_until([&] { return asleep(); }, 2h));
+}
