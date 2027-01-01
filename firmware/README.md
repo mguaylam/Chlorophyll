@@ -16,6 +16,7 @@ updates itself. **Nothing has run on a real board.**
 | 4b | Wi-Fi, MQTT, clock | MQTT and clock tried in the emulator, Wi-Fi only compiled |
 | 4c | Configuration page, updates | Tried in the emulator, the Wi-Fi access point only compiled |
 | 4d | Modem: connection and doorbell | |
+| 4e | Navigation unit: its modem, CARWINGS over HTTPS | Tried in the emulator with a real OpenCARWINGS, USB only compiled |
 | 5 | Measurements on the board, then on the car | |
 
 ## Build and test
@@ -33,7 +34,7 @@ ctest --test-dir firmware/build/host --output-on-failure
 
 GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`). That one
 needs a build of its own: no ADC, and signed with a throwaway key.
-`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and two more. In `test/talk_to_broker.py`, the
+`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and three more. In `test/talk_to_broker.py`, the
 firmware in the emulator talks to Mosquitto. They need `openssl` and Python on the computer. The first checks that:
 
 - a command is in flash before the broker is told so, and otherwise comes back after a reconnection;
@@ -43,6 +44,9 @@ firmware in the emulator talks to Mosquitto. They need `openssl` and Python on t
 
 `test/use_the_page.py` plays the phone of the owner: settings of a new TCU, updates that must be refused (not signed, signed by someone else,
 damaged), and a 12 V cut while a new firmware is on trial.
+
+`test/play_the_unit.py` plays the navigation unit: it asks for the VIN, dials, and logs in to a real OpenCARWINGS over HTTPS, in its own container
+(1.6 GB, downloaded the first time). It also checks that the unit reaches nothing else, and that the VIN and passwords are not in the log.
 
 ### Signing
 
@@ -59,6 +63,12 @@ Load `chlorophyll-signed.bin`, not `chlorophyll.bin`, the first time too. No eFu
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
 
+### Navigation unit
+
+Off by default: no real unit has been tried. To turn it on, in the configuration page: VIN, identifier of the factory TCU, address of your
+OpenCARWINGS, and the key that your server expects in `Authorization: Bearer`. The log on J4 gives the name of each AT command that the
+firmware refused, without its content: **with a real unit, this is the first thing to note**. Design: [radio-gateway.md](../docs/radio-gateway.md).
+
 ## Structure
 
 ```
@@ -69,6 +79,8 @@ firmware/
 │   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, Wi-Fi, MQTT, web page, updates: thin, the decisions are in core
 │   └── core/             # every decision, without any ESP-IDF header
 │       ├── command       # messages of the cmd topic
+│       ├── unit_modem    # AT commands of the navigation unit
+│       ├── gateway       # where its requests may go, and how they are rewritten
 │       ├── presence      # the periodic byte that the car expects from its TCU
 │       ├── queue         # commands waiting, kept across restarts
 │       ├── rules         # expiry, 12 V battery, car on, number of commands
@@ -90,6 +102,7 @@ firmware/
 │   ├── build_for_emulator.sh
 │   ├── boot_in_qemu.py   # start in the emulator
 │   ├── talk_to_broker.py # the emulator and a real broker, with emulator_with_network.py
+│   ├── play_the_unit.py  # the navigation unit and a real OpenCARWINGS, with unit_network.py and opencarwings.py
 │   ├── use_the_page.py   # the configuration page and updates, in the emulator
 │   └── run_all.sh        # everything GitHub Actions checks and more, on this computer
 ├── partitions.csv        # two slots of 4 MB, to return to the previous version after a bad update

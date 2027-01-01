@@ -76,6 +76,7 @@ def main() -> None:
     after_restart = [] if state in ("empty", "kept") else ["-no-reboot"]
     threading.Thread(target=serve_time, daemon=True).start()
     subprocess.run(["qemu-system-xtensa", "-M", "esp32s3", "-nographic", *after_restart, "-serial", "mon:stdio",
+                    "-serial", "tcp:0.0.0.0:8081,server=on,wait=off",
                     "-nic", "user,model=open_eth,hostfwd=tcp::8080-:80", "-drive", f"file={flash},if=mtd,format=raw"],
                    stdin=subprocess.DEVNULL)  # fmt: skip
 
