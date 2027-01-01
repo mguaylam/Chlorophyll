@@ -11,8 +11,7 @@ namespace {
 Settings good() {
     Settings settings;
     settings.car_id = "k7_Qx-2";
-    settings.wifi_ssid = "Maison été";
-    settings.wifi_password = "12345678";
+    settings.wifi = {{"Maison été", "12345678"}, {"Café", ""}};
     settings.broker_host = "broker.example";
     settings.broker_user = "car";
     settings.broker_password = "a \"quoted\" one";
@@ -34,7 +33,8 @@ std::string_view refused(Change change) {
 TEST_CASE("settings survive a round trip") {
     Settings settings = good();
     CHECK(parse_settings(to_json(settings)) == settings);
-    settings.wifi_password.clear();
+    settings.wifi.clear();
+    settings.open_wifi = true;
     settings.broker_port = 1234;
     settings.contacts_swapped = true;
     settings.time_server = "10.0.0.1";
@@ -43,7 +43,7 @@ TEST_CASE("settings survive a round trip") {
 
 TEST_CASE("the optional settings have a default value") {
     const auto settings = parse_settings(
-        R"({"car_id":"a","wifi_ssid":"b","broker_host":"c",
+        R"({"car_id":"a","wifi":[{"ssid":"b"}],"broker_host":"c",
             "broker_ca":"-----BEGIN CERTIFICATE----------END CERTIFICATE-----"})");
     REQUIRE(settings);
     CHECK(settings->broker_port == 8883);
@@ -56,10 +56,20 @@ TEST_CASE("settings that cannot work are refused, by name") {
     CHECK(refused([](Settings& s) { s.car_id = ""; }) == "car_id");
     CHECK(refused([](Settings& s) { s.car_id = "a/#"; }) == "car_id");
     CHECK(refused([](Settings& s) { s.car_id = std::string(33, 'a'); }) == "car_id");
-    CHECK(refused([](Settings& s) { s.wifi_ssid = ""; }) == "wifi_ssid");
-    CHECK(refused([](Settings& s) { s.wifi_ssid = std::string(33, 'a'); }) == "wifi_ssid");
-    CHECK(refused([](Settings& s) { s.wifi_password = "1234567"; }) == "wifi_password");
-    CHECK(refused([](Settings& s) { s.wifi_password = std::string(64, 'a'); }) == "wifi_password");
+    CHECK(refused([](Settings& s) { s.wifi.clear(); }) == "wifi");
+    CHECK(refused([](Settings& s) { s.wifi[0].ssid = ""; }) == "wifi");
+    CHECK(refused([](Settings& s) { s.wifi[0].ssid = std::string(33, 'a'); }) == "wifi");
+    CHECK(refused([](Settings& s) { s.wifi[1].ssid = s.wifi[0].ssid; }) == "wifi");
+    CHECK(refused([](Settings& s) { s.wifi[0].password = "1234567"; }) == "wifi");
+    CHECK(refused([](Settings& s) { s.wifi[0].password = std::string(64, 'a'); }) == "wifi");
+    const auto with_networks = [](int count) {
+        return refused([&](Settings& s) {
+            s.wifi.clear();
+            for (int i = 0; i < count; ++i) s.wifi.push_back({std::to_string(i), ""});
+        });
+    };
+    CHECK(with_networks(20) == "");
+    CHECK(with_networks(21) == "wifi");
     CHECK(refused([](Settings& s) { s.broker_host = ""; }) == "broker_host");
     CHECK(refused([](Settings& s) { s.broker_host = "mqtt://a"; }) == "broker_host");
     CHECK(refused([](Settings& s) { s.broker_port = 0; }) == "broker_port");
@@ -74,6 +84,9 @@ TEST_CASE("settings of another shape are refused") {
     CHECK(parse_settings("").error() == "json");
     CHECK(parse_settings("[]").error() == "json");
     CHECK(parse_settings(R"({"car_id":12})").error() == "car_id");
+    CHECK(parse_settings(R"({"wifi":"home"})").error() == "wifi");
+    CHECK(parse_settings(R"({"wifi":["home"]})").error() == "wifi");
+    CHECK(parse_settings(R"({"wifi":[{"ssid":"home","password":1}]})").error() == "wifi");
     CHECK(parse_settings(R"({"broker_port":70000})").error() == "broker_port");
     CHECK(parse_settings(R"({"contacts_swapped":"yes"})").error() == "contacts_swapped");
 }
@@ -83,10 +96,8 @@ TEST_CASE("the page never receives a password") {
     const std::string json = public_json(settings);
     CHECK_FALSE(json.contains("12345678"));
     CHECK_FALSE(json.contains("quoted"));
-    CHECK(json.contains(R"("wifi_password_set":true)"));
+    CHECK(json.contains(R"("wifi":[{"ssid":"Maison été","password_set":true},{"ssid":"Café","password_set":false}])"));
     CHECK(json.contains(R"("broker_password_set":true)"));
-    settings.wifi_password.clear();
-    CHECK(public_json(settings).contains(R"("wifi_password_set":false)"));
 }
 
 TEST_CASE("the page changes only what it sends") {
@@ -102,19 +113,22 @@ TEST_CASE("the page changes only what it sends") {
 
 TEST_CASE("a password is never sent to another network or broker") {
     const auto changed = [](std::string_view json) { return change_settings(good(), json).value(); };
-    CHECK(changed(R"({"wifi_ssid":"other"})").wifi_password == "");
-    CHECK(changed(R"({"wifi_ssid":"other"})").broker_password == good().broker_password);
-    CHECK(changed(R"({"wifi_ssid":"other","wifi_password":"abcdefgh"})").wifi_password == "abcdefgh");
-    CHECK(changed(R"({"wifi_password":""})").wifi_password == "");
+    using Networks = std::vector<WifiNetwork>;
+    CHECK(changed(R"({"wifi":[{"ssid":"other"},{"ssid":"Maison été"}]})").wifi ==
+          Networks{{"other", ""}, {"Maison été", "12345678"}});
+    CHECK(changed(R"({"wifi":[{"ssid":"other"}]})").broker_password == good().broker_password);
+    CHECK(changed(R"({"wifi":[{"ssid":"Maison été","password":"abcdefgh"}]})").wifi == Networks{{"Maison été", "abcdefgh"}});
+    CHECK(changed(R"({"wifi":[{"ssid":"Maison été","password":""}]})").wifi == Networks{{"Maison été", ""}});
+    CHECK(changed(R"({"wifi":[],"open_wifi":true})").wifi.empty());
     for (const char* json : {R"({"broker_host":"evil.example"})", R"({"broker_port":1})", R"({"broker_user":"x"})",
                              R"({"broker_ca":"-----BEGIN CERTIFICATE-----x-----END CERTIFICATE-----"})"}) {
         CHECK(changed(json).broker_password == "");
-        CHECK(changed(json).wifi_password == good().wifi_password);
+        CHECK(changed(json).wifi == good().wifi);
     }
 }
 
 TEST_CASE("settings of the navigation unit") {
-    const std::string broker = R"("car_id":"a","wifi_ssid":"b","broker_host":"c","broker_ca":)"
+    const std::string broker = R"("car_id":"a","wifi":[{"ssid":"b"}],"broker_host":"c","broker_ca":)"
                                R"("-----BEGIN CERTIFICATE-----x-----END CERTIFICATE-----")";
     const auto with = [&](const std::string& more) { return parse_settings("{" + broker + more + "}"); };
     CHECK_FALSE(with("")->navigation);

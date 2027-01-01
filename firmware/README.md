@@ -95,6 +95,7 @@ firmware/
 │       ├── departure     # says "sleeping", leaves the broker, then sleeps
 │       ├── tx_line       # frames on their way to the bus, one at a time
 │       ├── tcu           # ties the parts together, one command at a time
+│       ├── wifi_choice   # which Wi-Fi network to try, and when to leave it
 │       ├── page          # what the configuration page receives and shows
 │       └── service       # when to update, whether to keep it, when the configuration is open
 ├── test/

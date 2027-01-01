@@ -14,7 +14,7 @@ namespace chlorophyll {
 namespace {
 
 constexpr char kTag[] = "page";
-constexpr std::size_t kLongestSettings = 16 * 1024;  // the certificate, mostly
+constexpr std::size_t kLongestSettings = 24 * 1024;  // the certificates, mostly
 constexpr std::size_t kChunk = 4096;                 // a sector of the flash
 constexpr Uptime kSettingsTime = 15s;
 constexpr Uptime kFirmwareTime = 5min;  // the radio of the TCU must not stay on for a phone that left

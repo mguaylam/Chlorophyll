@@ -3,6 +3,7 @@
 #include "command_json.hpp"
 
 #include <algorithm>
+#include <set>
 
 namespace chlorophyll {
 namespace {
@@ -26,6 +27,14 @@ bool valid_host(std::string_view host) {
 // The limits of WPA. Empty: open network.
 bool valid_wifi_password(std::string_view password) {
     return password.empty() || (password.size() >= 8 && password.size() <= 63 && printable(password));
+}
+
+bool valid_networks(const std::vector<WifiNetwork>& networks) {
+    std::set<std::string_view> names;
+    return networks.size() <= 20 && std::ranges::all_of(networks, [&](const WifiNetwork& network) {
+               return !network.ssid.empty() && network.ssid.size() <= 32 && valid_wifi_password(network.password) &&
+                      names.insert(network.ssid).second;
+           });
 }
 
 bool looks_like_pem(std::string_view text, std::size_t longest) {
@@ -63,8 +72,7 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
         }
     };
     read("car_id", settings.car_id);
-    read("wifi_ssid", settings.wifi_ssid);
-    read("wifi_password", settings.wifi_password);
+    read("open_wifi", settings.open_wifi);
     read("broker_host", settings.broker_host);
     read("broker_port", settings.broker_port);
     read("broker_user", settings.broker_user);
@@ -84,7 +92,18 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     read("megabytes_per_day", settings.megabytes_per_day);
     if (!wrong.empty()) return std::unexpected(wrong);
 
-    if (settings.wifi_ssid != current.wifi_ssid && json["wifi_password"].isNull()) settings.wifi_password.clear();
+    if (const JsonVariantConst networks = json["wifi"]; !networks.isNull()) {
+        if (!networks.is<JsonArrayConst>()) return std::unexpected("wifi");
+        settings.wifi.clear();
+        for (const JsonVariantConst item : networks.as<JsonArrayConst>()) {
+            const JsonVariantConst password = item["password"];
+            if (!item["ssid"].is<std::string>() || !(password.isNull() || password.is<std::string>())) return std::unexpected("wifi");
+            WifiNetwork network{item["ssid"].as<std::string>(), password.isNull() ? "" : password.as<std::string>()};
+            const auto before = std::ranges::find(current.wifi, network.ssid, &WifiNetwork::ssid);
+            if (password.isNull() && before != current.wifi.end()) network.password = before->password;
+            settings.wifi.push_back(std::move(network));
+        }
+    }
     const bool same_broker = settings.broker_host == current.broker_host && settings.broker_port == current.broker_port &&
                              settings.broker_user == current.broker_user && settings.broker_ca == current.broker_ca;
     if (!same_broker && json["broker_password"].isNull()) settings.broker_password.clear();
@@ -93,8 +112,7 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     if (!same_carwings && json["carwings_key"].isNull()) settings.carwings_key.clear();
 
     if (!valid_car_id(settings.car_id)) return std::unexpected("car_id");
-    if (settings.wifi_ssid.empty() || settings.wifi_ssid.size() > 32) return std::unexpected("wifi_ssid");
-    if (!valid_wifi_password(settings.wifi_password)) return std::unexpected("wifi_password");
+    if (!valid_networks(settings.wifi) || (settings.wifi.empty() && !settings.open_wifi)) return std::unexpected("wifi");
     if (!valid_host(settings.broker_host)) return std::unexpected("broker_host");
     if (settings.broker_port == 0) return std::unexpected("broker_port");
     if (settings.broker_user.size() > 128 || !printable(settings.broker_user)) return std::unexpected("broker_user");
@@ -118,7 +136,8 @@ namespace {
 JsonDocument without_passwords(const Settings& settings) {
     JsonDocument json;
     json["car_id"] = settings.car_id;
-    json["wifi_ssid"] = settings.wifi_ssid;
+    for (std::size_t i = 0; i < settings.wifi.size(); ++i) json["wifi"][i]["ssid"] = settings.wifi[i].ssid;
+    json["open_wifi"] = settings.open_wifi;
     json["broker_host"] = settings.broker_host;
     json["broker_port"] = settings.broker_port;
     json["broker_user"] = settings.broker_user;
@@ -147,7 +166,7 @@ std::string text_of(const JsonDocument& json) {
 
 std::string to_json(const Settings& settings) {
     JsonDocument json = without_passwords(settings);
-    json["wifi_password"] = settings.wifi_password;
+    for (std::size_t i = 0; i < settings.wifi.size(); ++i) json["wifi"][i]["password"] = settings.wifi[i].password;
     json["broker_password"] = settings.broker_password;
     json["carwings_key"] = settings.carwings_key;
     return text_of(json);
@@ -155,7 +174,9 @@ std::string to_json(const Settings& settings) {
 
 std::string public_json(const Settings& settings) {
     JsonDocument json = without_passwords(settings);
-    json["wifi_password_set"] = !settings.wifi_password.empty();
+    for (std::size_t i = 0; i < settings.wifi.size(); ++i) {
+        json["wifi"][i]["password_set"] = !settings.wifi[i].password.empty();
+    }
     json["broker_password_set"] = !settings.broker_password.empty();
     json["carwings_key_set"] = !settings.carwings_key.empty();
     return text_of(json);

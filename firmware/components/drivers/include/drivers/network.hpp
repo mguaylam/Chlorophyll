@@ -7,7 +7,7 @@
 
 #include <string>
 
-// Wi-Fi: a known network, which leads to the Internet, and the TCU's own access point for the configuration page.
+// Wi-Fi: a known or an open network, which leads to the Internet, and the TCU's own access point for the configuration page.
 // Cellular comes with the modem. In the emulator, which has no radio, a virtual network card replaces both.
 namespace chlorophyll::network {
 
@@ -23,10 +23,10 @@ void close_access_point();
 // The configuration must not be offered to the other network, where anyone may be.
 bool from_access_point(int socket);
 
-// To be called every 10 ms: connects again after a loss.
-void poll(Uptime now);
+// To be called every 10 ms: looks for a network, and leaves it if the broker does not answer through it.
+void poll(Uptime now, bool broker_answers);
 
-// An address was received from the known network. The clock is then set by itself.
+// An address was received from that network. The clock is then set by itself.
 bool up();
 
 // Before deep sleep or a restart.
