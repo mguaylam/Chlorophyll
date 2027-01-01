@@ -35,12 +35,14 @@ bool looks_like_pem(std::string_view text) {
 
 }  // namespace
 
-std::expected<Settings, std::string_view> parse_settings(std::string_view text) {
+std::expected<Settings, std::string_view> parse_settings(std::string_view json) { return change_settings({}, json); }
+
+std::expected<Settings, std::string_view> change_settings(const Settings& current, std::string_view text) {
     JsonDocument json;
     if (deserializeJson(json, text.data(), text.size()) || !json.is<JsonObjectConst>()) return std::unexpected("json");
 
-    Settings settings;
-    // A missing field keeps its default value. One of another type is an error.
+    Settings settings = current;
+    // A missing field keeps its value. One of another type is an error.
     std::string_view wrong;
     const auto read = [&]<typename T>(const char* name, T& field) {
         const JsonVariantConst value = json[name];
@@ -63,6 +65,11 @@ std::expected<Settings, std::string_view> parse_settings(std::string_view text) 
     read("contacts_swapped", settings.contacts_swapped);
     if (!wrong.empty()) return std::unexpected(wrong);
 
+    if (settings.wifi_ssid != current.wifi_ssid && json["wifi_password"].isNull()) settings.wifi_password.clear();
+    const bool same_broker = settings.broker_host == current.broker_host && settings.broker_port == current.broker_port &&
+                             settings.broker_user == current.broker_user && settings.broker_ca == current.broker_ca;
+    if (!same_broker && json["broker_password"].isNull()) settings.broker_password.clear();
+
     if (!valid_car_id(settings.car_id)) return std::unexpected("car_id");
     if (settings.wifi_ssid.empty() || settings.wifi_ssid.size() > 32) return std::unexpected("wifi_ssid");
     if (!valid_wifi_password(settings.wifi_password)) return std::unexpected("wifi_password");
@@ -77,21 +84,41 @@ std::expected<Settings, std::string_view> parse_settings(std::string_view text) 
     return settings;
 }
 
-std::string to_json(const Settings& settings) {
+namespace {
+
+JsonDocument without_passwords(const Settings& settings) {
     JsonDocument json;
     json["car_id"] = settings.car_id;
     json["wifi_ssid"] = settings.wifi_ssid;
-    json["wifi_password"] = settings.wifi_password;
     json["broker_host"] = settings.broker_host;
     json["broker_port"] = settings.broker_port;
     json["broker_user"] = settings.broker_user;
-    json["broker_password"] = settings.broker_password;
     json["broker_ca"] = settings.broker_ca;
     json["time_server"] = settings.time_server;
     json["contacts_swapped"] = settings.contacts_swapped;
+    return json;
+}
+
+std::string text_of(const JsonDocument& json) {
     std::string text;
     serializeJson(json, text);
     return text;
+}
+
+}  // namespace
+
+std::string to_json(const Settings& settings) {
+    JsonDocument json = without_passwords(settings);
+    json["wifi_password"] = settings.wifi_password;
+    json["broker_password"] = settings.broker_password;
+    return text_of(json);
+}
+
+std::string public_json(const Settings& settings) {
+    JsonDocument json = without_passwords(settings);
+    json["wifi_password_set"] = !settings.wifi_password.empty();
+    json["broker_password_set"] = !settings.broker_password.empty();
+    return text_of(json);
 }
 
 }  // namespace chlorophyll

@@ -66,6 +66,7 @@ struct Memory {
     int warning_tries = 0;  // sleeps with an empty battery and this warning still unsent
     Battery battery = Battery::kGood;
     bool first_start = true;
+    bool configuring = false;  // set before a restart asked by the configuration page: it opens again
     int sleeps_without_time = 0;
 };
 static_assert(std::is_trivially_copyable_v<Memory>);
@@ -82,7 +83,7 @@ public:
         bool connected;          // to the broker
         bool configured = true;  // the settings of the broker are known
         bool accessory = false;  // ACC: the 12 V battery feeds the car
-        bool updating = false;   // new firmware on its way; the driver gives up by itself if it stalls
+        bool updating = false;   // new firmware on its way, or restart asked: no command starts. The driver gives up if it stalls
     };
 
     Tcu(Outside& outside, Memory& memory, std::string_view saved_queue);
@@ -107,6 +108,10 @@ public:
 
     // The owner may change the settings now.
     bool configuration_open(Uptime now) const { return configuration_.is_open(now); }
+
+    // Something is running on the car, or about to.
+    bool busy(std::optional<WallTime> time) const { return running() || queue_.has_due(time); }
+    bool running() const { return running_.has_value(); }
 
     // The owner did something in the configuration page: leave time to finish.
     void on_configuration_used(Uptime now) {

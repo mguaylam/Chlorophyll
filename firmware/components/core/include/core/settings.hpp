@@ -27,4 +27,11 @@ struct Settings {
 std::expected<Settings, std::string_view> parse_settings(std::string_view json);
 std::string to_json(const Settings& settings);
 
+// For the configuration page. Passwords never leave the TCU: it only says whether there is one.
+std::string public_json(const Settings& settings);
+
+// What the page sends back. A missing field does not change, with one exception: a password belongs to its
+// network or its broker, and is forgotten with it. It must not be sent to another one.
+std::expected<Settings, std::string_view> change_settings(const Settings& current, std::string_view json);
+
 }  // namespace chlorophyll

@@ -18,4 +18,8 @@ std::string load_queue();
 bool save_settings(std::string_view json);
 std::string load_settings();                // empty if there is none
 
+// Of the configuration page. Chosen at random at the first start, then always the same. To be called before the ADC
+// and the radio start: the source of randomness borrows them.
+std::string access_point_password();
+
 }  // namespace chlorophyll::storage

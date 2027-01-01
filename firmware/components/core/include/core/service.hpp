@@ -3,20 +3,26 @@
 #include "core/time.hpp"
 
 #include <optional>
+#include <string_view>
 
 namespace chlorophyll {
 
 // Updates and configuration go over Wi-Fi only. The modem never carries them.
 
 struct UpdateConditions {
-    bool on_wifi;
     bool car_on;
     bool command_waiting;
     std::optional<int> battery_mv;
 };
 
-// Whether a firmware update may start now. The signature is checked by the ESP-IDF, not here.
-bool may_update(const UpdateConditions& conditions);
+// Why a firmware update may not start now, for the page to show. Empty: it may. The signature is checked by the
+// ESP-IDF, not here.
+std::string_view update_refusal(const UpdateConditions& conditions);
+
+// A new firmware is on trial at its first start: any restart brings the previous one back. It is kept once the
+// owner can reach it, over the network or with the page: then a worse version can still be replaced.
+enum class Trial { kWait, kKeep, kGoBack };
+Trial judge_new_firmware(Uptime now, bool reached, bool configuration_open);
 
 // When the TCU can be configured. The board has no button, and nothing stays open without a reason: a radio
 // that listens all the time would empty the 12 V battery of a parked car in days.

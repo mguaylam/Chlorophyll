@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs on this computer the same checks as GitHub Actions: host tests with memory error detection, build for
-# the ESP32-S3, start in the emulator. Then one more: the emulator against a real broker. Needs Podman or Docker,
+# the ESP32-S3, start in the emulator. Then two more: the emulator against a real broker, and its configuration page. Needs Podman or Docker,
 # Python and openssl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,8 +43,10 @@ wait $HOST && echo "host tests: passed" || { failed=1; tail -40 "$LOGS/host-test
 [[ $BUILT == 0 ]] && echo "firmware: built" || { failed=1; tail -40 "$LOGS/firmware"; echo "firmware: FAILED"; }
 if wait $EMULATOR; then
     echo "emulator: started"
-    python3 test/talk_to_broker.py >"$LOGS/broker" 2>&1 && echo "broker: passed" ||
-        { failed=1; tail -40 "$LOGS/broker"; echo "broker: FAILED"; }
+    python3 test/talk_to_broker.py >"$LOGS/broker" 2>&1 & BROKER=$!
+    python3 test/use_the_page.py >"$LOGS/page" 2>&1 & PAGE=$!
+    wait $BROKER && echo "broker: passed" || { failed=1; tail -40 "$LOGS/broker"; echo "broker: FAILED"; }
+    wait $PAGE && echo "page and updates: passed" || { failed=1; tail -40 "$LOGS/page"; echo "page and updates: FAILED"; }
 else
     failed=1; tail -40 "$LOGS/emulator"; echo "emulator: FAILED"
 fi

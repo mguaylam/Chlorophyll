@@ -57,7 +57,7 @@ The ESP32's own client can also go through a known Wi-Fi network, at home for ex
   - **on request**: `configure` command, for example a button in an app;
   - **car on and no network for 10 min**: the settings may be wrong.
 
-  It is a Wi-Fi access point with a password of its own for each TCU, and a web page: any phone will do, without an app. It is never open all
+  After a change of settings or an update, it opens once more, to show the result. It is a Wi-Fi access point with a password of its own for each TCU, and a web page: any phone will do, without an app. It is never open all
   the time: listening takes roughly 30 mA from the 12 V battery `[ESTIMATE]`, against about 2.5 mA for a sleeping TCU.
 
 ### Alternatives
@@ -222,7 +222,8 @@ They hold even if the server is wrong or compromised:
 2. Limit how often commands and wake-ups can happen. A doorbell that rings too often is ignored until the next check-in.
 3. Refuse commands when the 12 V battery is too low (11.8 V, proposal).
 4. Accept only the actions listed above.
-5. Firmware updates must be signed, and keys stored encrypted.
+5. Firmware updates must be signed: [done](../firmware/README.md#signing). Settings and keys must be stored encrypted: **not done yet**, and it burns
+   an eFuse. Until then, someone who opens the box can read the Wi-Fi and broker passwords.
 
 Signing each command in the app, so that a compromised broker could not invent one, is
 `[TBD]`.

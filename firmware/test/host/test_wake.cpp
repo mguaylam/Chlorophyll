@@ -81,3 +81,12 @@ TEST_CASE("memory that survives a crash is believed only if it is whole") {
         CHECK(kept.load()->warning_tries == 7);
     }
 }
+
+TEST_CASE("another version of the firmware cannot read the kept memory") {
+    Kept<int> kept;
+    kept.store(5, 1);
+    CHECK(kept.load(1) == 5);
+    CHECK_FALSE(kept.load(2));
+    kept.store(6, 2);
+    CHECK(kept.load(2) == 6);
+}

@@ -591,6 +591,29 @@ TEST_CASE_FIXTURE(Desk, "no sleep during an update") {
     CHECK(tcu.may_sleep(inputs));
 }
 
+TEST_CASE_FIXTURE(Desk, "a command waits for the end of an update") {
+    inputs.updating = true;
+    CHECK(send("climate_on"));
+    run(1min);
+    CHECK(transmitted == 0);
+    CHECK_FALSE(tcu.running());
+    CHECK(tcu.busy(inputs.time));
+    inputs.updating = false;
+    run(1s);
+    CHECK(transmitted > 0);
+    CHECK(tcu.running());
+}
+
+TEST_CASE("the configuration opens again after a restart that it asked for") {
+    Desk desk;
+    desk.memory.first_start = false;
+    desk.memory.configuring = true;
+    Tcu tcu{desk, desk.memory, ""};
+    CHECK(tcu.configuration_open(9min));
+    CHECK_FALSE(tcu.configuration_open(10min));
+    CHECK_FALSE(desk.memory.configuring);  // once only
+}
+
 TEST_CASE_FIXTURE(Desk, "a ring without the time is not counted: check-ins only") {
     tcu.on_bell({});
     CHECK_FALSE(tcu.plan_sleep(inputs, true).bell_on);

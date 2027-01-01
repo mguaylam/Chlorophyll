@@ -3,7 +3,7 @@
 
 Run it on the computer, after test/build_for_emulator.sh. Needs Podman or Docker, and openssl. It checks what the
 simulation has to believe: that a command is in flash before the broker is told so, that it waits in the broker
-otherwise, and that the TCU says goodbye. The emulator has no 12 V measurement, so commands for the car are refused.
+otherwise, and that the TCU says goodbye. There is no car in the emulator, so its commands get no answer from it.
 """
 
 import contextlib
@@ -58,17 +58,19 @@ class World:
     def __init__(self, folder: Path, ca: str = "ca.pem", flash: str = "normal"):
         self.name = f"chlorophyll-test-{folder.name}"
         (folder / "mosquitto.conf").write_text(BROKER_CONFIG)
+        self.folder, self.mount = folder, ["--security-opt", "label=disable", "-v", f"{folder}:/test"]
         settings = {"car_id": CAR, "wifi_ssid": "none", "broker_host": ADDRESS, "time_server": ADDRESS,
                     "broker_ca": (folder / ca).read_text()}  # fmt: skip
         (folder / "settings.json").write_text(json.dumps(settings))
-        mount = ["--security-opt", "label=disable", "-v", f"{folder}:/test"]
-        self.broker = self.start("broker", [*mount, *USER, "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
+        self.broker = self.start("broker", [*self.mount, *USER, "-p", "127.0.0.1::8080", "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
                                             "mosquitto", "-c", "/test/mosquitto.conf"])  # fmt: skip
         self.wait_for(self.broker, "running", 20)
-        inside = "/chlorophyll/firmware"
-        self.tcu = self.start("tcu", [*mount, *USER, "-e", "HOME=/tmp", "--network", f"container:{self.name}-broker",
-                                      "-v", f"{FIRMWARE.parent.resolve()}:/chlorophyll", IDF,
-                                      "python", f"{inside}/test/emulator_with_network.py", "/test", flash])  # fmt: skip
+        self.start_tcu(flash)
+
+    def start_tcu(self, flash: str) -> None:
+        self.tcu = self.start("tcu", [*self.mount, *USER, "-e", "HOME=/tmp", "--network", f"container:{self.name}-broker",
+                                      "-v", f"{FIRMWARE.parent.resolve()}:/chlorophyll", IDF, "python",
+                                      "/chlorophyll/firmware/test/emulator_with_network.py", "/test", flash])  # fmt: skip
 
     def start(self, name: str, arguments: list[str]) -> Path:
         log = Path(tempfile.mkstemp(prefix=f"chlorophyll-{name}-")[1])
@@ -76,8 +78,8 @@ class World:
         subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log.open("w"), stderr=subprocess.STDOUT)
         return log
 
-    def stop(self) -> None:
-        for name in ("tcu", "broker"):
+    def stop(self, *names: str) -> None:
+        for name in names or ("tcu", "broker"):
             subprocess.run([ENGINE, "rm", "-f", "-t", "1", f"{self.name}-{name}"], capture_output=True)
 
     def wait_for(self, log: Path, text: str, seconds: float, count: int = 1) -> str:
@@ -129,14 +131,14 @@ def a_command_from_end_to_end(folder: Path) -> None:
         w.publish(command(action="climate_on", id="first"))
         w.publish("not a command")
         w.publish("x" * 5000)
-        seen = w.wait_for(results, '"status"', 30, count=4)
+        seen = w.wait_for(results, '"status"', 45, count=5)
         answers = [json.loads(line) for line in seen.splitlines()]
         statuses = [(a.get("id"), a["status"], a.get("reason")) for a in answers]
         assert statuses[0] == ("first", "received", None), statuses
-        refused = ("first", "rejected", "battery_12v_low")
-        assert refused in statuses, statuses
+        end = ("first", "failed", "no_answer")
+        assert ("first", "sent", None) in statuses and statuses[-1] == end, statuses
         assert [s[2] for s in statuses].count("bad_message") == 2, statuses
-        age = datetime.now(timezone.utc) - datetime.fromisoformat(answers[statuses.index(refused)]["at"])  # waited for it
+        age = datetime.now(timezone.utc) - datetime.fromisoformat(answers[-1]["at"])
         assert abs(age) < timedelta(minutes=1), f"clock: {age}"
 
         broker = w.wait_for(w.broker, f"Received DISCONNECT from chlorophyll-{CAR}", 60)
@@ -175,7 +177,10 @@ def passes(scenario) -> bool:
             return False
 
 
-if __name__ == "__main__":
-    scenarios = (a_command_from_end_to_end, a_command_that_cannot_be_stored, a_broker_with_another_certificate)
+def run(*scenarios) -> None:
     with ThreadPoolExecutor() as pool:  # each one has its own broker and its own TCU
         sys.exit(not all(list(pool.map(passes, scenarios))))
+
+
+if __name__ == "__main__":
+    run(a_command_from_end_to_end, a_command_that_cannot_be_stored, a_broker_with_another_certificate)

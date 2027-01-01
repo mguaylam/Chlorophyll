@@ -116,22 +116,6 @@ TEST_CASE("the TCU wakes up just before a planned command") {
     CHECK(plan_sleep(parked).duration == 5s);
 }
 
-TEST_CASE("updates: on Wi-Fi, car off, nothing waiting, good battery") {
-    const UpdateConditions good{true, false, false, 12600};
-    CHECK(may_update(good));
-    UpdateConditions c = good;
-    c.on_wifi = false;
-    CHECK_FALSE(may_update(c));
-    c = good, c.car_on = true;
-    CHECK_FALSE(may_update(c));
-    c = good, c.command_waiting = true;
-    CHECK_FALSE(may_update(c));
-    c = good, c.battery_mv = 12199;
-    CHECK_FALSE(may_update(c));
-    c = good, c.battery_mv.reset();
-    CHECK_FALSE(may_update(c));
-}
-
 TEST_CASE("the configuration opens by itself only when it is needed") {
     ConfigurationWindow window(true);
     const auto run = [&](Uptime from, Uptime to, bool configured, bool ignition, bool connected) {

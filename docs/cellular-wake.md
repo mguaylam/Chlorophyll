@@ -165,6 +165,15 @@ Both are to be tried on the first board `[TO MEASURE]`.
 | **ESP32** | Wi-Fi only, car off and 12 V above 12.2 V (proposal), signed images, two slots with return to the previous one | Header **J4**: serial port, EN and IO0. The chip's boot loader is in ROM, so this works even with an empty or broken flash |
 | **Modem** | Difference package from Quectel (DFOTA): the ESP32 receives it over Wi-Fi and passes it on through the serial port | USB, on header **J8**, or on a mini PCIe to USB adapter after removing the card |
 
+About the ESP32, in the [firmware](../firmware/README.md#signing):
+
+- The owner joins the Wi-Fi of the TCU, `Chlorophyll-XXXX`, and opens `http://192.168.4.1`. The password is different for each TCU, chosen at its
+  first start. It is written on the serial port (J4) each time this Wi-Fi opens: **note it while the box is open**.
+- The page takes the settings and the signed firmware. It never shows a saved password. A password is forgotten when its network or broker changes.
+- No command starts during an update: they wait for the restart.
+- **A new firmware is on trial.** It is kept once it runs for 30 s and reached the broker, or was reached by the page. After 10 min without that, or
+  at any crash or 12 V cut before, the previous one comes back.
+
 About the modem:
 
 - **The modem has no Wi-Fi link of its own.** "Over Wi-Fi" means that the ESP32 receives the file. Quectel's guide for this family

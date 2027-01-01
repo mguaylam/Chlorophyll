@@ -1,5 +1,5 @@
 // Entry point: starts the drivers, then gives the Tcu what they see, every 10 ms.
-// Still missing: the modem, the configuration page and updates.
+// Still missing: the modem.
 
 #include "board/board.hpp"
 #include "core/departure.hpp"
@@ -8,7 +8,9 @@
 #include "core/tcu.hpp"
 #include "drivers/can_bus.hpp"
 #include "drivers/car_inputs.hpp"
+#include "drivers/configuration_page.hpp"
 #include "drivers/deep_sleep.hpp"
+#include "drivers/firmware_update.hpp"
 #include "drivers/mqtt.hpp"
 #include "drivers/network.hpp"
 #include "drivers/storage.hpp"
@@ -42,6 +44,7 @@ struct Raw {
 RTC_NOINIT_ATTR Raw<Memory> kept_memory;
 RTC_NOINIT_ATTR Raw<int> kept_crashes;  // in a row
 
+constexpr Uptime kGoodbye = 1s;  // for the last answer of the page to reach the phone
 constexpr Uptime kStable = 1min;  // after that, the next crash is the first one again
 
 Uptime uptime() { return std::chrono::floor<Uptime>(std::chrono::microseconds(esp_timer_get_time())); }
@@ -97,23 +100,43 @@ Settings load_settings() {
     return settings.value_or(Settings{});
 }
 
+// Opens and closes the access point with its page.
+void offer(ConfigurationPage& page, bool open, const std::string& password) {
+    static bool offered = false;  // tried once each time: a failure would come back every 10 ms
+    if (open && !offered) {
+        offered = true;
+        report("access point", network::open_access_point(password));
+        report("page", page.start());
+    }
+    if (!open && offered && !page.busy()) {
+        offered = false;
+        page.stop();
+        network::close_access_point();
+    }
+}
+
 [[noreturn]] void run() {
-    const int crashes = crashed() ? kept_crashes.get().load().value_or(0) + 1 : 0;
+    // Another firmware may see the kept memory in another way.
+    const std::uint32_t build = firmware_update::build_number();
+    const int crashes = crashed() ? kept_crashes.get().load(build).value_or(0) + 1 : 0;
     if (const auto rest = rest_after_crashes(crashes)) {
         ESP_LOGE(kTag, "%d crashes in a row", crashes);
-        kept_crashes.get().store(0);
+        kept_crashes.get().store(0, build);
         deep_sleep::enter(*rest);
     }
-    kept_crashes.get().store(crashes);
+    kept_crashes.get().store(crashes, build);
 
-    const auto kept = kept_memory.get().load();
-    if (!kept) ESP_LOGW(kTag, "memory empty: the 12 V was disconnected");
+    const auto kept = kept_memory.get().load(build);
+    if (!kept) ESP_LOGW(kTag, "memory empty: the 12 V was disconnected, or the firmware is new");
     static Memory memory = kept.value_or(Memory{});
+    bool on_trial = firmware_update::on_trial();
+    if (on_trial) memory.configuring = true;  // the owner comes back to see the result
 
     static App app;
     // None of them is worth a restart: it would not help, and would empty the battery.
     report("flash", storage::start());
     static const Settings settings = load_settings();
+    const std::string access_password = storage::access_point_password();
     static CarInputs inputs(settings.contacts_swapped);
     report("CAN", app.can().start());
     report("12 V measurement", inputs.start());  // unreadable: commands are refused
@@ -121,13 +144,16 @@ Settings load_settings() {
     static Tcu tcu(app, memory, storage::load_queue());
     if (deep_sleep::rung()) tcu.on_bell(deep_sleep::clock());
 
-    // Without settings, there is nobody to talk to. They will come from the configuration page, still to be written.
+    report("network", network::start());
     const bool configured = !settings.car_id.empty();
     if (configured) {
-        report("network", network::start(settings));
+        report("join", network::join(settings));
     } else {
         ESP_LOGW(kTag, "not configured");
     }
+    static ConfigurationPage page(settings);
+    bool reached = false;  // by the owner, since the start
+    std::optional<Uptime> restart_at;
     bool mqtt_started = false;
     bool connected = false;
     Departure departure;
@@ -144,7 +170,7 @@ Settings load_settings() {
         while (const auto frame = app.can().receive()) tcu.on_frame(*frame, now);
         inputs.poll(now);
 
-        if (configured) network::poll(now);
+        network::poll(now);
         if (!mqtt_started && network::up()) {
             mqtt_started = true;
             report("MQTT", app.mqtt().start(settings));
@@ -173,9 +199,45 @@ Settings load_settings() {
             .connected = connected || departure.disconnecting(),
             .configured = configured,
             .accessory = inputs.accessory(),
+            .updating = page.updating() || page.restart_asked(),
         };
         tcu.poll(seen);
         app.can().poll(now);  // after it: a frame leaves at once, and is gone before the next decision
+
+        page.show({
+            .version = firmware_update::version(),
+            .on_trial = on_trial,
+            .configured = configured,
+            .network = network::up(),
+            .connected = connected,
+            .ignition = seen.ignition,
+            .battery_mv = seen.battery_mv,
+            .update_refusal = update_refusal({seen.ignition, tcu.busy(seen.time), seen.battery_mv}),
+        });
+        if (page.take_used()) tcu.on_configuration_used(now);
+        offer(page, tcu.configuration_open(now), access_password);
+
+        reached = page.take_reached() || connected || reached;
+        if (on_trial) {
+            const Trial trial = judge_new_firmware(now, reached, tcu.configuration_open(now));
+            if (trial == Trial::kKeep) {
+                firmware_update::keep();
+                on_trial = false;
+            }
+            if (trial == Trial::kGoBack && !tcu.running()) {
+                app.can().stop();
+                firmware_update::go_back();
+            }
+        }
+        if (page.restart_asked() && !restart_at) restart_at = now + kGoodbye;
+        if (restart_at && now >= *restart_at && !tcu.running()) {
+            // Without a goodbye to the broker: it announces the TCU as lost, which is true until it comes back.
+            memory.configuring = true;
+            kept_memory.get().store(memory, build);
+            app.can().stop();
+            network::stop();
+            esp_restart();
+        }
 
         switch (departure.poll(now, tcu.may_sleep(seen) && !inputs.changing(), connected)) {
             case Departure::Step::kNone: break;
@@ -191,14 +253,14 @@ Settings load_settings() {
             case Departure::Step::kDisconnect: app.mqtt().disconnect(); break;
             case Departure::Step::kSleep:
                 if (!departure.disconnecting()) plan = tcu.plan_sleep(seen, false);
-                kept_memory.get().store(memory);
-                kept_crashes.get().store(0);
+                kept_memory.get().store(memory, build);
+                kept_crashes.get().store(0, build);
                 app.can().stop();
                 network::stop();
                 deep_sleep::enter(plan);
         }
-        kept_memory.get().store(memory);
-        if (now >= kStable) kept_crashes.get().store(0);
+        kept_memory.get().store(memory, build);
+        if (now >= kStable) kept_crashes.get().store(0, build);
         ESP_ERROR_CHECK(esp_task_wdt_reset());
     }
 }

@@ -2,3 +2,6 @@ CONFIG_CHLOROPHYLL_EMULATOR=y
 # The emulator loses what the running firmware reads and writes in quad mode (9.2.2): the settings look empty
 CONFIG_ESPTOOLPY_FLASHMODE_QIO=n
 CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+# An unsigned firmware does not start. This key is made by build_for_emulator.sh, and protects nothing
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="build/emulator/signing.pem"

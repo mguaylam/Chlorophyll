@@ -54,17 +54,29 @@ def make_nvs(folder: Path, settings: Path, full: bool) -> bytes:
     return image
 
 
-def main() -> None:
-    folder, full = Path(sys.argv[1]), sys.argv[2] == "full"
-    flash = folder / "flash.bin"
+def make_flash(folder: Path, flash: Path, state: str) -> None:
     subprocess.run(["esptool", "--chip", "esp32s3", "merge-bin", "--pad-to-size", "16MB", "-o", flash, "@flash_args"],
                    cwd=BUILD, check=True, stdout=subprocess.DEVNULL)  # fmt: skip
     with open(flash, "r+b") as file:
-        file.seek(NVS_OFFSET)
-        file.write(make_nvs(folder, folder / "settings.json", full))
+        if state != "empty":
+            file.seek(NVS_OFFSET)
+            file.write(make_nvs(folder, folder / "settings.json", state == "full"))
+    if (folder / "stranger-signing.pem").exists():
+        subprocess.run(["espsecure", "sign-data", "--version", "2", "--keyfile", folder / "stranger-signing.pem",
+                        "--output", folder / "stranger.bin", BUILD / "chlorophyll-unsigned.bin"],
+                       check=True, stdout=subprocess.DEVNULL)  # fmt: skip
+
+
+def main() -> None:
+    """Flash: normal, full, empty (a new TCU), or kept from the last time, as after a 12 V cut."""
+    folder, state = Path(sys.argv[1]), sys.argv[2]
+    flash = folder / "flash.bin"
+    if state != "kept":
+        make_flash(folder, flash, state)
+    after_restart = [] if state in ("empty", "kept") else ["-no-reboot"]
     threading.Thread(target=serve_time, daemon=True).start()
-    subprocess.run(["qemu-system-xtensa", "-M", "esp32s3", "-nographic", "-no-reboot", "-serial", "mon:stdio",
-                    "-nic", "user,model=open_eth", "-drive", f"file={flash},if=mtd,format=raw"],
+    subprocess.run(["qemu-system-xtensa", "-M", "esp32s3", "-nographic", *after_restart, "-serial", "mon:stdio",
+                    "-nic", "user,model=open_eth,hostfwd=tcp::8080-:80", "-drive", f"file={flash},if=mtd,format=raw"],
                    stdin=subprocess.DEVNULL)  # fmt: skip
 
 
