@@ -24,6 +24,7 @@ Tcu::Tcu(Outside& outside, Memory& memory, std::string_view saved_queue)
       queue_(CommandQueue::from_json(saved_queue)),
       configuration_(std::exchange(memory.first_start, false)) {
     outside_.allow_transmit(false);
+    if (std::exchange(memory.configuring, false)) configuration_.request({});
     for (const auto& finished : queue_.finished()) {
         if (!finished.result.empty()) results_.push_back({finished.result});
     }
@@ -99,6 +100,8 @@ void Tcu::poll(const Inputs& inputs) {
 }
 
 void Tcu::start_next(const Inputs& inputs) {
+    if (inputs.updating) return;  // writing to the flash stops everything for a moment: later, after the restart
+
     // Without the time, nothing can be judged. It comes from the network soon after connecting.
     if (!inputs.time && (!inputs.connected || inputs.now - connected_at_ < kClockPatience)) return;
 

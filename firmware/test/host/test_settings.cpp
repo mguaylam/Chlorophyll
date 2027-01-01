@@ -77,3 +77,38 @@ TEST_CASE("settings of another shape are refused") {
     CHECK(parse_settings(R"({"broker_port":70000})").error() == "broker_port");
     CHECK(parse_settings(R"({"contacts_swapped":"yes"})").error() == "contacts_swapped");
 }
+
+TEST_CASE("the page never receives a password") {
+    Settings settings = good();
+    const std::string json = public_json(settings);
+    CHECK_FALSE(json.contains("12345678"));
+    CHECK_FALSE(json.contains("quoted"));
+    CHECK(json.contains(R"("wifi_password_set":true)"));
+    CHECK(json.contains(R"("broker_password_set":true)"));
+    settings.wifi_password.clear();
+    CHECK(public_json(settings).contains(R"("wifi_password_set":false)"));
+}
+
+TEST_CASE("the page changes only what it sends") {
+    const Settings before = good();
+    CHECK(change_settings(before, "{}") == before);
+    CHECK(change_settings(before, public_json(before)) == before);
+
+    Settings after = before;
+    after.time_server = "10.0.0.1";
+    CHECK(change_settings(before, R"({"time_server":"10.0.0.1"})") == after);
+    CHECK(change_settings(before, R"({"broker_port":0})").error() == "broker_port");
+}
+
+TEST_CASE("a password is never sent to another network or broker") {
+    const auto changed = [](std::string_view json) { return change_settings(good(), json).value(); };
+    CHECK(changed(R"({"wifi_ssid":"other"})").wifi_password == "");
+    CHECK(changed(R"({"wifi_ssid":"other"})").broker_password == good().broker_password);
+    CHECK(changed(R"({"wifi_ssid":"other","wifi_password":"abcdefgh"})").wifi_password == "abcdefgh");
+    CHECK(changed(R"({"wifi_password":""})").wifi_password == "");
+    for (const char* json : {R"({"broker_host":"evil.example"})", R"({"broker_port":1})", R"({"broker_user":"x"})",
+                             R"({"broker_ca":"-----BEGIN CERTIFICATE-----x-----END CERTIFICATE-----"})"}) {
+        CHECK(changed(json).broker_password == "");
+        CHECK(changed(json).wifi_password == good().wifi_password);
+    }
+}
