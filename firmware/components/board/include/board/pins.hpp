@@ -97,8 +97,9 @@ inline constexpr std::array kPins{
     Pin{kConsoleRx, "PROG_RX", Safe::kLeave},
 };
 
-// All active low, each with a pull-up on the board: one EXT1 "any low" group in deep sleep.
-inline constexpr std::array kWakePins{kAccN, kIgnN, kCanWakeN, kModemRi, kModemWakeN};
+// All active low: one EXT1 "any low" group in deep sleep, without those that are already low. The modem's
+// TXD is a third message bell: RI may stay quiet for data that arrives on an open connection.
+inline constexpr std::array kWakePins{kAccN, kIgnN, kCanWakeN, kModemRi, kModemWakeN, kModemRx};
 
 namespace checks {
 

@@ -56,8 +56,8 @@ A bell that is lost, repeated or early does no harm: the command is waiting in t
 | Part | State | Wakes up on |
 |---|---|---|
 | Modem | Registered on LTE, connected to the broker. **Awake** (8.7 mA at 3.3 V) or asleep (1.8 mA) `[VERIFIED: Quectel hardware design V1.2]` | Network paging, or DTR low |
-| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, CAN, ACC, IGN, timer |
-| CAN transceiver | Standby, still listening | Any traffic on the bus |
+| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, modem TXD, CAN, ACC, IGN, timer |
+| CAN transceiver | Standby. Its output stays high until a wake-up pattern, then follows the bus: good to wake up, not to read frames | Any traffic on the bus |
 
 **Start with the modem awake.** The bell then depends on nothing unproven: about 5 mA for the whole board at 12 V
 (estimate). Modem sleep is an optimisation, turned on only after the

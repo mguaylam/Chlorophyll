@@ -62,12 +62,18 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 ## Rules for the firmware
 
 - **Waking up**: ACC, IGN, CAN_WAKE_N, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
+  The modem's TXD (GPIO18) is in it too, as a third message bell: a Quectel forum user saw no RI pulse for data on an open connection
+  `[TO MEASURE]`. The first bytes are lost, which does not matter for a bell.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and
-  of RI and WAKE# with the modem off.
+  of RI, WAKE# and TXD with the modem off.
+- **After deep sleep**, GPIO10 must be high **before** its hold is released, or each message would cut the modem.
+- **First board**: GPIO12, 17 and 48 stay floating until TXD has been measured at 3.3 V on the modem card.
+- **12 V voltage**: read it with the factory calibration of the ADC, which is in the eFuses.
 - **Before deep sleep**, wait until `CAN_WAKE_N` is high, but not for ever: if the bus stays busy with the car off, sleep without this pin in the group,
   with a timer to add it again.
 - **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake.
-- **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again.
+- **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again. This also
+  applies after a crash or an update, which cut it without notice.
 - **USB**: at each reset, wake-ups from deep sleep included, the chip shows its own USB serial port to the navigation unit, until the firmware
   detaches it. It also pushes a little current towards the unit's 5 V through U5. So detach first, and read `VBUS_SENSE` only after.
   The unit could also use this port to restart the chip. An eFuse can turn it off for good, but it cannot be undone `[TBD]`.
