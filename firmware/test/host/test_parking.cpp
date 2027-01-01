@@ -13,44 +13,61 @@ const Parked kParked{.doorbell_ready = true, .unused_for = 2h};
 
 TEST_CASE("cellular first, then Wi-Fi") {
     LinkSelector links(0ms);
-    CHECK(links.poll(0ms, false, true) == Link::kNone);
+    CHECK(links.poll(0ms, false, true, true) == Link::kNone);
     CHECK_FALSE(links.wifi_wanted());
 
     SUBCASE("cellular works: the Wi-Fi radio stays off") {
-        CHECK(links.poll(10s, true, false) == Link::kCellular);
-        CHECK(links.poll(10min, true, false) == Link::kCellular);
+        CHECK(links.poll(10s, true, false, true) == Link::kCellular);
+        CHECK(links.poll(10min, true, false, true) == Link::kCellular);
         CHECK_FALSE(links.wifi_wanted());
     }
     SUBCASE("no network at all") {
-        CHECK(links.poll(1min, false, false) == Link::kNone);
+        CHECK(links.poll(1min, false, false, true) == Link::kNone);
         CHECK(links.wifi_wanted());
     }
     SUBCASE("cellular that comes and goes counts as not working") {
         int on_wifi = 0;
-        for (Uptime t = 0ms; t < 1h; t += 1s) on_wifi += links.poll(t, t % 45s < 5s, true) == Link::kWifi;
+        for (Uptime t = 0ms; t < 1h; t += 1s) on_wifi += links.poll(t, t % 45s < 5s, true, true) == Link::kWifi;
         CHECK(on_wifi > 3500);
     }
     SUBCASE("a short failure after a good hour does not turn Wi-Fi on") {
-        links.poll(10s, true, false);
-        links.poll(1h, true, false);
-        links.poll(1h + 44s, false, false);
+        links.poll(10s, true, false, true);
+        links.poll(1h, true, false, true);
+        links.poll(1h + 44s, false, false, true);
         CHECK_FALSE(links.wifi_wanted());
-        links.poll(1h + 45s, false, false);
+        links.poll(1h + 45s, false, false, true);
         CHECK(links.wifi_wanted());
     }
     SUBCASE("Wi-Fi replaces cellular, until cellular is steady again") {
-        CHECK(links.poll(1min, false, true) == Link::kWifi);
-        CHECK(links.poll(2min, true, true) == Link::kWifi);
-        CHECK(links.poll(3min, false, true) == Link::kWifi);  // it failed again
-        CHECK(links.poll(4min, true, true) == Link::kWifi);
-        CHECK(links.poll(6min - 1s, true, true) == Link::kWifi);
-        CHECK(links.poll(6min, true, true) == Link::kCellular);
+        CHECK(links.poll(1min, false, true, true) == Link::kWifi);
+        CHECK(links.poll(2min, true, true, true) == Link::kWifi);
+        CHECK(links.poll(3min, false, true, true) == Link::kWifi);  // it failed again
+        CHECK(links.poll(4min, true, true, true) == Link::kWifi);
+        CHECK(links.poll(6min - 1s, true, true, true) == Link::kWifi);
+        CHECK(links.poll(6min, true, true, true) == Link::kCellular);
         CHECK_FALSE(links.wifi_wanted());
     }
+    SUBCASE("cellular has an address, but does not lead to the broker") {
+        CHECK(links.poll(10s, true, true, false) == Link::kCellular);
+        CHECK(links.poll(69s, true, true, false) == Link::kCellular);
+        CHECK_FALSE(links.wifi_wanted());
+        CHECK(links.poll(70s, true, false, false) != Link::kWifi);  // the radio only starts
+        CHECK(links.wifi_wanted());
+        CHECK(links.poll(75s, true, true, false) == Link::kWifi);
+        CHECK(links.poll(30min, true, true, true) == Link::kWifi);
+        CHECK(links.poll(32min, true, true, true) == Link::kWifi);
+        CHECK(links.poll(35min, true, true, true) == Link::kCellular);  // another try
+    }
+    SUBCASE("neither does the Wi-Fi: cellular again as soon as it is gone") {
+        links.poll(10s, true, false, false);
+        links.poll(70s, true, true, false);
+        CHECK(links.poll(71s, true, true, false) == Link::kWifi);
+        CHECK(links.poll(72s, true, false, false) == Link::kCellular);
+    }
     SUBCASE("Wi-Fi is lost while cellular works: no waiting") {
-        CHECK(links.poll(1min, false, true) == Link::kWifi);
-        CHECK(links.poll(61s, true, true) == Link::kWifi);
-        CHECK(links.poll(62s, true, false) == Link::kCellular);
+        CHECK(links.poll(1min, false, true, true) == Link::kWifi);
+        CHECK(links.poll(61s, true, true, true) == Link::kWifi);
+        CHECK(links.poll(62s, true, false, true) == Link::kCellular);
     }
 }
 

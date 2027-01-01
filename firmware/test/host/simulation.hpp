@@ -250,7 +250,7 @@ private:
         const bool cellular_up = cellular && up >= kCellularConnects && now_ - modem_since_ >= modem_starts;
         if (links_.wifi_wanted() && !wifi_since_) wifi_since_ = up;
         const bool wifi_up = wifi && wifi_since_ && up - *wifi_since_ >= kWifiConnects;
-        const Link link = links_.poll(up, cellular_up, wifi_up);
+        const Link link = links_.poll(up, cellular_up, wifi_up, connected_since_.has_value());
         if (link == Link::kNone || now_ < reconnects_at_) {
             disconnect();
         } else {
@@ -270,6 +270,7 @@ private:
         awake_for += kStep;
         if (tcu_->may_sleep(inputs)) {
             plan = tcu_->plan_sleep(inputs, doorbell_ready());
+            tcu_->on_sleep(inputs);
             wake_at_ = plan->duration ? now_ + *plan->duration : Uptime::max();
             tcu_.reset();
             disconnect();

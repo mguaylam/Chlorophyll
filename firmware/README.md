@@ -15,7 +15,7 @@ updates itself. **Nothing has run on a real board.**
 | 4a | Drivers of the board: CAN, 12 V voltage, ACC and IGN, flash, deep sleep | Written, not tried on hardware |
 | 4b | Wi-Fi, MQTT, clock | MQTT and clock tried in the emulator, Wi-Fi only compiled |
 | 4c | Configuration page, updates | Tried in the emulator, the Wi-Fi access point only compiled |
-| 4d | Modem: connection and doorbell | |
+| 4d | Modem: connection and doorbell | Tried in the emulator with a simulated modem that follows the manuals, never with a real one |
 | 4e | Navigation unit: its modem, CARWINGS over HTTPS | Tried in the emulator with a real OpenCARWINGS, USB only compiled |
 | 5 | Measurements on the board, then on the car | |
 
@@ -34,7 +34,7 @@ ctest --test-dir firmware/build/host --output-on-failure
 
 GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`). That one
 needs a build of its own: no ADC, and signed with a throwaway key.
-`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and three more. In `test/talk_to_broker.py`, the
+`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and four more. In `test/talk_to_broker.py`, the
 firmware in the emulator talks to Mosquitto. They need `openssl` and Python on the computer. The first checks that:
 
 - a command is in flash before the broker is told so, and otherwise comes back after a reconnection;
@@ -48,6 +48,9 @@ then a good one. The emulator itself sometimes crashes when the flash is written
 
 `test/play_the_unit.py` plays the navigation unit: it asks for the VIN, dials, and logs in to a real OpenCARWINGS over HTTPS, in its own container
 (1.6 GB, downloaded the first time). It also checks that the unit reaches nothing else, and that the VIN and passwords are not in the log.
+
+`test/play_the_modem.py` plays the cellular modem, its PPP connection and its doorbell. It checks that a command arrives over cellular, that a
+lost connection comes back, that the doorbell is armed before deep sleep, and that the Wi-Fi takes over when the modem finds no network.
 
 ### Signing
 
@@ -82,6 +85,14 @@ authentication on the account is a must. A lost or stolen key cannot be replaced
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
 
+### Cellular modem
+
+Off by default. To turn it on, in the configuration page: *A modem with its SIM card is fitted*, the APN if the SIM card does not give it, and
+the [account of the doorbell](../docs/mqtt.md#broker-requirements). The SIM card must not ask for a PIN. The log on J4 gives the version of the modem's own firmware.
+
+**On a first board, do not turn it on before the modem's TXD is measured** ([first power-up](../docs/hardware.md#first-power-up)). A special build
+only gives the modem its supply: *Only turn the modem on* in `idf.py menuconfig`.
+
 ### Navigation unit
 
 Off by default: no real unit has been tried. To turn it on, in the configuration page: VIN, identifier of the factory TCU, address of your
@@ -95,7 +106,7 @@ firmware/
 ├── main/                 # entry point, connects the parts together
 ├── components/
 │   ├── board/            # pins and their safe state
-│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, Wi-Fi, MQTT, web page, updates: thin, the decisions are in core
+│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, modem, Wi-Fi, MQTT, web page, updates: thin, the decisions are in core
 │   └── core/             # every decision, without any ESP-IDF header
 │       ├── command       # messages of the cmd topic
 │       ├── unit_modem    # AT commands of the navigation unit
@@ -107,11 +118,12 @@ firmware/
 │       ├── leaf_command  # wake, send, confirm. The only code that can make a frame to send
 │       ├── messages      # result, state and link topics
 │       ├── link          # cellular or Wi-Fi
+│       ├── modem_dialog  # AT commands for the cellular modem: connection, doorbell, power off
 │       ├── parking       # what stays on during deep sleep, and the next check-in
 │       ├── wake          # what ends deep sleep, contacts that bounce
 │       ├── kept          # memory that survives a crash, believed only if it is whole
 │       ├── settings      # broker, Wi-Fi, certificate: what the owner enters
-│       ├── departure     # says "sleeping", leaves the broker, then sleeps
+│       ├── departure     # says "sleeping", leaves the broker, gets the modem ready, then sleeps
 │       ├── tx_line       # frames on their way to the bus, one at a time
 │       ├── tcu           # ties the parts together, one command at a time
 │       ├── wifi_choice   # which Wi-Fi network to try, and when to leave it
@@ -122,6 +134,7 @@ firmware/
 │   ├── build_for_emulator.sh
 │   ├── boot_in_qemu.py   # start in the emulator
 │   ├── talk_to_broker.py # the emulator and a real broker, with emulator_with_network.py
+│   ├── play_the_modem.py # a cellular modem, its network and its doorbell
 │   ├── play_the_unit.py  # the navigation unit and a real OpenCARWINGS, with unit_network.py and opencarwings.py
 │   ├── use_the_page.py   # the configuration page and updates, in the emulator
 │   └── run_all.sh        # everything GitHub Actions checks and more, on this computer

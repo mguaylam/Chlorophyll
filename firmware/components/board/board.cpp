@@ -13,6 +13,7 @@ namespace {
 
 constexpr char kTag[] = "board";
 constexpr auto kModemSupply = static_cast<gpio_num_t>(kModemPowerOn);
+constexpr auto kModemSerial = static_cast<gpio_num_t>(kModemTx);
 
 // Any reset other than a wake-up from deep sleep clears it: the modem then starts again from zero.
 RTC_DATA_ATTR bool modem_held_on = false;
@@ -54,12 +55,17 @@ esp_err_t enter_safe_state() {
     for (const Pin& pin : kPins) {
         ESP_RETURN_ON_ERROR(apply(pin), kTag, "GPIO%d", pin.gpio);
     }
+    ESP_RETURN_ON_ERROR(gpio_hold_dis(kModemSerial), kTag, "modem serial port");
     // Only now that the pin has its level: released earlier, it would cut the modem at each message.
     return gpio_hold_dis(kModemSupply);
 }
 
+esp_err_t set_modem_supply(bool on) { return gpio_set_level(kModemSupply, on); }
+
 esp_err_t hold_modem_supply(bool on) {
-    ESP_RETURN_ON_ERROR(gpio_set_level(kModemSupply, on), kTag, "modem supply");
+    ESP_RETURN_ON_ERROR(set_modem_supply(on), kTag, "modem supply");
+    // As the serial port left it, high: the modem must not take noise for commands.
+    if (on) ESP_RETURN_ON_ERROR(gpio_hold_en(kModemSerial), kTag, "modem serial port");
     ESP_RETURN_ON_ERROR(gpio_hold_en(kModemSupply), kTag, "modem supply hold");
     modem_held_on = on;
     return ESP_OK;

@@ -3,8 +3,6 @@
 
 #include "drivers/network.hpp"
 
-#include "clock_sync.hpp"
-
 #include "esp_check.h"
 #include "esp_eth.h"
 #include "esp_eth_mac_openeth.h"
@@ -22,6 +20,7 @@ constexpr char kTag[] = "network";
 
 std::atomic<bool> has_address = false;
 esp_eth_handle_t card = nullptr;
+esp_netif_t* netif = nullptr;
 bool joined = false;
 
 }  // namespace
@@ -30,7 +29,7 @@ esp_err_t start() {
     ESP_RETURN_ON_ERROR(esp_netif_init(), kTag, "netif");
     ESP_RETURN_ON_ERROR(esp_event_loop_create_default(), kTag, "events");
     const esp_netif_config_t netif_config = ESP_NETIF_DEFAULT_ETH();
-    esp_netif_t* netif = esp_netif_new(&netif_config);
+    netif = esp_netif_new(&netif_config);
 
     const eth_mac_config_t mac_config = ETH_MAC_DEFAULT_CONFIG();
     eth_phy_config_t phy_config = ETH_PHY_DEFAULT_CONFIG();
@@ -53,9 +52,9 @@ esp_err_t start() {
     return esp_eth_start(card);
 }
 
-esp_err_t join(const Settings& settings) {
+esp_err_t join(const Settings&) {
     joined = true;
-    return start_clock_sync(settings);
+    return ESP_OK;
 }
 
 esp_err_t open_access_point(const std::string& password) {
@@ -68,6 +67,7 @@ bool from_access_point(int) { return true; }
 void poll(Uptime, bool) {}
 
 bool up() { return joined && has_address; }
+esp_netif_t* interface() { return netif; }
 
 void stop() {
     if (card) esp_eth_stop(card);

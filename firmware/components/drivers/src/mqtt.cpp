@@ -102,7 +102,7 @@ std::optional<int> Mqtt::enqueue(const std::string& topic, const std::string& me
 }
 
 void Mqtt::disconnect() {
-    leaving_ = true;
+    hold();
     if (client_) esp_mqtt_client_disconnect(client_);
 }
 
@@ -113,8 +113,11 @@ void Mqtt::on_event(void* self, esp_event_base_t, std::int32_t, void* data) {
 // Runs in the MQTT task.
 void Mqtt::handle(const esp_mqtt_event_t& event) {
     switch (event.event_id) {
+        case MQTT_EVENT_BEFORE_CONNECT:
+            while (leaving_) vTaskDelay(pdMS_TO_TICKS(50));
+            break;
         case MQTT_EVENT_CONNECTED:
-            leaving_ = false;
+            if (leaving_) return cut();
             ESP_LOGI(kTag, "connected, session %s", event.session_present ? "kept" : "new");
             publish_link(online_message());
             if (esp_mqtt_client_subscribe(client_, command_topic_.c_str(), kAtLeastOnce) < 0) return cut();

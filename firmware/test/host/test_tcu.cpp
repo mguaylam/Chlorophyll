@@ -208,6 +208,7 @@ TEST_CASE_FIXTURE(Desk, "the owner is told once per level, and the message is ke
     CHECK(alerts[2].contains(R"("type":"battery_12v_empty")"));
     next.on_published(last_number);
     CHECK_FALSE(next.plan_sleep(inputs, true).duration);
+    next.on_sleep(inputs);
 
     for (Uptime t = 10s; t < 15s; t += 10ms) next.poll({t, kStart, 11950, false, true});
     CHECK(alerts.size() == 3);  // it recovers a little: no news
@@ -376,7 +377,7 @@ TEST_CASE_FIXTURE(Desk, "flash fails after the command was stored: it is refused
     CHECK_FALSE(may_transmit);
 
     flash_works = true;  // a second chance before sleep
-    tcu.plan_sleep(inputs, true);
+    tcu.on_sleep(inputs);
     CHECK_FALSE(flash.contains(R"("waiting":[{)"));
 }
 
@@ -540,7 +541,10 @@ TEST_CASE_FIXTURE(Desk, "the last alert gets three more tries, then the TCU stop
     inputs.connected = false;
     inputs.battery_mv = 11500;
     run(3s);
-    for (int i = 0; i < 3; ++i) CHECK(tcu.plan_sleep(inputs, false).duration == 24h);
+    for (int i = 0; i < 3; ++i) {
+        CHECK(tcu.plan_sleep(inputs, false).duration == 24h);
+        tcu.on_sleep(inputs);
+    }
     CHECK_FALSE(tcu.plan_sleep(inputs, false).duration);
 }
 

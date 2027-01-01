@@ -48,13 +48,17 @@ def make_certificates(folder: Path) -> None:
                 "-subj", f"/CN={name}", "-keyout", f"{name}.key", "-out", f"{name}.pem")  # fmt: skip
     openssl("req", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-subj", f"/CN={ADDRESS}",
             "-keyout", "broker.key", "-out", "broker.csr")  # fmt: skip
-    (folder / "san").write_text(f"subjectAltName=IP:{ADDRESS},DNS:{ADDRESS}\n")
+    (folder / "san").write_text(f"subjectAltName=IP:{ADDRESS},DNS:{ADDRESS},IP:10.9.9.9,DNS:10.9.9.9\n")
     openssl("x509", "-req", "-in", "broker.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial", "-days", "2",
             "-extfile", "san", "-out", "broker.pem")  # fmt: skip
 
 
 class EmulatorCrashed(Exception):
     """QEMU itself stopped, as it sometimes does when the firmware writes to its flash. The firmware is not the cause."""
+
+
+class PortTaken(Exception):
+    """Two containers that started together got the same free port."""
 
 
 class World:
@@ -67,10 +71,22 @@ class World:
         settings = {"car_id": CAR, "access_password": "of the page", "wifi": [{"ssid": "none"}], "broker_host": ADDRESS, "time_server": ADDRESS,
                     "broker_ca": (folder / ca).read_text(), **(more or {})}  # fmt: skip
         (folder / "settings.json").write_text(json.dumps(settings))
-        self.broker = self.start("broker", [*self.mount, *USER, "-p", "127.0.0.1::8080", "-p", "127.0.0.1::8081", "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
+        for attempt in range(3):
+            try:
+                self.start_broker()
+                break
+            except PortTaken:
+                print("port taken, another try", flush=True)
+                self.stop("broker")
+                if attempt == 2:
+                    raise
+        self.start_tcu(flash)
+
+    def start_broker(self) -> None:
+        self.broker = self.start("broker", [*self.mount, *USER, "-p", "127.0.0.1::8080", "-p", "127.0.0.1::8081",
+                                            "-p", "127.0.0.1::8883", "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
                                             "mosquitto", "-c", "/test/mosquitto.conf"])  # fmt: skip
         self.wait_for(self.broker, "running", 20)
-        self.start_tcu(flash)
 
     def start_tcu(self, flash: str) -> None:
         self.tcu = self.start("tcu", [*self.mount, *USER, "-e", "HOME=/tmp", "--network", f"container:{self.name}-broker",
@@ -95,6 +111,8 @@ class World:
     def wait_for(self, log: Path, text: str, seconds: float, count: int = 1) -> str:
         end = time.monotonic() + seconds
         while (content := log.read_text(errors="replace")).count(text) < count:
+            if "Address already in use" in content:
+                raise PortTaken(content)
             if time.monotonic() > end:
                 raise AssertionError(f"not seen: {text!r}\n{content[-3000:]}")
             time.sleep(0.2)
