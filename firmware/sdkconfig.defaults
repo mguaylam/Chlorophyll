@@ -34,3 +34,11 @@ CONFIG_MQTT_USE_CUSTOM_CONFIG=y
 CONFIG_MQTT_POLL_READ_TIMEOUT_MS=50
 # A message the broker never acknowledged must not be forgotten in silence
 CONFIG_MQTT_REPORT_DELETED_MESSAGES=y
+
+# A TCU only accepts updates signed with the same key as the firmware it runs (sign.sh). No eFuse is burnt:
+# someone with the box open can still load anything through J4.
+CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y
+# Signed by sign.sh, after the build: the key must not be needed to compile
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n

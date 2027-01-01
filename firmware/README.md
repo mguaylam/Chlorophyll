@@ -4,8 +4,8 @@ Original ESP32-S3 firmware for the Chlorophyll TCU, in C++ with [ESP-IDF](https:
 Only original code, licensed under GPLv3 like the rest of the repository: never any Nissan or Continental firmware.
 
 **Status: step 4 started.** The whole chain, from `climate_on` to `confirmed`, works **in a simulated world only**. The drivers of the board are
-written, and start in an emulator. There, the firmware also talks to a real MQTT broker over TLS. There is no configuration page yet, so a
-real TCU has no settings and stays offline. **Nothing has run on a real board.**
+written, and start in an emulator. There, the firmware also gets its settings from its own web page, talks to a real MQTT broker over TLS and
+updates itself. **Nothing has run on a real board.**
 
 | Step | Content | State |
 |---|---|---|
@@ -14,7 +14,7 @@ real TCU has no settings and stays offline. **Nothing has run on a real board.**
 | 3 | Simulated car and modem, whole chain from `climate_on` to `confirmed` | Done |
 | 4a | Drivers of the board: CAN, 12 V voltage, ACC and IGN, flash, deep sleep | Written, not tried on hardware |
 | 4b | Wi-Fi, MQTT, clock | MQTT and clock tried in the emulator, Wi-Fi only compiled |
-| 4c | Configuration page, updates | |
+| 4c | Configuration page, updates | Tried in the emulator, the Wi-Fi access point only compiled |
 | 4d | Modem: connection and doorbell | |
 | 5 | Measurements on the board, then on the car | |
 
@@ -32,14 +32,30 @@ ctest --test-dir firmware/build/host --output-on-failure
 ```
 
 GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`). That one
-needs a build without the ADC, which the emulator does not have.
-`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and one more: `test/talk_to_broker.py`, where the
-firmware in the emulator talks to Mosquitto. It needs `openssl` and Python on the computer. It checks that:
+needs a build of its own: no ADC, and signed with a throwaway key.
+`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and two more. In `test/talk_to_broker.py`, the
+firmware in the emulator talks to Mosquitto. They need `openssl` and Python on the computer. The first checks that:
 
 - a command is in flash before the broker is told so, and otherwise comes back after a reconnection;
 - a message that is not a command, or is far too long, is refused;
 - the TCU says `sleeping`, then leaves cleanly;
 - a broker with the wrong certificate gets nothing.
+
+`test/use_the_page.py` plays the phone of the owner: settings of a new TCU, updates that must be refused (not signed, signed by someone else,
+damaged), and a 12 V cut while a new firmware is on trial.
+
+### Signing
+
+A TCU only accepts updates signed with the same key as the firmware it runs, and **an unsigned firmware does not start**. Each owner has
+their own key:
+
+```bash
+firmware/sign.sh --new-key     # once. Keep a copy elsewhere: without this key, only J4 can update the TCU
+firmware/idf.sh build
+firmware/sign.sh               # gives firmware/build/chlorophyll-signed.bin
+```
+
+Load `chlorophyll-signed.bin`, not `chlorophyll.bin`, the first time too. No eFuse is burnt: someone with the box open can still load anything.
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
 
@@ -50,7 +66,7 @@ firmware/
 ├── main/                 # entry point, connects the parts together
 ├── components/
 │   ├── board/            # pins and their safe state
-│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, Wi-Fi, MQTT: thin, the decisions are in core
+│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, Wi-Fi, MQTT, web page, updates: thin, the decisions are in core
 │   └── core/             # every decision, without any ESP-IDF header
 │       ├── command       # messages of the cmd topic
 │       ├── queue         # commands waiting, kept across restarts
@@ -66,15 +82,18 @@ firmware/
 │       ├── departure     # says "sleeping", leaves the broker, then sleeps
 │       ├── tx_line       # frames on their way to the bus, one at a time
 │       ├── tcu           # ties the parts together, one command at a time
-│       └── service       # when to update, when the configuration is open
+│       ├── page          # what the configuration page receives and shows
+│       └── service       # when to update, whether to keep it, when the configuration is open
 ├── test/
 │   ├── host/             # tests on the computer, simulation.hpp: car, modem, Wi-Fi and broker
 │   ├── build_for_emulator.sh
 │   ├── boot_in_qemu.py   # start in the emulator
 │   ├── talk_to_broker.py # the emulator and a real broker, with emulator_with_network.py
+│   ├── use_the_page.py   # the configuration page and updates, in the emulator
 │   └── run_all.sh        # everything GitHub Actions checks and more, on this computer
 ├── partitions.csv        # two slots of 4 MB, to return to the previous version after a bad update
 ├── sdkconfig.defaults    # every setting that differs from ESP-IDF's, with the reason
+├── sign.sh               # signs the firmware, for the first load and for updates
 └── idf.sh                # idf.py in the container
 ```
 
