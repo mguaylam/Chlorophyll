@@ -9,6 +9,13 @@ menu "Chlorophyll"
             The 12 V voltage is then always 12.6 V, and the contacts are off.
             It has no radio either: a virtual network card replaces the Wi-Fi.
 
+    config CHLOROPHYLL_ONLY_POWER_MODEM
+        bool "Only turn the modem on (first board)"
+        default n
+        help
+            For the first power-up of a board: the modem gets its supply, nothing drives its pins, and nothing else
+            runs. Measure its TXD before the normal firmware is loaded: docs/hardware.md.
+
     config CHLOROPHYLL_RELEASES
         string "Address of the releases, for updates"
         default "https://github.com/mguaylam/Chlorophyll/releases"

@@ -8,6 +8,9 @@ namespace chlorophyll::board {
 // To be called first at each start. After a deep sleep that kept the modem on, the modem stays on.
 esp_err_t enter_safe_state();
 
+// Never before its serial port is off: it must not be fed through its pins.
+esp_err_t set_modem_supply(bool on);
+
 // Last call before deep sleep: the modem supply stays on, or off, until enter_safe_state().
 esp_err_t hold_modem_supply(bool on);
 

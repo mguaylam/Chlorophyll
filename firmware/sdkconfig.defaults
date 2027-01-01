@@ -51,6 +51,8 @@ CONFIG_LWIP_PPP_VJ_HEADER_COMPRESSION=n
 # Notices a unit that went away without a word
 CONFIG_LWIP_ENABLE_LCP_ECHO=y
 CONFIG_LWIP_LCP_ECHOINTERVAL=10
+# The name servers of the network in use, cellular or Wi-Fi, and not those of the last one that appeared
+CONFIG_ESP_NETIF_SET_DNS_PER_DEFAULT_NETIF=y
 # What it finds on its USB cable: identity of the factory TCU, docs/original-tcu/protocol-navi-usb.md
 CONFIG_TINYUSB_CDC_ENABLED=y
 CONFIG_TINYUSB_CDC_COUNT=2

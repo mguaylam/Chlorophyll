@@ -75,8 +75,8 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 - **12 V voltage**: read it with the factory calibration of the ADC, which is in the eFuses.
 - **Before deep sleep**, wait until `CAN_WAKE_N` is high, but not for ever: if the bus stays busy with the car off, sleep without this pin in the group,
   with a timer to add it again.
-- **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake. During deep
-  sleep it must stay low, because TXD is a bell.
+- **Flow control**: only during a PPP connection. It is turned off in the modem too before deep sleep: TXD is a bell, and GPIO48, which is not an
+  RTC pin, would have to stay low. Before a light sleep (plan B), set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake.
 - **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again. This also
   applies after a crash or an update, which cut it without notice.
 - **USB**: at each reset, wake-ups from deep sleep included, the chip shows its own USB serial port to the navigation unit, until the firmware

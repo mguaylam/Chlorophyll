@@ -4,11 +4,12 @@
 #include "core/time.hpp"
 
 #include "esp_err.h"
+#include "esp_netif.h"
 
 #include <string>
 
 // Wi-Fi: a known or an open network, which leads to the Internet, and the TCU's own access point for the configuration page.
-// Cellular comes with the modem. In the emulator, which has no radio, a virtual network card replaces both.
+// Cellular is in modem.hpp. In the emulator, which has no radio, a virtual network card replaces the Wi-Fi.
 namespace chlorophyll::network {
 
 // Once, before the rest. The radio stays off.
@@ -27,8 +28,11 @@ bool from_access_point(int socket);
 // To be called every 10 ms: looks for a network, and leaves it if the broker does not answer through it.
 void poll(Uptime now, bool broker_answers);
 
-// An address was received from that network. The clock is then set by itself.
+// An address was received from that network.
 bool up();
+
+// What leads to that network.
+esp_netif_t* interface();
 
 // Before deep sleep or a restart.
 void stop();

@@ -3,7 +3,6 @@
 
 #include "drivers/network.hpp"
 
-#include "clock_sync.hpp"
 #include "core/wifi_choice.hpp"
 
 #include "esp_check.h"
@@ -30,6 +29,7 @@ constexpr Uptime kRetryWithPhone = 30s;  // looking for the network takes the ra
 constexpr Uptime kLongestScan = 15s;
 constexpr std::uint16_t kMostSeen = 24;
 
+esp_netif_t* station = nullptr;
 esp_netif_t* access_point = nullptr;
 std::atomic<bool> has_address = false;
 std::atomic<bool> lost = false;     // the connection, or the attempt
@@ -117,7 +117,8 @@ std::uint32_t ipv4_of(int socket, int (*end)(int, sockaddr*, socklen_t*)) {
 esp_err_t start() {
     ESP_RETURN_ON_ERROR(esp_netif_init(), kTag, "netif");
     ESP_RETURN_ON_ERROR(esp_event_loop_create_default(), kTag, "events");
-    ESP_RETURN_ON_FALSE(esp_netif_create_default_wifi_sta(), ESP_ERR_NO_MEM, kTag, "station");
+    station = esp_netif_create_default_wifi_sta();
+    ESP_RETURN_ON_FALSE(station, ESP_ERR_NO_MEM, kTag, "station");
     access_point = esp_netif_create_default_wifi_ap();
     ESP_RETURN_ON_FALSE(access_point, ESP_ERR_NO_MEM, kTag, "access point");
     const wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
@@ -132,7 +133,6 @@ esp_err_t join(const Settings& settings) {
     chooser.emplace(settings.wifi, settings.open_wifi);
     joined = true;
     ESP_RETURN_ON_ERROR(apply_mode(), kTag, "mode");
-    ESP_RETURN_ON_ERROR(start_clock_sync(settings), kTag, "clock");
     return turn_on();
 }
 
@@ -220,6 +220,7 @@ void poll(Uptime now, bool broker_answers) {
 }
 
 bool up() { return has_address; }
+esp_netif_t* interface() { return station; }
 
 void stop() {
     if (radio_on) esp_wifi_stop();

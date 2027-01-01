@@ -51,6 +51,7 @@ to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget
 The ESP32's own client can also go through Wi-Fi: up to twenty known networks, at home for example. Same broker, same topics: the sender sees no difference.
 
 - **Cellular first.** Wi-Fi is turned on after 45 s without cellular, and left once cellular has been steady for 2 min. A connection that comes and goes counts as not working.
+  So does one through which the broker does not answer for 60 s: if there is a Wi-Fi network, it is used for the next 30 min.
 - **Which network**: the strongest one of ours. If the owner accepts it (off by default), then the open ones in range, one after the other. A
   network only counts if the broker answers through it, within 20 s (30 s for ours): this leaves out the pages that ask for a password or a
   click. It is then put aside for 5 min. The choice only lasts until the TCU sleeps: a parked car looks again at each check-in, for 90 s at most

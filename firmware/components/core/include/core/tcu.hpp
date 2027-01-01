@@ -123,8 +123,10 @@ public:
         if (configuration_open(now)) configuration_.request(now);
     }
 
-    // Last call before deep sleep, once may_sleep() is true.
-    SleepPlan plan_sleep(const Inputs& inputs, bool doorbell_ready);
+    // Once may_sleep() is true. Changes nothing: the plan is announced before the doorbell is known to be ready.
+    SleepPlan plan_sleep(const Inputs& inputs, bool doorbell_ready) const;
+    // Last call before deep sleep, after plan_sleep().
+    void on_sleep(const Inputs& inputs);
 
 private:
     struct Message {

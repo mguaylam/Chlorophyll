@@ -1,16 +1,18 @@
 // Entry point: starts the drivers, then gives the Tcu what they see, every 10 ms.
-// Still missing: the modem.
 
 #include "board/board.hpp"
 #include "core/departure.hpp"
 #include "core/kept.hpp"
+#include "core/link.hpp"
 #include "core/settings.hpp"
 #include "core/tcu.hpp"
 #include "drivers/can_bus.hpp"
 #include "drivers/car_inputs.hpp"
+#include "drivers/clock_sync.hpp"
 #include "drivers/configuration_page.hpp"
 #include "drivers/deep_sleep.hpp"
 #include "drivers/firmware_update.hpp"
+#include "drivers/modem.hpp"
 #include "drivers/mqtt.hpp"
 #include "drivers/navigation.hpp"
 #include "drivers/network.hpp"
@@ -27,6 +29,7 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
+#include <algorithm>
 #include <new>
 
 namespace chlorophyll {
@@ -47,6 +50,8 @@ RTC_NOINIT_ATTR Raw<Memory> kept_memory;
 RTC_NOINIT_ATTR Raw<int> kept_crashes;  // in a row
 
 constexpr Uptime kGoodbye = 1s;  // for the last answer of the page to reach the phone
+constexpr Uptime kModemGoodbye = 10s;  // before a restart, which cuts its supply
+constexpr std::chrono::seconds kBackSoon = 5s;
 constexpr Uptime kStable = 1min;  // after that, the next crash is the first one again
 
 #if CONFIG_CHLOROPHYLL_EMULATOR
@@ -108,6 +113,12 @@ Settings load_settings() {
     return settings.value_or(Settings{});
 }
 
+// What carries the connections from now on. Those that are open stay where they are, until they are lost.
+void use(Link link, const Modem& modem) {
+    ESP_LOGI(kTag, "through %s", link == Link::kCellular ? "cellular" : "Wi-Fi");
+    report("way out", esp_netif_set_default_netif(link == Link::kCellular ? modem.interface() : network::interface()));
+}
+
 // Opens and closes the access point with its page.
 void offer(ConfigurationPage& page, bool open, const std::string& password) {
     static bool offered = false;  // tried once each time: a failure would come back every 10 ms
@@ -153,21 +164,23 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
 
     report("network", network::start());
     const bool configured = !settings.car_id.empty();
-    if (configured) {
-        report("join", network::join(settings));
-    } else {
-        ESP_LOGW(kTag, "not configured");
-    }
+    if (!configured) ESP_LOGW(kTag, "not configured");
+    static Modem modem;
+    if (settings.cellular) report("modem", modem.start(settings, uptime()));
+    LinkSelector links(uptime());
+    Link link = Link::kNone;
+    bool joined = false;  // the Wi-Fi
     static Navigation navigation;
     if (settings.navigation) report("navigation unit", navigation.start(settings, storage::load_navi_id()));
     static ConfigurationPage page(settings);
     bool reached = false;  // by the owner, since the start
     std::optional<Uptime> restart_at;
-    bool mqtt_started = false;
+    bool been_online = false;
     bool connected = false;
     Departure departure;
-    std::optional<int> goodbye;  // number of the message
-    SleepPlan plan{};
+    std::optional<int> goodbye;         // number of the message
+    std::optional<WallTime> announced;  // the next check-in
+    bool wants_doorbell = false;
 
     ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
     log_memory();
@@ -179,9 +192,24 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
         while (const auto frame = app.can().receive()) tcu.on_frame(*frame, now);
         inputs.poll(now);
 
+        const bool restarting = restart_at && now >= *restart_at && !tcu.running();
+        modem.aim(restarting || (departure.parking() && !wants_doorbell) ? Modem::Goal::kOff
+                  : departure.parking()                                 ? Modem::Goal::kDoorbell
+                                                                        : Modem::Goal::kOnline);
+        modem.poll(now);
+        // The Wi-Fi replaces a modem that does not work, and brings the updates.
+        if (!joined && configured && (!settings.cellular || links.wifi_wanted() || tcu.configuration_open(now))) {
+            joined = true;
+            report("join", network::join(settings));
+        }
         network::poll(now, connected || page.updating());  // never leaves the network during a download
-        if (!mqtt_started && network::up()) {
-            mqtt_started = true;
+        const Link chosen = links.poll(now, modem.up(), network::up(), connected);
+        if (settings.cellular && chosen != link && chosen != Link::kNone) use(chosen, modem);
+        link = chosen;
+        const bool online = modem.up() || network::up();
+        if (!been_online && online) {
+            been_online = true;
+            report("clock", start_clock_sync(settings));
             report("MQTT", app.mqtt().start(settings));
         }
         while (const auto event = app.mqtt().next_event()) {
@@ -216,14 +244,14 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
         app.can().poll(now);  // after it: a frame leaves at once, and is gone before the next decision
 
         memory.unit_data.add(navigation.take_bytes(), seen.time);
-        navigation.show(network::up(), memory.unit_data.left(settings.megabytes_per_day, seen.time));
+        navigation.show(online, memory.unit_data.left(settings.megabytes_per_day, seen.time));
         if (const auto id = navigation.take_navi_id()) storage::save_navi_id(*id);
 
         page.show({
             .version = firmware_update::version(),
             .on_trial = on_trial,
             .configured = configured,
-            .network = network::up(),
+            .network = online,
             .connected = connected,
             .ignition = seen.ignition,
             .battery_mv = seen.battery_mv,
@@ -245,7 +273,7 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
             }
         }
         if (page.restart_asked() && !restart_at) restart_at = now + kGoodbye;
-        if (restart_at && now >= *restart_at && !tcu.running()) {
+        if (restarting && (modem.settled() || now >= *restart_at + kModemGoodbye)) {
             // Without a goodbye to the broker: it announces the TCU as lost, which is true until it comes back.
             memory.configuring = true;
             kept_memory.get().store(memory, build);
@@ -254,25 +282,40 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
             esp_restart();
         }
 
-        switch (departure.poll(now, tcu.may_sleep(seen) && !inputs.changing(), connected)) {
+        switch (departure.poll(now, tcu.may_sleep(seen) && !inputs.changing(), connected, modem.settled())) {
             case Departure::Step::kNone: break;
             case Departure::Step::kTell: {
-                // TODO with the modem: whether the doorbell is ready.
-                plan = tcu.plan_sleep(seen, false);
-                std::optional<WallTime> next;
-                if (seen.time && plan.duration) next = *seen.time + *plan.duration;
-                goodbye = app.mqtt().publish_link(sleeping_message(next));
+                const SleepPlan plan = tcu.plan_sleep(seen, modem.up() && !settings.doorbell_user.empty());
+                announced.reset();
+                if (seen.time && plan.duration) announced = *seen.time + *plan.duration;
+                goodbye = app.mqtt().publish_link(sleeping_message(announced));
                 break;
             }
             case Departure::Step::kTakeBack: app.mqtt().publish_link(online_message()); break;
             case Departure::Step::kDisconnect: app.mqtt().disconnect(); break;
-            case Departure::Step::kSleep:
-                if (!departure.disconnecting()) plan = tcu.plan_sleep(seen, false);
+            case Departure::Step::kPark:
+                app.mqtt().hold();
+                wants_doorbell = modem.up() && !settings.doorbell_user.empty() && tcu.plan_sleep(seen, true).modem_on;
+                break;
+            case Departure::Step::kStay:
+                app.mqtt().resume();
+                announced.reset();
+                break;
+            case Departure::Step::kSleep: {
+                if (modem.rung()) tcu.on_bell(seen.time);
+                SleepPlan plan = tcu.plan_sleep(seen, modem.armed());
+                if (modem.rung() && plan.bell_on) {
+                    plan.duration = kBackSoon;  // a command came in just now
+                } else if (announced && seen.time && plan.duration) {
+                    plan.duration = std::min(*plan.duration, std::max(*announced - *seen.time, kBackSoon));
+                }
+                tcu.on_sleep(seen);
                 kept_memory.get().store(memory, build);
                 kept_crashes.get().store(0, build);
                 app.can().stop();
                 network::stop();
                 deep_sleep::enter(plan);
+            }
         }
         kept_memory.get().store(memory, build);
         if (now >= kStable) kept_crashes.get().store(0, build);
@@ -287,5 +330,10 @@ extern "C" void app_main() {
     ESP_ERROR_CHECK(chlorophyll::board::enter_safe_state());
     ESP_LOGI("main", "board safe %lld us after start, reset reason %d", esp_timer_get_time(),
              static_cast<int>(esp_reset_reason()));
+#if CONFIG_CHLOROPHYLL_ONLY_POWER_MODEM
+    ESP_ERROR_CHECK(chlorophyll::board::set_modem_supply(true));
+    ESP_LOGW("main", "modem on, nothing else runs: measure its TXD at R34");
+    vTaskDelete(nullptr);
+#endif
     chlorophyll::run();
 }

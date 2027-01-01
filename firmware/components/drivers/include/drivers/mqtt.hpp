@@ -40,8 +40,10 @@ public:
     std::optional<int> publish(Outside::Topic topic, const std::string& message);
     std::optional<int> publish_link(const std::string& message);
 
-    // Goodbye, without waiting. No command is accepted any more.
+    // Goodbye, without waiting. No command is accepted any more, and there is no new connection until resume().
     void disconnect();
+    void hold() { leaving_ = true; }  // the same, when there is no connection
+    void resume() { leaving_ = false; }
 
 private:
     struct RawEvent {

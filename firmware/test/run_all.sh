@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs on this computer the same checks as GitHub Actions: host tests with memory error detection, build for
-# the ESP32-S3, start in the emulator. Then three more: the emulator against a real broker, its configuration page, and a
-# navigation unit with a real OpenCARWINGS. Needs Podman or Docker, Python and openssl.
+# the ESP32-S3, start in the emulator. Then four more: the emulator against a real broker, its configuration page, a
+# navigation unit with a real OpenCARWINGS, and a cellular modem. Needs Podman or Docker, Python and openssl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -50,9 +50,11 @@ if wait $EMULATOR; then
     python3 test/talk_to_broker.py >"$LOGS/broker" 2>&1 & BROKER=$!
     python3 test/use_the_page.py >"$LOGS/page" 2>&1 & PAGE=$!
     python3 test/play_the_unit.py >"$LOGS/unit" 2>&1 & UNIT=$!
+    python3 test/play_the_modem.py >"$LOGS/modem" 2>&1 & MODEM=$!
     wait $BROKER && echo "broker: passed" || { failed=1; tail -40 "$LOGS/broker"; echo "broker: FAILED"; }
     wait $PAGE && echo "page and updates: passed" || { failed=1; tail -40 "$LOGS/page"; echo "page and updates: FAILED"; }
     wait $UNIT && echo "navigation unit: passed" || { failed=1; tail -40 "$LOGS/unit"; echo "navigation unit: FAILED"; }
+    wait $MODEM && echo "modem: passed" || { failed=1; tail -40 "$LOGS/modem"; echo "modem: FAILED"; }
 else
     failed=1; tail -40 "$LOGS/emulator"; echo "emulator: FAILED"
 fi

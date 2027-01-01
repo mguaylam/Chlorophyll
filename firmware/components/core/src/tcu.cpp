@@ -281,9 +281,7 @@ bool Tcu::may_sleep(const Inputs& inputs) const {
     return inputs.now - busy_at_ >= (inputs.connected ? kQuietConnected : kQuietDisconnected);
 }
 
-SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) {
-    if (!saved_) save();  // a second chance: otherwise the last result is lost
-
+SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) const {
     Parked parked{
         .battery = memory_.battery,
         .alert_waiting = memory_.unsent_warning && memory_.warning_tries < kWarningTries,
@@ -295,9 +293,13 @@ SleepPlan Tcu::plan_sleep(const Inputs& inputs, bool doorbell_ready) {
         parked.unused_for = *inputs.time - memory_.last_use.value_or(*inputs.time);
         if (const auto planned = queue_.next_planned()) parked.planned_in = *planned - *inputs.time;
     }
+    return chlorophyll::plan_sleep(parked);
+}
+
+void Tcu::on_sleep(const Inputs& inputs) {
+    if (!saved_) save();  // a second chance: otherwise the last result is lost
     if (memory_.battery == Battery::kEmpty) ++memory_.warning_tries;
     memory_.sleeps_without_time = inputs.time ? 0 : memory_.sleeps_without_time + 1;
-    return chlorophyll::plan_sleep(parked);
 }
 
 }  // namespace chlorophyll

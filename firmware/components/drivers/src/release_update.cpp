@@ -9,6 +9,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "lwip/sockets.h"
 #include "sdkconfig.h"
 
 #include <memory>
@@ -35,6 +36,8 @@ public:
         config.timeout_ms = kPatience;
         config.buffer_size = kChunk;
         config.buffer_size_tx = kChunk;
+        // Megabytes: never over cellular, even when it is the usual way out.
+        if (esp_netif_get_netif_impl_name(network::interface(), interface_.ifr_name) == ESP_OK) config.if_name = &interface_;
         config.user_agent = "Chlorophyll";  // GitHub refuses a request without one
         client_ = esp_http_client_init(&config);
     }
@@ -66,6 +69,7 @@ public:
     int read(char* buffer, int size) { return esp_http_client_read(client_, buffer, size); }
 
 private:
+    ifreq interface_ = {};
     esp_http_client_handle_t client_ = nullptr;
 };
 
