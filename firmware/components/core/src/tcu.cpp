@@ -90,6 +90,7 @@ void Tcu::poll(const Inputs& inputs) {
     if (!running_) start_next(inputs);
     configuration_.poll(inputs.now, inputs.configured, inputs.ignition, inputs.connected);
     if (running_) advance(inputs);
+    answer_car(inputs);
     watch_state(inputs);
 
     const bool in_use = inputs.ignition || car_.awake(inputs.now);
@@ -127,7 +128,7 @@ void Tcu::start_next(const Inputs& inputs) {
         configuration_.request(inputs.now);
         return finish(Status::kConfirmed, {}, inputs.time);
     }
-    outside_.allow_transmit(true);
+    allow_transmit(true);
     sent_reported_ = false;
     running_.emplace(command->action, inputs.now);
 }
@@ -137,7 +138,10 @@ void Tcu::advance(const Inputs& inputs) {
     if (inputs.ignition && running_->action() != Action::kRefresh) {
         return finish(Status::kFailed, Reason::kCarOn, inputs.time);
     }
-    if (const auto frame = running_->poll(inputs.now, car_)) outside_.transmit(*frame);
+    if (const auto frame = running_->poll(inputs.now, car_)) {
+        outside_.transmit(*frame);
+        presence_.on_command_frame(inputs.now, frame->frame());
+    }
 
     const Progress progress = running_->progress();
     if (progress == Progress::kConfirming && !std::exchange(sent_reported_, true)) {
@@ -147,9 +151,23 @@ void Tcu::advance(const Inputs& inputs) {
     if (progress == Progress::kFailed) finish(Status::kFailed, running_->failure(), inputs.time);
 }
 
+// A command keeps the line for itself until its last request.
+void Tcu::answer_car(const Inputs& inputs) {
+    const bool battery_good = memory_.battery < Battery::kVeryLow || inputs.ignition;
+    const bool speaks = presence_.speaks(inputs.now, car_, inputs.ignition) && inputs.answer_car && battery_good;
+    allow_transmit(speaks || running_);
+    if (!speaks || (running_ && running_->progress() != LeafCommand::Progress::kConfirming)) return;
+    if (const auto frame = presence_.poll(inputs.now, inputs.ignition)) outside_.transmit(*frame);
+}
+
+// Only the changes: the driver drops what it is sending.
+void Tcu::allow_transmit(bool allowed) {
+    if (std::exchange(transmit_allowed_, allowed) != allowed) outside_.allow_transmit(allowed);
+}
+
 // Ends the started command, whether or not it ran.
 void Tcu::finish(Status status, std::optional<Reason> reason, std::optional<WallTime> time) {
-    outside_.allow_transmit(false);
+    allow_transmit(false);  // drops its frames
     if (running_) reported_at_.reset();  // the car changed: publish its state at once
     running_.reset();
     add_result(queue_.started()->id, status, reason, time);

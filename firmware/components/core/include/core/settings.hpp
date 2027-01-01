@@ -18,6 +18,7 @@ struct Settings {
     std::string broker_password;
     std::string broker_ca;  // certificate authority of the broker, PEM. Always TLS: there is no way around it
     std::string time_server = "pool.ntp.org";
+    bool answer_car = true;  // the periodic frame of the factory box: without it, the car stores fault codes
     bool contacts_swapped = false;  // ACC and IGN, on a car wired the other way round
 
     bool operator==(const Settings&) const = default;

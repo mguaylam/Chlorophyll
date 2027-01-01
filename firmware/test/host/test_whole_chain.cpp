@@ -36,7 +36,7 @@ TEST_CASE_FIXTURE(ParkedCar, "climate_on, from a sleeping car to the confirmatio
     CHECK(broker.statuses() == Statuses{"received", "sent", "confirmed"});
     CHECK(car.heating());
     CHECK(now() - asked < 20s);
-    CHECK(car.requests_received == 25);  // 24 requests and the end
+    CHECK(car.requests_received == 24);
     run(1s);
     REQUIRE_FALSE(broker.states.empty());
     CHECK(broker.states.back().contains(R"("soc":53.4,"gids":118,"soh":82)"));
@@ -44,7 +44,7 @@ TEST_CASE_FIXTURE(ParkedCar, "climate_on, from a sleeping car to the confirmatio
 
     settle();  // the car stops heating by itself after 15 min
     CHECK(broker.states.back().contains(R"("climate":false)"));
-    CHECK(car.requests_received == 25);
+    CHECK(car.requests_received == 24);
     CHECK(car.mistakes.empty());
 }
 
@@ -139,7 +139,7 @@ TEST_CASE_FIXTURE(ParkedCar, "refused without touching the car") {
     broker.publish_command(command("climate_on", 2h));
     REQUIRE(answered(2, 70min));
     CHECK(broker.statuses().back() == "rejected");
-    CHECK(car.frames_received == 0);
+    CHECK(car.requests_received == 0);
 }
 
 TEST_CASE_FIXTURE(ParkedCar, "switching the car on stops a command at once") {
@@ -151,12 +151,12 @@ TEST_CASE_FIXTURE(ParkedCar, "switching the car on stops a command at once") {
     CHECK(car.requests_received == 10);
 }
 
-TEST_CASE_FIXTURE(ParkedCar, "with the car on, the state is published but nothing is sent") {
+TEST_CASE_FIXTURE(ParkedCar, "with the car on, the state is published but nothing is asked") {
     set_ignition(true);
     run(10min);
     CHECK_FALSE(asleep());
     CHECK(broker.states.size() == 1);  // nothing changed since
-    CHECK(car.frames_received == 0);
+    CHECK(car.requests_received == 0);
     set_ignition(false);
     settle();
 }
@@ -338,4 +338,72 @@ TEST_CASE_FIXTURE(ParkedCar, "a car that only comes up with the request itself")
     REQUIRE(answered(3));
     CHECK(broker.statuses() == Statuses{"received", "sent", "confirmed"});
     CHECK(car.mistakes.empty());
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "the car hears its telematics box as long as it wants to, and not longer") {
+    set_ignition(true);
+    run(5min);
+    REQUIRE(car.presence.size() > 2900);  // every 100 ms
+    CHECK(car.presence.size() <= 3001);
+    CHECK(car.presence.back().second == 0x46);
+    for (std::size_t i = 1; i < car.presence.size(); ++i) {
+        CHECK(car.presence[i].first - car.presence[i - 1].first == 100ms);
+    }
+
+    const Uptime off = now();
+    set_ignition(false);
+    settle();
+    CHECK(car.presence.back().second == 0x86);
+    CHECK(car.presence.back().first - off <= 10100ms);  // the car asks for sleep after 10 s
+    CHECK(car.presence.back().first - off >= 9900ms);
+    CHECK(car.mistakes.empty());
+
+    const int frames = car.frames_received;
+    run(10h);
+    CHECK(car.frames_received == frames);
+    CHECK_FALSE(car.awake());
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "after a request, the box answers as the factory one did") {
+    broker.publish_command(command("climate_on"));
+    REQUIRE(answered(3));
+    run(3s);
+    REQUIRE(car.presence.size() > 20);
+    for (int i = 0; i < 16; ++i) CHECK(car.presence[i].second == 0x46);
+    CHECK(car.presence[16].second == 0x86);
+    CHECK(car.heating());
+    settle();
+    CHECK(car.mistakes.empty());
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "even a car that our own frames keep awake falls asleep") {
+    car.kept_awake_by_any_frame = true;
+    set_ignition(true);
+    run(1min);
+    set_ignition(false);
+    run(11min);
+    CHECK_FALSE(car.awake());
+    const int frames = car.frames_received;
+    run(10h);
+    CHECK(car.frames_received == frames);
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "the answer to the car can be turned off") {
+    answer_car = false;
+    set_ignition(true);
+    run(5min);
+    set_ignition(false);
+    settle();
+    CHECK(car.frames_received == 0);
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "a tired 12 V battery silences the answer, unless the car is on") {
+    battery_mv = 11700;
+    run(2h);
+    car.switch_on(true, now());  // awake, without the ignition
+    run(1min);
+    CHECK(car.presence.empty());
+    set_ignition(true);
+    run(1s);
+    CHECK_FALSE(car.presence.empty());
 }

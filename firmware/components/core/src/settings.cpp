@@ -62,6 +62,7 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     read("broker_password", settings.broker_password);
     read("broker_ca", settings.broker_ca);
     read("time_server", settings.time_server);
+    read("answer_car", settings.answer_car);
     read("contacts_swapped", settings.contacts_swapped);
     if (!wrong.empty()) return std::unexpected(wrong);
 
@@ -95,6 +96,7 @@ JsonDocument without_passwords(const Settings& settings) {
     json["broker_user"] = settings.broker_user;
     json["broker_ca"] = settings.broker_ca;
     json["time_server"] = settings.time_server;
+    json["answer_car"] = settings.answer_car;
     json["contacts_swapped"] = settings.contacts_swapped;
     return json;
 }

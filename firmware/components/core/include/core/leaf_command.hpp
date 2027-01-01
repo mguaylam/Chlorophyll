@@ -7,14 +7,15 @@
 
 namespace chlorophyll {
 
-// A frame that may be sent to the car. Only LeafCommand can make one, and the CAN driver takes
-// nothing else: the compiler guarantees that no frame leaves without a command.
+// A frame that may be sent to the car. Only LeafCommand and Presence can make one, and the CAN driver takes
+// nothing else: the compiler guarantees that no other code talks to the car.
 class TxFrame {
 public:
     const CanFrame& frame() const { return frame_; }
 
 private:
     friend class LeafCommand;
+    friend class Presence;
     explicit TxFrame(const CanFrame& frame) : frame_(frame) {}
 
     CanFrame frame_;
