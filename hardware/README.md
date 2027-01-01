@@ -3,8 +3,8 @@
 KiCad 10 project: `chlorophyll-tcu/chlorophyll-tcu.kicad_pro`. PDF of the schematic:
 [chlorophyll-tcu.pdf](chlorophyll-tcu/chlorophyll-tcu.pdf). Parts: [bom.csv](chlorophyll-tcu/bom.csv).
 
-> **Draft: not reviewed by anyone else, not simulated, nothing built.** The PCB has the
-> parts placed and a first automatic routing. **Do not order it**: see the checklist.
+> **Draft: not reviewed by an electronics engineer, only parts of the circuit simulated, nothing built.** The PCB is placed and
+> routed automatically. **Do not order it**: see the checklist.
 
 | Sheet | Content |
 |---|---|
@@ -62,10 +62,23 @@ not on a real board.
 | SIM holder across the door opening | Turned 90°, same way as the original |
 
 On the 2-layer board: KiCad's check gives no error and no missing connection, ground is
-continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 121 and 122 mm, the modem recovery USB pair 29 and 27 mm.
+continuous on the back under the buck converter, all ground areas are joined, USB D+ and D− are 117 and 121 mm, the modem recovery USB pair 29 and 27 mm.
 The routing depends on `SEED` in `route_board.py`: after a change, check that it reports 0 pieces left apart, or try another one.
-Weak points: the converter's feedback track passes under the inductor, the back is no longer
-a full ground plane, and the 9.6 mm antenna track is not matched to 50 Ω.
+Weak points: the back is not a full ground plane, and the 9.6 mm antenna track is not matched to 50 Ω.
+
+### Last touches, 2026-12-31
+
+After a second desk review, still without an electronics engineer and without a real board:
+
+| Found | Change |
+|---|---|
+| Converter start signal (`BUCK_EN`) on the back, through the ground under the input capacitors | Stays on the front; nothing but ground on the back there, and a ground via beside C5 |
+| Converter feedback took its 3.3 V from a track shared with other parts | Its own track from the output capacitors, `OWN` in `route_board.py` |
+| ESP32 supply: 10 µF, Espressif suggests more for current peaks | C15 is 22 µF |
+| R49 takes a pulse each time 12 V is connected | 1206 instead of 0603 |
+| SIM supply track of 0.25 mm | 0.5 mm |
+| Part names small or printed on pads | 1 mm high, placed clear of pads by the script; signal names beside J4 and J8, with "1.8V ONLY" |
+| Solder paste on the parts soldered by hand | Removed for the ESP32, M67 and M68: it would hold them up |
 
 ## Case model
 
@@ -80,24 +93,38 @@ floor and ceiling is assumed. Clips, ribs, rounded corners and outside brackets 
 ## Cost
 
 JLCPCB quote read on 2026-12-30 with the files of the current board, nothing ordered. 5 boards, 2 of them assembled,
-Economic assembly, CA$. All 38 part types were available. The board has changed since: 9 small parts added for the circuit corrections, three new types, all without the "extended" fee. **The modem card, hand-fitted parts, shipping and taxes are not included.**
+Economic assembly, CA$. All 38 part types were available. The last column is an **estimate** for the board of 2026-12-31 (41 types, all in stock): the same quote, plus the price difference of the parts and the fee of the CAN transceiver. **The modem card, hand-fitted parts, shipping and taxes are not included.**
 
-| | 4 layers, first quote | 2 layers, 2026-12-29 | Now |
-|---|---|---|---|
-| Boards | 47.32 | 14.67 | 14.67 |
-| Setup and stencil | 14.08 | 14.08 | 14.08 |
-| Components | 27.79 | 21.00 | 24.69 |
-| "Extended" part fees | 62.22 | 26.66 | 31.11 |
-| Soldering | 3.03 | 2.90 | 2.79 |
-| **Total** | **154.42** | **79.30** | **87.34** |
+| | 4 layers, first quote | 2 layers, 2026-12-29 | Quote, 2026-12-30 | Estimate, 2026-12-31 |
+|---|---|---|---|---|
+| Boards | 47.32 | 14.67 | 14.67 | 14.67 |
+| Setup and stencil | 14.08 | 14.08 | 14.08 | 14.08 |
+| Components | 27.79 | 21.00 | 24.69 | about 29 |
+| "Extended" part fees | 62.22 | 26.66 | 31.11 | 35.55 |
+| Soldering | 3.03 | 2.90 | 2.79 | about 3 |
+| **Total** | **154.42** | **79.30** | **87.34** | **about 96** |
 
-The last increase is C38, the 470 µF capacitor that Quectel asks for on the modem supply: the part and one more fee.
+The increase of 2026-12-30 is C38, the 470 µF capacitor that Quectel asks for on the modem supply: the part and one more fee.
 The site asks to confirm the SRV05-4 (U5, D11) by hand in the parts list. If left unticked, it is not fitted.
 
 By hand: the vehicle connectors, the pin headers (J4, J8, and J9 if wanted) and the ESP32, which would need the dearer
 Standard assembly. Eight part types still carry the fee, with no fee-free equivalent found: buck converter, CAN transceiver, inductor, fuse,
 modem socket, SIM holder, U.FL and C38. On 2026-12-29, before C38, with only the buck converter left and
 the others soldered by hand, the quote was CA$45.49.
+
+**One complete unit**, parts only, when two boards are made. Prices read at the end of December 2026, at CA$1.44 for US$1. Shipping and taxes of the
+board are not included.
+
+| | CA$ |
+|---|---|
+| Board with its factory parts, half of the estimate above | 48 |
+| Modem card, EG916Q-GL with GNSS | 55 |
+| ESP32-S3-WROOM-1U-N16R8 | 7 |
+| Connectors M67, M68, M113 | 16 |
+| Antennas, U.FL cable, screws, spacers, pin headers (shares of small packs) | about 7 |
+| **Total** | **about 133** |
+
+Not counted: the SIM card and its plan, and the USB adapter used to test the modem (about CA$17).
 
 | Change | What it costs in return |
 |---|---|
@@ -140,7 +167,7 @@ the others soldered by hand, the quote was CA$45.49.
   (Hirose drawing EDC3-165888). Its three pins must not carry the pull of the car cable: never leave the screws out.
 - **Wi-Fi antenna, not in `bom.csv`**: 2.4 GHz, 50 Ω, adhesive, with a short cable and a **U.FL (MHF I) plug**, for the WROOM-1U. Not needed with the WROOM-1.
 - **Screws and spacers, not in `bom.csv`**: for M113, the 2 tapping screws above; screw first, solder after. For the modem card, 2 M2 × 8 screws
-  from under the board (heads of 1.6 mm at most), 2 plain spacers of about 3.1 mm (5.5 mm outside at most), 2 M2 nuts on top of the card.
+  from under the board (heads of 1.6 mm at most), 2 plain spacers of about 3.1 mm (**5.5 mm outside at most**, parts are close), 2 M2 nuts on top of the card.
 - **Antenna cable, not in `bom.csv`**: from J6 to the main antenna socket of the modem card, about 10 cm, U.FL (IPEX 1) **female plugs at both ends**.
   For the first tests, an LTE antenna with the same plug goes straight on the card.
 - **CAN transceiver**: the TCAN3414 is not in JLCPCB's basic parts: about CA$4.44 more per order, plus the dearer chip
@@ -161,11 +188,12 @@ the others soldered by hand, the quote was CA$45.49.
 - [x] Case: nothing that must rest on the right board edge between Y 33 and 59.5 (antenna notch): checked by the owner
 - [x] Wi-Fi antenna for the ESP32-S3-WROOM-1U: its socket takes U.FL, MHF I and AMC plugs (Espressif datasheet v1.8, section 10.2). Not W.FL, MHF III or MHF 4, which are smaller
 - [ ] Modem card: spacer height (about 3.1 mm under the card) and clearance under it, on real parts. Quectel's 3D model drops onto the socket and the two screw holes
-- [x] Modem supply: C38, 470 µF low ESR, as Quectel asks. Computed phase margin of the 3.3 V supply: about 80° or more, with or without the modem; real check on the bench
+- [x] Modem supply: C38, 470 µF low ESR, as Quectel asks. Phase margin: see the second calculation below; real check on the bench
 - [x] Every factory part against JLCPCB's own footprints (`check_placement.py`): C38 was backwards, U.FL J6 a quarter turn off, SIM holder J5 0.35 mm off. All three corrected
 - [ ] JLCPCB preview, last look before paying: C38, + towards the SIM holder (left)
 - [x] C38 leakage: 0.3 mA at most at 3.3 V (RS listing), so about 0.1 mA at 12 V
-- [x] 3.3 V supply, second calculation with the method of the TPS54360B datasheet (SNVSB93): 3.31 V, 3.22 to 3.39 V with 1 % parts (the modem accepts 3.0 to 3.6 V); compensation close to TI's result (12.5 kΩ for 10 kΩ fitted), phase margin 55° or more over 288 combinations of load, capacitors and chip gain; inductor peak about 2.8 A at 2.5 A, for 3.3 A rated
+- [x] 3.3 V supply, second calculation with the method of the TPS54360B datasheet (SNVSB93): 3.31 V, 3.22 to 3.39 V with 1 % parts (the modem accepts 3.0 to 3.6 V); compensation close to TI's result (12.5 kΩ for 10 kΩ fitted), phase margin 55° or more over 288 combinations of load, capacitors and chip gain. A stricter count by the second review, with a full switching cycle of delay and every extreme at once, gives 34° (52° with half a cycle; 68° in normal conditions with the modem off, 93° with it on): stable, but with less margin than first written; inductor peak about 2.8 A at 2.5 A, for 3.3 A rated
+- [ ] M67 soldered: no short between leads 1, 2, 3 and 4 (0.35 mm between pads, 12 V beside ground), **before the first connection**
 - [ ] Buck converter and input stage: bench check, as no one has measured them yet
 - [x] CAN transceiver: SN65HVD230 (bus pins −4 to 16 V) replaced by the TCAN3414 (±58 V, TI datasheet SLLSFS8A). Same pins, except pin 5, now to ground
 - [x] CAN surge protection: D10 clamps at 55 V, under the 58 V limit

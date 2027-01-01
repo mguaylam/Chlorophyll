@@ -3,6 +3,8 @@
 New here? Read [architecture.md](architecture.md), then [leaf-2015.md](leaf-2015.md). Where the project stands: the
 [roadmap](../README.md#roadmap).
 
+Want to help? [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 ## Chlorophyll, our replacement
 
 | Document | Contents |
@@ -23,6 +25,7 @@ Building it: [hardware/](../hardware/README.md) for the board and the case, [fir
 | Document | Contents |
 |---|---|
 | [leaf-2015.md](leaf-2015.md) | **Start here for the car**: what is certain, probable and unknown on a 2015 Leaf |
+| [check-your-leaf.md](check-your-leaf.md) | **For Leaf owners**: does your telematics box match ours? |
 | [evcan-telemetry.md](evcan-telemetry.md) | EV-CAN frames to read and command frames to send, with sources |
 | [pinout.md](pinout.md) | M67, M68 and M113 connectors |
 | [tcu-board.md](tcu-board.md) | Original board and case: parts, dimensions, open measurements. Our board takes its shape from it |
