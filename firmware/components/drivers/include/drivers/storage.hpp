@@ -12,6 +12,10 @@ namespace chlorophyll::storage {
 esp_err_t start();
 
 bool save_queue(std::string_view json);  // true once it is in flash
-std::string load_queue();                // empty if there is none
+std::string load_queue();
+
+// The settings, as JSON. Empty: not configured.
+bool save_settings(std::string_view json);
+std::string load_settings();                // empty if there is none
 
 }  // namespace chlorophyll::storage

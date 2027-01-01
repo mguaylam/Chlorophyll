@@ -13,23 +13,46 @@ namespace {
 constexpr char kTag[] = "storage";
 constexpr char kSpace[] = "tcu";
 constexpr char kQueue[] = "queue";
+constexpr char kSettings[] = "settings";
 
 class Space {
 public:
-    explicit Space(nvs_open_mode_t mode) { opened_ = nvs_open(kSpace, mode, &handle_) == ESP_OK; }
+    explicit Space(nvs_open_mode_t mode) { result_ = nvs_open(kSpace, mode, &handle_); }
     ~Space() {
-        if (opened_) nvs_close(handle_);
+        if (result_ == ESP_OK) nvs_close(handle_);
     }
     Space(const Space&) = delete;
     Space& operator=(const Space&) = delete;
 
-    explicit operator bool() const { return opened_; }
+    esp_err_t result() const { return result_; }
     nvs_handle_t operator*() const { return handle_; }
 
 private:
     nvs_handle_t handle_{};
-    bool opened_ = false;
+    esp_err_t result_;
 };
+
+bool save(const char* key, std::string_view json) {
+    const Space space(NVS_READWRITE);
+    esp_err_t result = space.result();
+    if (result == ESP_OK) result = nvs_set_blob(*space, key, json.data(), json.size());
+    if (result == ESP_OK) result = nvs_commit(*space);
+    if (result != ESP_OK) ESP_LOGE(kTag, "%s not saved: %s", key, esp_err_to_name(result));
+    return result == ESP_OK;
+}
+
+std::string load(const char* key) {
+    const Space space(NVS_READONLY);
+    esp_err_t result = space.result();
+    std::size_t size = 0;
+    if (result == ESP_OK) result = nvs_get_blob(*space, key, nullptr, &size);
+    std::string json(size, '\0');
+    if (result == ESP_OK) result = nvs_get_blob(*space, key, json.data(), &size);
+    if (result == ESP_OK) return json;
+    // Not found: never saved.
+    if (result != ESP_ERR_NVS_NOT_FOUND) ESP_LOGE(kTag, "%s not read: %s", key, esp_err_to_name(result));
+    return {};
+}
 
 }  // namespace
 
@@ -42,22 +65,10 @@ esp_err_t start() {
     return nvs_flash_init();
 }
 
-bool save_queue(std::string_view json) {
-    const Space space(NVS_READWRITE);
-    if (!space) return false;
-    esp_err_t result = nvs_set_blob(*space, kQueue, json.data(), json.size());
-    if (result == ESP_OK) result = nvs_commit(*space);
-    if (result != ESP_OK) ESP_LOGE(kTag, "queue not saved: %s", esp_err_to_name(result));
-    return result == ESP_OK;
-}
+bool save_queue(std::string_view json) { return save(kQueue, json); }
+std::string load_queue() { return load(kQueue); }
 
-std::string load_queue() {
-    const Space space(NVS_READONLY);
-    std::size_t size = 0;
-    if (!space || nvs_get_blob(*space, kQueue, nullptr, &size) != ESP_OK) return {};
-    std::string json(size, '\0');
-    if (nvs_get_blob(*space, kQueue, json.data(), &size) != ESP_OK) return {};
-    return json;
-}
+bool save_settings(std::string_view json) { return save(kSettings, json); }
+std::string load_settings() { return load(kSettings); }
 
 }  // namespace chlorophyll::storage

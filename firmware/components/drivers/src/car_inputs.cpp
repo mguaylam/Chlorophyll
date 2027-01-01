@@ -19,7 +19,13 @@ constexpr int kDivider = 11;                    // 1 Mohm over 100 kohm
 constexpr int kSamples = 16;
 constexpr int kImplausibleMv = 5000;  // the board would not run: a broken wire, not a battery
 
-bool is_low(int gpio) { return gpio_get_level(static_cast<gpio_num_t>(gpio)) == 0; }
+bool is_low([[maybe_unused]] int gpio) {
+#if CONFIG_CHLOROPHYLL_EMULATOR
+    return false;  // its pins all read 0: the ignition would be on for ever
+#else
+    return gpio_get_level(static_cast<gpio_num_t>(gpio)) == 0;
+#endif
+}
 
 }  // namespace
 

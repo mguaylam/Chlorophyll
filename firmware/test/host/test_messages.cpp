@@ -28,6 +28,7 @@ TEST_CASE("the state of docs/mqtt.md, and unknown values left out") {
 TEST_CASE("link") {
     CHECK(online_message() == R"({"v":1,"status":"online"})");
     CHECK(sleeping_message(kAt) == R"({"v":1,"status":"sleeping","next_check_in":"2026-12-29T19:12:41Z"})");
+    CHECK(sleeping_message({}) == R"({"v":1,"status":"sleeping"})");
     CHECK(lost_message() == R"({"v":1,"status":"lost"})");
 }
 
