@@ -43,7 +43,7 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 | 14 | 22 | `HSD_IN` | 12 V output, not fitted | pull-down | Would float otherwise |
 | 15 | 8 | `HSD_STATUS` | Same | pull-down | Same |
 | 17 | 10 | `MODEM_RXD_MCU` | UART1 TX, to the modem | off | Direct UART1 pin, 460 kbit/s at most (Quectel). Off while the modem has no supply |
-| 18 | 11 | `MODEM_TXD_MCU` | UART1 RX, from the modem | off | Direct UART1 pin. High for about 60 µs at power-up, through 120 Ω: harmless |
+| 18 | 11 | `MODEM_TXD_MCU` | UART1 RX, from the modem. Possible third bell | off | Direct UART1 pin. RTC pin, so it can wake the chip: see [cellular-wake.md](cellular-wake.md#wires-between-the-modem-and-the-esp32). High for about 60 µs at power-up, through 120 Ω: harmless |
 | 16 | 9 | `MODEM_RTS_MCU` | UART1 CTS, from the modem's RTS | off | Low: the modem can receive. Problem 6 |
 | 48 | 25 | `MODEM_CTS_MCU` | UART1 RTS, to the modem's CTS | off | Low: the modem may send. Off while the modem has no supply. Problem 6 |
 | 19 | 13 | `USB_DN` | Navigation unit | off | Fixed by the chip. See below |
@@ -62,11 +62,13 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 ## Rules for the firmware
 
 - **Waking up**: ACC, IGN, CAN_WAKE_N, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
+  The modem's TXD (GPIO18) can join the group as a third bell `[TO MEASURE]`.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and
-  of RI and WAKE# with the modem off.
+  of RI, WAKE# and TXD with the modem off.
 - **Before deep sleep**, wait until `CAN_WAKE_N` is high, but not for ever: if the bus stays busy with the car off, sleep without this pin in the group,
   with a timer to add it again.
-- **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake.
+- **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake. Not if TXD is used as a
+  bell: then GPIO48 must stay low.
 - **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again.
 - **USB**: at each reset, wake-ups from deep sleep included, the chip shows its own USB serial port to the navigation unit, until the firmware
   detaches it. It also pushes a little current towards the unit's 5 V through U5. So detach first, and read `VBUS_SENSE` only after.
