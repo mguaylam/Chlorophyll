@@ -13,7 +13,7 @@ const WallTime kStart = *parse_time("2026-12-29T19:00:00Z");
 constexpr CanFrame kKeepAwake{0x50B, 7, {0, 0, 0, 0xC0}};
 constexpr CanFrame kSoc{0x55B, 8, {0x85, 0x80}};
 constexpr CanFrame kGids{0x5BC, 8, {0x1D, 0x80, 0, 0, 82 << 1}};
-constexpr CanFrame kCharging{0x390, 8, {0, 0, 0, 0, 0, 4 << 1}};
+constexpr CanFrame kCharging{0x390, 8, {0, 0, 0, 0x28, 0, 4 << 1}};
 constexpr CanFrame kNotCharging{0x390, 8, {0, 0, 0, 0, 0, 12 << 1}};
 
 struct Desk : Outside {
@@ -100,7 +100,7 @@ TEST_CASE_FIXTURE(Desk, "the transceiver may transmit only while a command runs"
     send("climate_on");
     run(10ms);
     CHECK(may_transmit);
-    run(5s);  // no car answers
+    run(15s);  // no car answers
     CHECK(results.back().contains("no_answer"));
     CHECK_FALSE(may_transmit);
 }
@@ -317,7 +317,7 @@ TEST_CASE_FIXTURE(Desk, "a broker that never acknowledges does not keep the TCU 
 TEST_CASE_FIXTURE(Desk, "deep sleep before the broker has the result: it is published at the next start") {
     broker_acknowledges = false;
     send("climate_on");
-    run(5s);  // no car answers
+    run(15s);  // no car answers
     results.clear();
 
     Tcu next(*this, memory, flash);

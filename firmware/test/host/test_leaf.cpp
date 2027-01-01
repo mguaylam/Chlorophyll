@@ -47,16 +47,28 @@ TEST_CASE_FIXTURE(Awake, "values marked invalid by the car stay unknown") {
 
 TEST_CASE_FIXTURE(Awake, "charger") {
     CHECK_FALSE(car.state().charging);
-    receive({0x390, 8, {0, 0, 0, 0, 0, 4 << 1}});
+    receive({0x390, 8, {0, 0, 0, 0, 0, 4 << 1}});  // status 4 alone
+    CHECK(car.state().charging == false);
+    CHECK_FALSE(car.state().plugged);
+    receive({0x390, 8, {0, 0, 0, 0x08, 0, 4 << 1}});  // a voltage, but no cable
+    CHECK(car.state().charging == false);
+    receive({0x390, 8, {0, 0, 0, 0x20, 0, 4 << 1}});  // about to charge, no voltage yet
+    CHECK(car.state().charging == false);
+    CHECK(car.state().plugged == true);
+    receive({0x390, 8, {4, 11, 0, 0x30, 0, 4 << 1}});  // 200 V
+    CHECK(car.state().charging == true);
+    receive({0x390, 8, {4, 11, 0, 0x28, 0, 4 << 1}});
     CHECK(car.state().charging == true);
     CHECK(car.state().plugged == true);
-    receive({0x390, 8, {0, 0, 0, 0, 0, 12 << 1}});
+    receive({0x390, 8, {0, 0, 0, 0x20, 0, 12 << 1}});
     CHECK(car.state().charging == false);
     CHECK(car.state().plugged == true);
     receive({0x390, 8, {}});
     CHECK(car.state().charging == false);
     CHECK_FALSE(car.state().plugged);
     receive({0x390, 8, {0, 0, 0, 0, 0, 2 << 1}});  // finishing
+    CHECK(car.state().plugged == true);
+    receive({0x390, 8, {0, 0, 0, 0x20}});
     CHECK(car.state().plugged == true);
     receive({0x390, 8, {0, 0, 0, 2 << 3}});  // 200 V, not charging
     CHECK(car.state().charging == false);

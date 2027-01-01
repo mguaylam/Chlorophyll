@@ -56,7 +56,7 @@ A bell that is lost, repeated or early does no harm: the command is waiting in t
 | Part | State | Wakes up on |
 |---|---|---|
 | Modem | Registered on LTE, connected to the broker. **Awake** (8.7 mA at 3.3 V) or asleep (1.8 mA) `[VERIFIED: Quectel hardware design V1.2]` | Network paging, or DTR low |
-| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, perhaps TXD, CAN, ACC, IGN, timer |
+| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, modem TXD, CAN, ACC, IGN, timer |
 | CAN transceiver | Standby: shows nothing until it recognises a wake-up pattern, then a low level for each dominant level long enough | Any frame at 500 kbit/s contains the pattern `[VERIFIED: TI SLLSFS8A, 7.4.3.1]` |
 
 **Start with the modem awake.** The bell then depends on nothing unproven: about 5 mA for the whole board at 12 V
@@ -127,7 +127,7 @@ If the TCU has found no network since the 12 V was connected, it tries less and 
 While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do.
 
 Before each deep sleep, in this order: publish `state`, `battery` and `link`, confirm that the doorbell is connected and subscribed,
-check that the bell lines in use (RI, WAKE#, TXD) are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
+check that RI, WAKE# and the modem's TXD are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
 
 ## When something fails
 

@@ -3,18 +3,27 @@
 #include "board/pins.hpp"
 
 #include "driver/gpio.h"
+#include "esp_attr.h"
 #include "esp_check.h"
+
+#include <utility>
 
 namespace chlorophyll::board {
 namespace {
 
 constexpr char kTag[] = "board";
+constexpr auto kModemSupply = static_cast<gpio_num_t>(kModemPowerOn);
+
+// Any reset other than a wake-up from deep sleep clears it: the modem then starts again from zero.
+RTC_DATA_ATTR bool modem_held_on = false;
+bool modem_kept_on = false;
 
 esp_err_t apply(const Pin& pin) {
     const auto gpio = static_cast<gpio_num_t>(pin.gpio);
     gpio_config_t config = {};
     config.pin_bit_mask = 1ULL << pin.gpio;
     config.mode = GPIO_MODE_DISABLE;
+    bool high = false;
 
     switch (pin.safe) {
         case Safe::kLeave:
@@ -30,7 +39,8 @@ esp_err_t apply(const Pin& pin) {
         case Safe::kLow:
         case Safe::kHigh:
             // The level goes in first, so that the pin never shows the wrong one.
-            ESP_RETURN_ON_ERROR(gpio_set_level(gpio, pin.safe == Safe::kHigh), kTag, "level of GPIO%d", pin.gpio);
+            high = pin.safe == Safe::kHigh || (pin.gpio == kModemPowerOn && modem_kept_on);
+            ESP_RETURN_ON_ERROR(gpio_set_level(gpio, high), kTag, "level of GPIO%d", pin.gpio);
             config.mode = GPIO_MODE_OUTPUT;
             break;
     }
@@ -40,10 +50,21 @@ esp_err_t apply(const Pin& pin) {
 }  // namespace
 
 esp_err_t enter_safe_state() {
+    modem_kept_on = std::exchange(modem_held_on, false);
     for (const Pin& pin : kPins) {
         ESP_RETURN_ON_ERROR(apply(pin), kTag, "GPIO%d", pin.gpio);
     }
+    // Only now that the pin has its level: released earlier, it would cut the modem at each message.
+    return gpio_hold_dis(kModemSupply);
+}
+
+esp_err_t hold_modem_supply(bool on) {
+    ESP_RETURN_ON_ERROR(gpio_set_level(kModemSupply, on), kTag, "modem supply");
+    ESP_RETURN_ON_ERROR(gpio_hold_en(kModemSupply), kTag, "modem supply hold");
+    modem_held_on = on;
     return ESP_OK;
 }
+
+bool modem_was_kept_on() { return modem_kept_on; }
 
 }  // namespace chlorophyll::board

@@ -64,14 +64,20 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 
 - **First board**: GPIO17, 48 and 12 stay floating until the modem's TXD is measured at 3.3 V ([first power-up](hardware.md#first-power-up)).
 - **Waking up**: ACC, IGN, CAN_WAKE_N, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
-  The modem's TXD (GPIO18) can join the group as a third bell `[TO MEASURE]`.
+  The modem's TXD (GPIO18) is in it too, as a third message bell: a Quectel forum user saw no RI pulse for data on an open connection
+  `[TO MEASURE]`. The first bytes are lost, which does not matter for a bell. Its pulses are not made longer: keep the UART at 115,200
+  bit/s or less before sleep, where a line end holds TXD low for about 35 µs (22 needed). Count a wake-up without a recorded pin as a
+  ring, and turn off the other messages of the modem before sleep: each one would ring.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and
   of RI, WAKE# and TXD with the modem off.
+- **After deep sleep**, GPIO10 must be high **before** its hold is released, or each message would cut the modem.
+- **12 V voltage**: read it with the factory calibration of the ADC, which is in the eFuses.
 - **Before deep sleep**, wait until `CAN_WAKE_N` is high, but not for ever: if the bus stays busy with the car off, sleep without this pin in the group,
   with a timer to add it again.
-- **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake. Not if TXD is used as a
-  bell: then GPIO48 must stay low.
-- **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again.
+- **Flow control**: before a light sleep, set GPIO48 high so that the modem keeps its bytes until the ESP32 is awake. During deep
+  sleep it must stay low, because TXD is a bell.
+- **Cutting the modem**: shut it down with its AT command first. Wait 12 s after GPIO10 goes low before turning it on again. This also
+  applies after a crash or an update, which cut it without notice.
 - **USB**: at each reset, wake-ups from deep sleep included, the chip shows its own USB serial port to the navigation unit, until the firmware
   detaches it. It also pushes a little current towards the unit's 5 V through U5. So detach first, and read `VBUS_SENSE` only after.
   The unit could also use this port to restart the chip. An eFuse can turn it off for good, but it cannot be undone `[TBD]`.

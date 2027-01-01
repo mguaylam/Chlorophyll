@@ -24,6 +24,7 @@ class Leaf {
 public:
     bool wakes_up_by_itself = false;     // answers 0x68C, the factory TCU's frame
     bool wakes_up_with_fallback = true;  // answers 0x5C0
+    bool wakes_up_with_request = false;  // after 0x5C0, silent until the request: seen on a 2015 car
     bool obeys = true;
 
     int frames_received = 0;
@@ -32,6 +33,9 @@ public:
 
     void receive(const CanFrame& frame, Uptime now) {
         ++frames_received;
+        if (frame.id == 0x5C0) listens_until_ = now + 4s;
+        const bool request_wakes = wakes_up_with_request && now < listens_until_;
+        if (frame.id == 0x56E && !awake_ && request_wakes) wake(now);
         if (frame.id == 0x56E) return request(frame.data[0], now);
         const bool answers = (frame.id == 0x68C && wakes_up_by_itself) || (frame.id == 0x5C0 && wakes_up_with_fallback);
         if (!awake_ && answers) wake(now);
@@ -60,7 +64,7 @@ public:
             {0x50B, 7, {0, 0, 0, static_cast<std::uint8_t>(keep ? 0xC0 : 0x00)}},
             {0x55B, 8, {high(534), low(534)}},
             {0x5BC, 8, {high(118), low(118), 0, 0, 82 << 1}},
-            {0x390, 8, {0, 0, 0, 0, 0, static_cast<std::uint8_t>(charging_ ? 4 << 1 : 0)}},
+            {0x390, 8, {0, 0, 0, static_cast<std::uint8_t>(charging_ ? 0x28 : 0), 0, static_cast<std::uint8_t>(charging_ ? 4 << 1 : 0)}},
             {0x54B, 8, {0x10, static_cast<std::uint8_t>(heating_ ? 0x4B : 0x08)}},
         }};
         // Each one every 100 ms, but not at the same time.
@@ -82,7 +86,7 @@ private:
     }
 
     void request(std::uint8_t value, Uptime now) {
-        if (!awake_) mistakes.push_back("request to a sleeping car");
+        if (!awake_ && now >= listens_until_) mistakes.push_back("request to a sleeping car");
         if (asks_for_sleep_) mistakes.push_back("request after the car asked for sleep");
         ++requests_received;
         keep_until_ = now + 8s;
@@ -93,7 +97,7 @@ private:
     }
 
     bool awake_ = false, ignition_ = false, heating_ = false, charging_ = false, asks_for_sleep_ = false;
-    Uptime woke_at_{}, heats_until_{}, keep_until_{}, sleep_at_{};
+    Uptime woke_at_{}, heats_until_{}, keep_until_{}, sleep_at_{}, listens_until_{};
 };
 
 // Holds the messages of `cmd` for the car's own client, and rings the doorbell.

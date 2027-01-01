@@ -7,10 +7,13 @@ namespace {
 
 // 0x68C is the factory TCU's own wake-up frame. The other two imitate other modules: OVMS sends them
 // to 2013-2015 cars, and they are known to work. They are only used if the car does not answer the first.
+// On the one 2015 car where they were tried, the bus stayed silent after them, and only came up with the
+// request itself: it is then sent without waiting for an answer.
 constexpr CanFrame kWakeFrames[] = {{0x68C, 1, {}}, {0x679, 1, {}}, {0x5C0, 8, {}}};
 constexpr int kWakeFrameCount = std::size(kWakeFrames);
 
 constexpr Uptime kFallbackAfter = 1s;
+constexpr Uptime kBlindAfter = 100ms;  // after the last wake-up frame, as OVMS does
 constexpr Uptime kWakeTimeout = 3s;
 constexpr Uptime kWakeLimit = 10s;  // even if the car hesitates between awake and asleep
 
@@ -18,6 +21,7 @@ constexpr int kRepeats = 24;
 constexpr Uptime kPeriod = 100ms;
 constexpr Uptime kEndDelay = 900ms;  // `46` ends a climate request, 1 s after the 23rd frame
 
+constexpr Uptime kSilenceTimeout = 10s;   // for a car silent since its wake-up [TO MEASURE]
 constexpr Uptime kConfirmTimeout = 30s;   // [TO MEASURE]
 constexpr Uptime kRefreshTimeout = 10s;   // the car stays awake about 8 s
 
@@ -65,12 +69,19 @@ std::optional<TxFrame> LeafCommand::wake(Uptime now, const Car& car) {
         fail(Reason::kNoAnswer);
         return std::nullopt;
     }
+    // A refresh has no request to send: it can only wait.
+    if (step_ == kWakeFrameCount && action_ != Action::kRefresh && now - last_sent_ >= kBlindAfter) {
+        blind_ = true;
+        enter(Progress::kSending, now);
+        return send(now, car);
+    }
     if (step_ == kWakeFrameCount || (step_ == 1 && now - phase_start_ < kFallbackAfter)) return std::nullopt;
+    last_sent_ = now;
     return TxFrame(kWakeFrames[step_++]);
 }
 
 std::optional<TxFrame> LeafCommand::send(Uptime now, const Car& car) {
-    if (!car.may_send(now)) {
+    if (!may_send(now, car)) {
         wake_again(now);
         return std::nullopt;
     }
@@ -80,14 +91,23 @@ std::optional<TxFrame> LeafCommand::send(Uptime now, const Car& car) {
     return TxFrame(frame_of(action_));
 }
 
+// Blind, the car has not said yet that its bus stays awake. Its first answer ends that.
+bool LeafCommand::may_send(Uptime now, const Car& car) {
+    if (car.may_send(now)) blind_ = false;
+    return car.may_send(now) || (blind_ && !car.asks_for_sleep(now));
+}
+
 std::optional<TxFrame> LeafCommand::confirm(Uptime now, const Car& car) {
+    if (car.awake(now)) blind_ = false;  // it answered at last, and has the normal time to obey
     if (action_ == Action::kClimateOn && !end_sent_) {
         if (now - phase_start_ < kEndDelay) return std::nullopt;
         end_sent_ = true;
-        if (car.may_send(now)) return TxFrame(kNoRequest);
+        if (may_send(now, car)) return TxFrame(kNoRequest);
     }
     if (shown_by(car)) {
         enter(Progress::kConfirmed, now);
+    } else if (blind_ && now - phase_start_ >= kSilenceTimeout) {
+        fail(Reason::kNoAnswer);
     } else if (now - phase_start_ >= (action_ == Action::kRefresh ? kRefreshTimeout : kConfirmTimeout)) {
         fail(Reason::kNotConfirmed);
     }

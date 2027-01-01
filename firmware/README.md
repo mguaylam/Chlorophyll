@@ -84,7 +84,7 @@ Not written yet, they come with the drivers:
 
 - **Logic apart from hardware.** Code that decides includes no ESP-IDF header and is tested on the computer. Code that touches the
   chip stays thin.
-- **No CAN frame without a real command.** The transceiver starts in standby, where it hears but cannot transmit. The CAN driver will
+- **No CAN frame without a real command.** The transceiver starts in standby, where it cannot transmit. The CAN driver will
   only take a `TxFrame`, and only a running command can make one. The factory TCU's periodic `46`/`86` is therefore not
   sent, although it may avoid stored fault codes ([leaf-2015.md](../docs/leaf-2015.md)).
 - **Measured, not guessed.** Memory at each build, start time and free memory in the log. Currents and wake-up times on the first

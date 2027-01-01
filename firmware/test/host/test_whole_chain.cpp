@@ -126,9 +126,10 @@ TEST_CASE_FIXTURE(ParkedCar, "a car that does not react is reported as such") {
     SUBCASE("it does not wake up") {
         car.wakes_up_with_fallback = false;
         broker.publish_command(command("climate_on"));
-        REQUIRE(answered(2));
+        REQUIRE(answered(3));
         CHECK(broker.results.back().contains(R"("status":"failed","reason":"no_answer")"));
-        CHECK(car.frames_received == 3);
+        CHECK(car.frames_received == 3 + 24 + 1);
+        CHECK(car.mistakes.empty());
     }
 }
 
@@ -328,4 +329,13 @@ TEST_CASE_FIXTURE(ParkedCar, "the owner sees the voltage of a stored car, at eac
     CHECK(broker.batteries.back().contains(R"("battery_12v":12.3)"));
     CHECK(awake_for < 4 * 40s);
     CHECK(car.frames_received == 0);
+}
+
+TEST_CASE_FIXTURE(ParkedCar, "a car that only comes up with the request itself") {
+    car.wakes_up_with_fallback = false;
+    car.wakes_up_with_request = true;
+    broker.publish_command(command("climate_on"));
+    REQUIRE(answered(3));
+    CHECK(broker.statuses() == Statuses{"received", "sent", "confirmed"});
+    CHECK(car.mistakes.empty());
 }
