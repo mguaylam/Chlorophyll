@@ -20,6 +20,7 @@ constexpr char kSpace[] = "tcu";
 constexpr char kQueue[] = "queue";
 constexpr char kSettings[] = "settings";
 constexpr char kAccess[] = "access";
+constexpr char kNaviId[] = "navi_id";
 
 class Space {
 public:
@@ -76,6 +77,9 @@ std::string load_queue() { return load(kQueue); }
 
 bool save_settings(std::string_view json) { return save(kSettings, json); }
 std::string load_settings() { return load(kSettings); }
+
+bool save_navi_id(std::string_view id) { return save(kNaviId, id); }
+std::string load_navi_id() { return load(kNaviId); }
 
 std::string access_point_password() {
     std::string password = load(kAccess);

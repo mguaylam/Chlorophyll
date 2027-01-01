@@ -1,2 +1,3 @@
 dependencies:
   espressif/mqtt: "==1.2.0"
+  espressif/esp_tinyusb: "==3.0.1"

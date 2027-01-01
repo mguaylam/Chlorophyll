@@ -24,7 +24,7 @@
   input:not([type=checkbox]), textarea { width: 100%; margin-top: .25rem; padding: .6rem; font: inherit; font-weight: 400; color: inherit;
     background: var(--back); border: 1px solid var(--line); border-radius: .5rem; }
   textarea { min-height: 8rem; font: .8rem/1.4 ui-monospace, monospace; }
-  input[type=checkbox] { width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
+  input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
   [aria-invalid=true] { border-color: var(--bad) !important; }
   :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   button { width: 100%; margin-top: 1rem; padding: .75rem; font: inherit; font-weight: 600; color: var(--on-green);
@@ -83,6 +83,30 @@
       <label class="check"><input name="answer_car" type="checkbox"> Answer the car as the factory box does, to avoid stored fault codes</label>
       <label class="check"><input name="contacts_swapped" type="checkbox"> ACC and IGN are swapped on this car</label>
     </details>
+    <details>
+      <summary>Navigation unit</summary>
+      <label class="check"><input name="navigation" type="checkbox"> Be the modem of the navigation unit</label>
+      <label>VIN
+        <small>Only given to the navigation unit, which asks for it.</small>
+        <input name="vin" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+      <label>Identifier of the factory TCU
+        <small>12 characters, as registered with OpenCARWINGS.</small>
+        <input name="dcm_id" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+      <label>Address of your OpenCARWINGS
+        <small>Always reached over HTTPS. Empty: no CARWINGS.</small>
+        <input name="carwings_host" maxlength="253" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label>Port
+        <input name="carwings_port" type="number" min="1" max="65535"></label>
+      <label>Key of the car
+        <small data-password="carwings_key"></small>
+        <input name="carwings_key" type="password" maxlength="128" autocomplete="off"></label>
+      <label>Certificate authority
+        <small>Only if your server does not use a public one.</small>
+        <textarea name="carwings_ca" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label>
+      <label class="check"><input name="other_sites" type="checkbox"> Let the unit reach other web sites, over HTTPS</label>
+      <label>Data per day, in megabytes
+        <input name="megabytes_per_day" type="number" min="1" max="1000"></label>
+    </details>
     <button>Save and restart</button>
     <p role="status" id="saved"></p>
   </form>
@@ -104,7 +128,7 @@
   const $ = (id) => document.getElementById(id);
   const settings = $('settings'), update = $('update');
   const headers = { 'X-Chlorophyll': '1' };
-  const passwords = ['wifi_password', 'broker_password'];
+  const certificates = ['broker_ca', 'carwings_ca'];
   const errors = {
     car_on: 'Turn the car off first.',
     command_waiting: 'A command is running or waiting. Try again in a moment.',
@@ -124,6 +148,13 @@
     broker_port: 'The broker port must be between 1 and 65535.',
     broker_ca: 'Paste the whole certificate, with its BEGIN and END lines.',
     time_server: 'The time server is missing or wrong.',
+    vin: 'A VIN has 17 capital letters and digits.',
+    dcm_id: 'This identifier has 12 capital letters and digits.',
+    carwings_host: 'The OpenCARWINGS address is wrong: a name, without https:// or port.',
+    carwings_port: 'The port must be between 1 and 65535.',
+    carwings_key: 'The key of the car may not have spaces.',
+    carwings_ca: 'Paste the whole certificate, with its BEGIN and END lines, or nothing.',
+    megabytes_per_day: 'The data per day must be between 1 and 1000 MB.',
   };
   let loaded = {}, leaving = false, refusal = '';
 
@@ -140,6 +171,7 @@
     hint('wifi_password', loaded.wifi_password_set && differs('wifi_ssid'));
     hint('broker_password', loaded.broker_password_set &&
       ['broker_host', 'broker_port', 'broker_user', 'broker_ca'].some(differs));
+    hint('carwings_key', loaded.carwings_key_set && ['carwings_host', 'carwings_port', 'carwings_ca'].some(differs));
   }
 
   async function load() {
@@ -147,7 +179,7 @@
     if (!answer.ok) throw new Error();
     loaded = await answer.json();
     // As a text field gives it back, or an unchanged certificate would look changed.
-    loaded.broker_ca = loaded.broker_ca.replace(/\r\n?/g, '\n');
+    for (const name of certificates) loaded[name] = loaded[name].replace(/\r\n?/g, '\n');
     for (const [name, value] of Object.entries(loaded)) {
       const field = settings.elements[name];
       if (!field) continue;
@@ -199,7 +231,7 @@
       else if (field.value) changes[field.name] = field.value;
     }
     changes.wifi_ssid = settings.wifi_ssid.value;  // a space may belong to it
-    if (settings.broker_ca.value === loaded.broker_ca) delete changes.broker_ca;
+    for (const name of certificates) if (settings[name].value === loaded[name]) delete changes[name];
     try {
       const answer = await fetch('/settings', { method: 'POST', headers, body: JSON.stringify(changes) });
       if (answer.ok) return left('saved', 'Saved. The TCU restarts, and this page comes back to show the result.');
