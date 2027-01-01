@@ -4,14 +4,22 @@
 #include <expected>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace chlorophyll {
+
+struct WifiNetwork {
+    std::string ssid;
+    std::string password;  // empty: open network
+
+    bool operator==(const WifiNetwork&) const = default;
+};
 
 // What the owner enters once: how to reach the broker. Kept in flash as JSON.
 struct Settings {
     std::string car_id;  // a random name, never the VIN
-    std::string wifi_ssid;
-    std::string wifi_password;  // empty: open network
+    std::vector<WifiNetwork> wifi;  // five at most, the strongest one is used
+    bool open_wifi = false;         // when none of ours works, try the open ones in range
     std::string broker_host;
     std::uint16_t broker_port = 8883;
     std::string broker_user;
