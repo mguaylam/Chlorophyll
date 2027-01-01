@@ -5,7 +5,8 @@ and the datasheets. **On paper only: no board exists yet.** The table in the fir
 [pins.hpp](../firmware/components/board/include/board/pins.hpp); a test compares it with the PCB file at each change.
 
 Sources: ESP32-S3 datasheet v2.2, ESP32-S3 technical reference manual (TRM) v1.8, WROOM-1 datasheet v1.8, Quectel Mini PCIe
-hardware design V1.2, TI SN65HVD230 datasheet SLOS346O (replaced since by the TCAN3414, SLLSFS8A, same behaviour of the mode pin).
+hardware design V1.2, TI SN65HVD230 datasheet SLOS346O (replaced since by the TCAN3414, SLLSFS8A: same level on the mode pin,
+but in standby its output shows nothing before a wake-up pattern).
 
 ## Problems found, while the PCB can still change
 
@@ -18,7 +19,7 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 | 2 | C14, between the gate and the output of the modem switch (Q1, Q2), turned the switch on at power-up: 1.7 to 2.6 V on the "off" modem and a peak of about 1.3 A in simulation | **C39**, 1 µF between the gate and 3.3 V: less than 1 mV in simulation, even with the weakest gate threshold and C39 20 % low. The modem is on after 15 ms, and off about 0.3 s after GPIO10 goes low | Modem supply at power-up |
 | 3 | The pull-ups R35 (RI) and R54 (WAKE#) fed up to 33 µA each into a modem without supply | Both go to **`+3V3_MODEM`** | |
 | 4 | Nothing discharged the modem supply and its 820 µF, so cutting it might not restart the modem | **R55**, 4.7 kΩ to ground: 0.7 mA while the modem is on, below 0.5 V after 7 to 9 s | Cut for 12 s or more |
-| 5 | A CAN bit (10 µs at most) is shorter than the 22 µs that the ESP32 needs to record which pin woke it (TRM, table 10.4-3, note 2) | **`CAN_WAKE_N`** on GPIO8: D12, R56 and C40 hold it low during a frame and a little after. In simulation, at least 80 µs for the shortest frame, and 29 µs at 85 °C with the highest leakage listed for D12. R57, 1 kΩ, keeps C40 from delaying `CAN_RXD`: 10 ns instead of 80. **D12 must be a small Schottky such as the BAT54W**: a power one (B5819W) leaks enough when hot to recharge C40 too early | Wake-up on the first frame, cold and hot |
+| 5 | A CAN bit (10 µs at most) is shorter than the 22 µs that the ESP32 needs to record which pin woke it (TRM, table 10.4-3, note 2) | **`CAN_WAKE_N`** on GPIO8: D12, R56 and C40 hold it low during a frame and a little after. In simulation, at least 80 µs for the shortest frame, and 29 µs at 85 °C with the highest leakage listed for D12. R57, 1 kΩ, keeps C40 from delaying `CAN_RXD`: 10 ns instead of 80. **D12 must be a small Schottky such as the BAT54W**: a power one (B5819W) leaks enough when hot to recharge C40 too early. The TCAN3414 starts showing the bus later in the frame: 39 µs or more calculated, D12's leakage when hot not included | Wake-up on the first frame, cold and hot |
 | 6 | The modem's flow control was not connected. Quectel recommends it. Bytes could be lost at high speed, or while the ESP32 sleeps lightly (plan B) | Modem pin 25 (`RTS`, an **output**) to GPIO16, and GPIO48 to modem pin 23 (`CTS`, an **input**), each through 120 Ω (R59, R60): Quectel hardware design V1.2, pin table and figure 5. With a resistor on both lines, the firmware can exchange them if a card has them the other way round. Off in the modem by default, `AT+IFC` turns it on | Both directions, with `AT+IFC` on |
 | 7 | VN800PS, not fitted: needs 3.25 V to switch on (ST datasheet), while the ESP32 only guarantees 2.64 V. The 12 V output for 2011-2012 cars might not switch on | **Not applied.** A transistor in front if this option is ever used | |
 
@@ -28,12 +29,12 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 
 | GPIO | Pad | Net | Use | At start | Checked |
 |---|---|---|---|---|---|
-| 0 | 27 | `ESP_IO0` | Boot mode, header J4 | left alone | Strapping pin, 10 kΩ to 3.3 V: normal start. Low with GPIO46 low: serial programming |
+| 0 | 27 | `ESP_IO0` | Boot mode, header [J4](cellular-wake.md#updates-and-recovery) | left alone | Strapping pin, 10 kΩ to 3.3 V: normal start. Low with GPIO46 low: serial programming |
 | 1 | 39 | `VBAT_SENSE` | 12 V battery / 11 | off | ADC1 channel 0, usable with Wi-Fi on. 16 V gives 1.45 V: use the 6 dB range, 1.6 V at most. Digital input off, since the voltage sits between 0 and 1 |
 | 2 | 38 | `ACC_N` | ACC, low when on | input | RTC pin. 100 kΩ to 3.3 V |
 | 4 | 4 | `IGN_N` | IGN, low when on | input | Same |
-| 5 | 5 | `CAN_RXD` | From the transceiver | input | Always driven, even in standby |
-| 7 | 7 | `CAN_RS` | Transceiver standby | high | High: listens, **cannot transmit**. R40 keeps it high without firmware |
+| 5 | 5 | `CAN_RXD` | From the transceiver | input | Always driven. In standby: high until a wake-up pattern, then low for each dominant level longer than the filter time (0.5 to 1.8 µs) `[VERIFIED: TI SLLSFS8A, 7.4.3.1]` |
+| 7 | 7 | `CAN_RS` | Transceiver standby | high | High: standby, **cannot transmit**, and only reports wake-ups. To read frames, set it low. R40 keeps it high without firmware |
 | 8 | 12 | `CAN_WAKE_N` | Wake-up on CAN traffic | input | RTC pin. Low during a frame and up to 0.3 ms after. Problem 5 |
 | 9 | 17 | `MODEM_WAKE_N` | Message bell | input | RTC pin. Open collector on the modem, R54 to the modem supply |
 | 10 | 18 | `MODEM_PWR_EN` | Modem supply | low | RTC pin, so it can be held in deep sleep. R11 keeps it off at reset. Problem 2 |
@@ -53,7 +54,7 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 | 47 | 24 | `CAN_TXD_MCU` | To the transceiver | high | Recessive. No pulse at power-up, R58 pulls it up. Problem 1 |
 | 6 | 6 | `EXP_IO6` | Expansion header J9 | off | RTC pin, so a module can wake the chip. **Goes low for about 60 µs at power-up**: not for a signal that starts something. ADC1 |
 | 39 to 42 | 32 to 35 | `EXP_IO39` to `EXP_IO42` | Expansion header J9 | off | Not RTC pins: no wake-up from deep sleep. Any digital use: serial port, I²C, SPI. Also the chip's JTAG pins |
-| 43 / 44 | 37 / 36 | `PROG_TX` / `PROG_RX` | Console and programming, J4 | left alone | UART0 |
+| 43 / 44 | 37 / 36 | `PROG_TX` / `PROG_RX` | Console and programming, J4 | left alone | UART0. Pin 1 of J4 is the board's 3.3 V: [leave it open](cellular-wake.md#updates-and-recovery) |
 
 - **Free**: 3, 45 and 46, all strapping pins.
 - **Do not use**: 35, 36 and 37, taken by the PSRAM of the N16R8. The board leaves them open, as well as 3, 45 and 46, whose
@@ -61,6 +62,7 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 
 ## Rules for the firmware
 
+- **First board**: GPIO17, 48 and 12 stay floating until the modem's TXD is measured at 3.3 V ([first power-up](hardware.md#first-power-up)).
 - **Waking up**: ACC, IGN, CAN_WAKE_N, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
   The modem's TXD (GPIO18) can join the group as a third bell `[TO MEASURE]`.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and

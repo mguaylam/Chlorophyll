@@ -57,7 +57,7 @@ A bell that is lost, repeated or early does no harm: the command is waiting in t
 |---|---|---|
 | Modem | Registered on LTE, connected to the broker. **Awake** (8.7 mA at 3.3 V) or asleep (1.8 mA) `[VERIFIED: Quectel hardware design V1.2]` | Network paging, or DTR low |
 | ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, perhaps TXD, CAN, ACC, IGN, timer |
-| CAN transceiver | Standby, still listening | Any traffic on the bus |
+| CAN transceiver | Standby: shows nothing until it recognises a wake-up pattern, then a low level for each dominant level long enough | Any frame at 500 kbit/s contains the pattern `[VERIFIED: TI SLLSFS8A, 7.4.3.1]` |
 
 **Start with the modem awake.** The bell then depends on nothing unproven: about 5 mA for the whole board at 12 V
 (estimate). Modem sleep is an optimisation, turned on only after the
@@ -176,6 +176,17 @@ About the modem:
 - A complete image is loaded over USB, from a computer. The ESP32 cannot do that on this board.
 - **Limit**: the module's forced download pin (`USB_BOOT`) is not on the mini PCIe connector
   `[VERIFIED: hardware design V1.2, table 5]`. If the modem no longer starts far enough to be seen on USB, replace the card.
+
+**J4**, a six-pin header for a 3.3 V USB to serial adapter:
+
+| J4 | Signal | |
+|---|---|---|
+| 1 | The board's own 3.3 V | **Leave it open while 12 V is present**: the adapter's 3.3 V would fight the board's converter |
+| 2 | GND | |
+| 3 / 4 | Board TX / RX | To the adapter's RX / TX, 3.3 V |
+| 5 / 6 | EN / IO0 | Reset / boot mode |
+
+The simplest rule: power the board from 12 V and never connect pin 1.
 
 **J8**, a five-pin header on the top edge of the board, soldered by hand, reachable with the card in place:
 
