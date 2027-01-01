@@ -64,6 +64,9 @@ Details: [docs/architecture.md](docs/architecture.md)
   points are physical — USB interface map, which CDC port the AV unit drives —
   and the fact that the original unit also acts as the navi's dial-up data
   bearer. Feasibility not yet demonstrated on hardware.
+- **Version 2 (idea)** — Pictures and live video from the car's cameras, on a new
+  board with an ESP32-P4, Wi-Fi 6 and the same modem
+  ([docs/roadmap-v2.md](docs/roadmap-v2.md)).
 
 ## Documentation
 
@@ -87,6 +90,7 @@ firmware dump by full-image decompilation and from public Leaf CAN sources.
 | [pinout.md](docs/pinout.md) | M67 / M68 / M113 connectors |
 | [esp32-pins.md](docs/esp32-pins.md) | ESP32-S3 pins of our board, checked one by one, and **circuit problems to settle before ordering** |
 | [hardware.md](docs/hardware.md) | Proposed BOM, power budget |
+| [roadmap-v2.md](docs/roadmap-v2.md) | Idea for later: pictures and live video, with an ESP32-P4 and Wi-Fi 6 |
 | [stock-tcu-platform.md](docs/stock-tcu-platform.md) | Original TCU: hardware platform, flash layout, software map |
 | [stock-tcu-coding.md](docs/stock-tcu-coding.md) | Original TCU: configuration parameters, factory defaults, provisioning over UDS |
 | [stock-tcu-power-wake.md](docs/stock-tcu-power-wake.md) | Original TCU: power/wake state machine, wake budget, timers |
