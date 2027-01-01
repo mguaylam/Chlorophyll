@@ -11,7 +11,7 @@
 
 *Computer rendering of the draft board (rev A). It has not been built yet.*
 
-**Status: very early / WIP — nothing works yet. Documentation under verification.**
+**Status: designed and simulated, not built yet. Nothing has run in a car.** See the [roadmap](#roadmap).
 
 Replacement TCU (Telematics Control Unit) for the Nissan Leaf AZE0, based on an
 ESP32-S3 + LTE modem. The original TCU (type GNOV1N, Continental) is 2G-only,
@@ -52,21 +52,21 @@ Details: [docs/architecture.md](docs/architecture.md)
 
 ## Roadmap
 
-- **Phase 0** — Simulated car in Python: replays public 2015 captures and speaks the
-  MQTT messages to a local broker. Zero hardware. (The earlier
-  client for the original protocol stays in `tools/carwings`.)
-- **Phase 1** — ESP32-S3 + LTE hardware: remote A/C, charge control,
-  telemetry (SOC, range) over EV-CAN. The bare minimum to get the app
-  features back.
-- **Phase 2 (research)** — Navi screen services through the HTTPS gateway, by emulating the original USB
-  link (AT `+XNAD_*` commands). The command layer is fully recovered from the
-  firmware ([docs/protocol-navi-usb.md](docs/protocol-navi-usb.md)); the open
-  points are physical — USB interface map, which CDC port the AV unit drives —
-  and the fact that the original unit also acts as the navi's dial-up data
-  bearer. Feasibility not yet demonstrated on hardware.
-- **Version 2 (idea)** — Pictures and live video from the car's cameras, on a new
-  board with an ESP32-P4, Wi-Fi 6 and the same modem
-  ([docs/roadmap-v2.md](docs/roadmap-v2.md)).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/roadmap-dark.svg">
+  <img src="docs/images/roadmap-light.svg" alt="Roadmap arrow. Done: original studied, board designed, firmware logic. Now: parts and checks. Next: first board, version 1, radio online, version 2." width="100%">
+</picture>
+
+| | Step | What it means |
+|---|---|---|
+| ✅ | **Original studied** | Firmware analysed, connectors and CAN messages documented, old server protocol rebuilt in Python |
+| ✅ | **Board designed** | Circuit, layout and 3D model, checked on paper and in simulation |
+| ✅ | **Firmware logic** | From `climate_on` to `confirmed`, in a simulated car |
+| 🟢 | **Parts and checks** (now) | Buy and check the modem, try the connectors in the car, last review, then order the board |
+| ⬜ | **First board** | Drivers for CAN, modem, MQTT, Wi-Fi and sleep. Measurements on a desk |
+| ⬜ | **Version 1** (phase 1) | In the car: remote climate, charge control, battery state and range over LTE |
+| ⬜ | **Radio online** (phase 2, research) | The navigation unit's services through the [HTTPS gateway](docs/radio-gateway.md), by emulating the original [USB link](docs/protocol-navi-usb.md). Not yet shown to work on hardware |
+| ⬜ | **Version 2** (idea) | Pictures and live video, on a new board: [roadmap-v2.md](docs/roadmap-v2.md) |
 
 ## Documentation
 
