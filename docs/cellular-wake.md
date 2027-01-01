@@ -172,6 +172,8 @@ About the ESP32, in the [firmware](../firmware/README.md#signing):
   from then on. Forgotten: it is written on the serial port (J4) each time this Wi-Fi opens.
 - Do the first setup at home rather than in a public place: until it is saved, anyone in range can join, and could read the passwords
   typed in the page. The update itself is safe: it must be signed.
+- **Updates from GitHub**: at the press of a button, never alone, the TCU looks for the latest [release](../firmware/README.md#releases) through its Wi-Fi
+  network, over HTTPS. The phone needs no internet. A file from the phone works too.
 - The page takes the settings and the signed firmware. It never shows a saved password. A password is forgotten when its network or broker changes.
 - No command starts during an update: they wait for the restart.
 - **A new firmware is on trial.** It is kept once it runs for 30 s and reached the broker, or was reached by the page. After 10 min without that, or

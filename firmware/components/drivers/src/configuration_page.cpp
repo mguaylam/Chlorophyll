@@ -81,6 +81,7 @@ esp_err_t ConfigurationPage::start() {
     if (server_) return ESP_OK;
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 12 * 1024;  // JSON, and the signature of an update
+    config.max_uri_handlers = 12;
     config.lru_purge_enable = true;
     config.recv_wait_timeout = 2;
     config.send_wait_timeout = 2;
@@ -96,6 +97,8 @@ esp_err_t ConfigurationPage::start() {
         {"/settings", HTTP_GET, checked<&Page::send_settings>, this},
         {"/settings", HTTP_POST, checked<&Page::receive_settings>, this},
         {"/firmware", HTTP_POST, checked<&Page::receive_firmware>, this},
+        {"/release/look", HTTP_POST, checked<&Page::look_for_release>, this},
+        {"/release/install", HTTP_POST, checked<&Page::install_release>, this},
     };
     for (const httpd_uri_t& uri : uris) ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &uri));
     return ESP_OK;
@@ -126,7 +129,7 @@ esp_err_t ConfigurationPage::checked(httpd_req_t* request) {
     if (!asked_by_number(header(request, "Host"))) return refuse(request, "403 Forbidden", "wrong_host");
     if (request->method != HTTP_GET) {
         if (header(request, "X-Chlorophyll").empty()) return refuse(request, "403 Forbidden", "wrong_page");
-        if (page.restart_asked_) return refuse(request, "409 Conflict", "restarting");
+        if (page.restart_asked()) return refuse(request, "409 Conflict", "restarting");
     }
     page.reached_ = true;
     return (page.*handler)(request);
@@ -142,13 +145,16 @@ esp_err_t ConfigurationPage::send_page(httpd_req_t* request) {
 
 // Asked every few seconds by an open page: does not count as used, or a forgotten phone would keep the TCU awake.
 esp_err_t ConfigurationPage::send_status(httpd_req_t* request) {
-    return send_json(request, to_json(status()));
+    PageStatus now = status();
+    now.release = release_.status();
+    return send_json(request, to_json(now));
 }
 
 esp_err_t ConfigurationPage::send_settings(httpd_req_t* request) { return send_json(request, public_json(settings_)); }
 
 esp_err_t ConfigurationPage::receive_settings(httpd_req_t* request) {
     used_ = true;
+    if (release_.working()) return refuse(request, "409 Conflict", "updating");  // or the restart would interrupt it
     if (request->content_len > kLongestSettings) return refuse(request, "413 Content Too Large", "too_long");
     std::string json;
     json.reserve(request->content_len);
@@ -169,11 +175,28 @@ esp_err_t ConfigurationPage::receive_settings(httpd_req_t* request) {
     return sent;
 }
 
+std::string_view ConfigurationPage::update_refusal() {
+    const PageStatus now = status();
+    if (now.on_trial) return "on_trial";
+    return release_.working() ? "updating" : now.update_refusal;
+}
+
+esp_err_t ConfigurationPage::look_for_release(httpd_req_t* request) {
+    used_ = true;
+    if (!release_.look()) return refuse(request, "409 Conflict", "updating");
+    return send_json(request, "{}");
+}
+
+esp_err_t ConfigurationPage::install_release(httpd_req_t* request) {
+    used_ = true;
+    if (const auto refusal = update_refusal(); !refusal.empty()) return refuse(request, "409 Conflict", refusal);
+    if (!release_.install()) return refuse(request, "409 Conflict", "no_release");
+    return send_json(request, "{}");
+}
+
 esp_err_t ConfigurationPage::receive_firmware(httpd_req_t* request) {
     used_ = true;
-    const PageStatus now = status();
-    if (now.on_trial) return refuse(request, "409 Conflict", "on_trial");
-    if (!now.update_refusal.empty()) return refuse(request, "409 Conflict", now.update_refusal);
+    if (const auto refusal = update_refusal(); !refusal.empty()) return refuse(request, "409 Conflict", refusal);
     const Busy updating(updating_);
 
     firmware_update::Writer writer;

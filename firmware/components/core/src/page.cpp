@@ -16,6 +16,10 @@ std::string to_json(const PageStatus& status) {
     json["ignition"] = status.ignition;
     if (status.battery_mv) json["battery_mv"] = *status.battery_mv;
     json["update_refusal"] = status.update_refusal;
+    json["release"]["step"] = name_of(status.release.step);
+    json["release"]["tag"] = status.release.tag;
+    json["release"]["percent"] = status.release.percent;
+    json["release"]["error"] = status.release.error;
     std::string text;
     serializeJson(json, text);
     return text;

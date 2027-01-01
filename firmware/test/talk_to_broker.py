@@ -53,6 +53,10 @@ def make_certificates(folder: Path) -> None:
             "-extfile", "san", "-out", "broker.pem")  # fmt: skip
 
 
+class EmulatorCrashed(Exception):
+    """QEMU itself stopped, as it sometimes does when the firmware writes to its flash. The firmware is not the cause."""
+
+
 class World:
     """A broker, and a TCU that starts."""
 
@@ -118,6 +122,10 @@ def world(folder: Path, **options):
     made = World(folder, **options)
     try:
         yield made
+    except Exception as error:
+        if "qemu-system-xtensa: Bad ram pointer" in made.tcu.read_text(errors="replace"):
+            raise EmulatorCrashed from error
+        raise
     finally:
         made.stop()
 
@@ -170,7 +178,7 @@ def a_broker_with_another_certificate(folder: Path) -> None:
         assert "mqtt: connected" not in w.tcu.read_text(errors="replace")
 
 
-def passes(scenario) -> bool:
+def passes(scenario, attempts: int = 3) -> bool:
     with tempfile.TemporaryDirectory(prefix="chlorophyll-") as name:
         make_certificates(Path(name))
         os.chmod(name, 0o755)
@@ -178,9 +186,14 @@ def passes(scenario) -> bool:
             scenario(Path(name))
             print(f"{scenario.__name__}: ok", flush=True)
             return True
+        except EmulatorCrashed:
+            print(f"{scenario.__name__}: the emulator itself crashed", flush=True)
+            if attempts == 1:
+                return False
         except Exception:  # one scenario must not hide the others
             print(f"{scenario.__name__}: FAILED\n{traceback.format_exc()}", flush=True)
             return False
+    return passes(scenario, attempts - 1)
 
 
 def run(*scenarios) -> None:

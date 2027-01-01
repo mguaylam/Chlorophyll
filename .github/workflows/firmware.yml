@@ -1,6 +1,7 @@
 name: Firmware
 
 on:
+  workflow_call:
   push:
     branches: [main]
   pull_request:

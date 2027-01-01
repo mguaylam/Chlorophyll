@@ -49,6 +49,11 @@ class Page:
         raise AssertionError(f"not seen: {expected}, last: {status}")
 
 
+def first_settings(folder: Path) -> dict:
+    return {"car_id": CAR, "access_password": ACCESS, "wifi": [{"ssid": "none", "password": SECRET}], "broker_host": ADDRESS,
+            "time_server": ADDRESS, "broker_ca": (folder / "ca.pem").read_text()}  # fmt: skip
+
+
 def a_new_tcu_gets_its_settings(folder: Path) -> None:
     with world(folder, flash="empty") as w:
         page = Page(w)
@@ -57,8 +62,7 @@ def a_new_tcu_gets_its_settings(folder: Path) -> None:
         code, text = page.ask("GET", "/")
         assert code == 200 and "<h1>Chlorophyll</h1>" in text and text.rstrip().endswith("</html>"), (code, text[-200:])
 
-        settings = {"car_id": CAR, "access_password": ACCESS, "wifi": [{"ssid": "none", "password": SECRET}], "broker_host": ADDRESS,
-                    "time_server": ADDRESS, "broker_ca": (folder / "ca.pem").read_text()}  # fmt: skip
+        settings = first_settings(folder)
         good = json.dumps(settings)
         w.wait_for(w.tcu, "access point open, without password", 1)
         without = json.dumps({name: value for name, value in settings.items() if name != "access_password"})
@@ -117,5 +121,47 @@ def a_firmware_update(folder: Path) -> None:
         assert first_slot not in w.wait_for(w.tcu, "main: free memory", 30)
 
 
+def an_update_from_github(folder: Path) -> None:
+    release = folder / "release"
+    release.mkdir()
+    subprocess.run(["openssl", "genrsa", "-out", folder / "stranger-signing.pem", "3072"], check=True, capture_output=True)
+    with world(folder, flash="empty") as w:
+        page = Page(w)
+        page.wait(40, configured=False)
+        assert page.ask("POST", "/settings", json.dumps(first_settings(folder)))[0] == 200
+        page.wait(40, configured=True, connected=True)
+
+        def after(request: str, *steps: str, seconds: float = 30) -> dict:
+            assert page.ask("POST", f"/release/{request}")[0] == 200
+            end = time.monotonic() + seconds
+            while (now := json.loads(page.ask("GET", "/status")[1])["release"])["step"] not in steps:
+                assert time.monotonic() < end, now
+                time.sleep(0.2)
+            return now
+
+        assert page.error("POST", "/release/install") == "no_release"  # nothing looked for yet
+        assert after("look", "failed")["error"] == "no_release"
+        (release / "tag").write_text("v0.0.1")
+        assert after("look", "found")["tag"] == "v0.0.1"  # this build has no version: older than any release
+        assert after("install", "failed")["error"] == "no_release"  # a release without its file
+
+        good, asset = (BUILD / "chlorophyll.bin").read_bytes(), release / "chlorophyll-signed.bin"
+        refused = {"wrong_signature": (folder / "stranger.bin").read_bytes(), "not_a_firmware": b"\0" * 100000, "interrupted": good}
+        for error, content in refused.items():
+            asset.write_bytes(content)
+            if error == "interrupted":
+                (release / "cut").touch()
+            after("look", "found")
+            assert (now := after("install", "failed", seconds=90))["error"] == error, now
+        (release / "cut").unlink()
+
+        after("look", "found")
+        assert page.ask("POST", "/release/install")[0] == 200
+        assert page.error("POST", "/settings", "{}") in ("updating", "restarting")
+        w.wait_for(w.tcu, "release: installed", 90)
+        w.wait_for(w.tcu, "partition at offset 0x420000", 20)
+        page.wait(60, on_trial=False, connected=True)
+
+
 if __name__ == "__main__":
-    run(a_new_tcu_gets_its_settings, a_firmware_update)
+    run(a_new_tcu_gets_its_settings, a_firmware_update, an_update_from_github)

@@ -1,0 +1,81 @@
+# Publishes a signed firmware, which the configuration page of each TCU can then install. To start it:
+#   git tag v1.2.3 && git push origin v1.2.3
+# The key is the secret SIGNING_KEY of the environment "release", only given once the owner approves the run.
+# How to set it up: firmware/README.md
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/firmware.yml
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: espressif/idf:v6.1.1@sha256:e5b767c64fdfdf427aa14cc7aaa15d24caf2f22c78241c5a3ed18150cfa7f05c
+    defaults:
+      run:
+        shell: bash
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # git must know the tags: the version comes from them
+      - name: Only what was merged
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          [ "$(git describe --always --tags --dirty)" = "$GITHUB_REF_NAME" ]
+      - name: Build
+        run: . "$IDF_PATH/export.sh" && idf.py build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          if-no-files-found: error
+          path: |
+            firmware/build/chlorophyll.bin
+            firmware/build/bootloader/bootloader.bin
+            firmware/build/partition_table/partition-table.bin
+            firmware/build/ota_data_initial.bin
+
+  # The only job that sees the key. It runs nothing from the repository.
+  sign:
+    needs: [checks, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    env:
+      IDF: espressif/idf:v6.1.1@sha256:e5b767c64fdfdf427aa14cc7aaa15d24caf2f22c78241c5a3ed18150cfa7f05c
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+          path: files
+      - run: docker pull --quiet "$IDF"
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          [ -n "$SIGNING_KEY" ] || { echo "the secret SIGNING_KEY is missing"; exit 1; }
+          docker run --rm --network none -e SIGNING_KEY -v "$PWD/files:/files" -w /files "$IDF" bash -c '
+            set -eu
+            umask 077; printf "%s\n" "$SIGNING_KEY" >/dev/shm/key.pem; umask 022
+            espsecure sign-data --version 2 --keyfile /dev/shm/key.pem --output chlorophyll-signed.bin chlorophyll.bin
+            esptool --chip esp32s3 merge-bin --output chlorophyll-first-load.bin 0x0 bootloader/bootloader.bin \
+              0x8000 partition_table/partition-table.bin 0x19000 ota_data_initial.bin 0x20000 chlorophyll-signed.bin'
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files
+          sha256sum chlorophyll-signed.bin chlorophyll-first-load.bin >SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            chlorophyll-signed.bin chlorophyll-first-load.bin SHA256SUMS
