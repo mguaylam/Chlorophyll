@@ -4,7 +4,8 @@ Original ESP32-S3 firmware for the Chlorophyll TCU, in C++ with [ESP-IDF](https:
 Only original code, licensed under GPLv3 like the rest of the repository: never any Nissan or Continental firmware.
 
 **Status: step 4 started.** The whole chain, from `climate_on` to `confirmed`, works **in a simulated world only**. The drivers of the board are
-written, and start in an emulator. There is no network yet, so no command can arrive. **Nothing has run on a real board.**
+written, and start in an emulator. There, the firmware also talks to a real MQTT broker over TLS. There is no configuration page yet, so a
+real TCU has no settings and stays offline. **Nothing has run on a real board.**
 
 | Step | Content | State |
 |---|---|---|
@@ -12,8 +13,9 @@ written, and start in an emulator. There is no network yet, so no command can ar
 | 2 | Logic without hardware: commands, expiry, states, safety rules | Done |
 | 3 | Simulated car and modem, whole chain from `climate_on` to `confirmed` | Done |
 | 4a | Drivers of the board: CAN, 12 V voltage, ACC and IGN, flash, deep sleep | Written, not tried on hardware |
-| 4b | Wi-Fi, MQTT, clock, configuration page, updates | |
-| 4c | Modem: connection and doorbell | |
+| 4b | Wi-Fi, MQTT, clock | MQTT and clock tried in the emulator, Wi-Fi only compiled |
+| 4c | Configuration page, updates | |
+| 4d | Modem: connection and doorbell | |
 | 5 | Measurements on the board, then on the car | |
 
 ## Build and test
@@ -31,7 +33,13 @@ ctest --test-dir firmware/build/host --output-on-failure
 
 GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`). That one
 needs a build without the ADC, which the emulator does not have.
-`firmware/test/run_all.sh` runs the same checks on this computer, in the container.
+`firmware/test/run_all.sh` runs the same checks on this computer, in the container, and one more: `test/talk_to_broker.py`, where the
+firmware in the emulator talks to Mosquitto. It needs `openssl` and Python on the computer. It checks that:
+
+- a command is in flash before the broker is told so, and otherwise comes back after a reconnection;
+- a message that is not a command, or is far too long, is refused;
+- the TCU says `sleeping`, then leaves cleanly;
+- a broker with the wrong certificate gets nothing.
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
 
@@ -42,7 +50,7 @@ firmware/
 ├── main/                 # entry point, connects the parts together
 ├── components/
 │   ├── board/            # pins and their safe state
-│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep: thin, the decisions are in core
+│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, Wi-Fi, MQTT: thin, the decisions are in core
 │   └── core/             # every decision, without any ESP-IDF header
 │       ├── command       # messages of the cmd topic
 │       ├── queue         # commands waiting, kept across restarts
@@ -54,7 +62,8 @@ firmware/
 │       ├── parking       # what stays on during deep sleep, and the next check-in
 │       ├── wake          # what ends deep sleep, contacts that bounce
 │       ├── kept          # memory that survives a crash, believed only if it is whole
-│       ├── tx_line       # frames on their way to the bus, one at a time
+│       ├── settings      # broker, Wi-Fi, certificate: what the owner enters
+│       ├── departure     # says "sleeping", leaves the broker, then sleeps
 │       ├── tx_line       # frames on their way to the bus, one at a time
 │       ├── tcu           # ties the parts together, one command at a time
 │       └── service       # when to update, when the configuration is open
@@ -62,7 +71,8 @@ firmware/
 │   ├── host/             # tests on the computer, simulation.hpp: car, modem, Wi-Fi and broker
 │   ├── build_for_emulator.sh
 │   ├── boot_in_qemu.py   # start in the emulator
-│   └── run_all.sh        # everything GitHub Actions checks, on this computer
+│   ├── talk_to_broker.py # the emulator and a real broker, with emulator_with_network.py
+│   └── run_all.sh        # everything GitHub Actions checks and more, on this computer
 ├── partitions.csv        # two slots of 4 MB, to return to the previous version after a bad update
 ├── sdkconfig.defaults    # every setting that differs from ESP-IDF's, with the reason
 └── idf.sh                # idf.py in the container
@@ -85,10 +95,7 @@ The tests check, among others:
 
 The simulated car does what the docs say. What they mark as unknown, such as the frame that wakes a 2015 car, stays to be tested on the car.
 
-Not written yet, they come with the drivers:
-
-- the `alert` topic, except the two alerts about the 12 V battery;
-- the `link` topic. Two points to settle: `next_check_in` is only known in `plan_sleep()`, too late to publish it, and a stopped TCU has none.
+Not written yet: the `alert` topic, except the two alerts about the 12 V battery.
 
 ## Rules
 
