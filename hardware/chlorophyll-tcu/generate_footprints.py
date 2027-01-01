@@ -20,7 +20,8 @@ def write(name, descr, body, ref_y, val_y):
 
 
 def smd(n, x, y, w, h):
-    return f' (pad "{n}" smd rect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask"))'
+    """Only used by M67 and M68, soldered by hand: no solder paste."""
+    return f' (pad "{n}" smd rect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "F.Cu" "F.Mask"))'
 
 
 def tht(n, x, y, w, h, drill):
