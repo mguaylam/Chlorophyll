@@ -21,6 +21,17 @@ struct Settings {
     bool answer_car = true;  // the periodic frame of the factory box: without it, the car stores fault codes
     bool contacts_swapped = false;  // ACC and IGN, on a car wired the other way round
 
+    // Navigation unit. Off at first: how a real one behaves is not known yet.
+    bool navigation = false;
+    std::string vin;     // only for the unit, which asks for it
+    std::string dcm_id;  // of the factory TCU, as registered with OpenCARWINGS
+    std::string carwings_host;  // the OpenCARWINGS of the owner, always over HTTPS. Empty: no CARWINGS
+    std::uint16_t carwings_port = 443;
+    std::string carwings_key;
+    std::string carwings_ca;  // PEM. Empty: the usual public authorities
+    bool other_sites = false;
+    int megabytes_per_day = 20;
+
     bool operator==(const Settings&) const = default;
 };
 

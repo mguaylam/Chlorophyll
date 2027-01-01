@@ -112,3 +112,22 @@ TEST_CASE("a password is never sent to another network or broker") {
         CHECK(changed(json).wifi_password == good().wifi_password);
     }
 }
+
+TEST_CASE("settings of the navigation unit") {
+    const std::string broker = R"("car_id":"a","wifi_ssid":"b","broker_host":"c","broker_ca":)"
+                               R"("-----BEGIN CERTIFICATE-----x-----END CERTIFICATE-----")";
+    const auto with = [&](const std::string& more) { return parse_settings("{" + broker + more + "}"); };
+    CHECK_FALSE(with("")->navigation);
+    const auto settings = with(R"(,"navigation":true,"vin":"SJNFAAZE0U0000000","carwings_host":"d","carwings_key":"k")");
+    REQUIRE(settings);
+    CHECK(parse_settings(to_json(*settings)) == settings);
+    CHECK_FALSE(public_json(*settings).contains(R"("k")"));
+    CHECK(public_json(*settings).contains(R"("carwings_key_set":true)"));
+    CHECK(change_settings(*settings, R"({"other_sites":true})")->carwings_key == "k");
+    CHECK(change_settings(*settings, R"({"carwings_host":"e"})")->carwings_key.empty());
+
+    CHECK(with(R"(,"vin":"too short")").error() == "vin");
+    CHECK(with(R"(,"dcm_id":"1234567890\r\n")").error() == "dcm_id");
+    CHECK(with(R"(,"carwings_key":"a\r\nb")").error() == "carwings_key");
+    CHECK(with(R"(,"megabytes_per_day":0)").error() == "megabytes_per_day");
+}
