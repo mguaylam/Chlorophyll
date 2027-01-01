@@ -25,3 +25,6 @@ CONFIG_COMPILER_STACK_CHECK_MODE_NORM=y
 # A stuck task restarts the TCU, and leaves a trace of what happened
 CONFIG_ESP_TASK_WDT_PANIC=y
 CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+
+# app_main runs the whole TCU, and builds its JSON messages
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

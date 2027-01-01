@@ -1,0 +1,10 @@
+menu "Chlorophyll"
+
+    config CHLOROPHYLL_EMULATOR
+        bool "Build for Espressif's emulator, without the ADC"
+        default n
+        help
+            The emulator has no ADC: the chip would wait for its calibration for ever, before app_main().
+            Only for test/boot_in_qemu.py. The 12 V voltage is then unreadable, and commands are refused.
+
+endmenu

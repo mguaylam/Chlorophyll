@@ -23,15 +23,23 @@ firmware() {
     in_container 'git config --global --add safe.directory /chlorophyll
         set -o pipefail
         idf.py build 2>&1 | tee /tmp/build.log || exit 1
-        ! grep "unknown kconfig symbol" /tmp/build.log && idf.py size && python test/boot_in_qemu.py'
+        ! grep "unknown kconfig symbol" /tmp/build.log && idf.py size'
+}
+
+emulator() {
+    in_container 'git config --global --add safe.directory /chlorophyll
+        test/build_for_emulator.sh && python test/boot_in_qemu.py'
 }
 
 LOGS=$(mktemp -d)
 host_tests >"$LOGS/host-tests" 2>&1 & HOST=$!
 firmware >"$LOGS/firmware" 2>&1 & FIRMWARE=$!
+wait $FIRMWARE && BUILT=0 || BUILT=$?  # not at the same time: both fetch the components
+emulator >"$LOGS/emulator" 2>&1 & EMULATOR=$!
 
 failed=0
 wait $HOST && echo "host tests: passed" || { failed=1; tail -40 "$LOGS/host-tests"; echo "host tests: FAILED"; }
-wait $FIRMWARE && echo "firmware: built and started" || { failed=1; tail -40 "$LOGS/firmware"; echo "firmware: FAILED"; }
+[[ $BUILT == 0 ]] && echo "firmware: built" || { failed=1; tail -40 "$LOGS/firmware"; echo "firmware: FAILED"; }
+wait $EMULATOR && echo "emulator: started" || { failed=1; tail -40 "$LOGS/emulator"; echo "emulator: FAILED"; }
 echo "logs: $LOGS"
 exit $failed
