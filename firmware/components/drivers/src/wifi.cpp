@@ -4,6 +4,7 @@
 #include "drivers/network.hpp"
 
 #include "clock_sync.hpp"
+#include "core/wifi_choice.hpp"
 
 #include "esp_check.h"
 #include "esp_event.h"
@@ -16,30 +17,41 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <span>
+#include <vector>
 
 namespace chlorophyll::network {
 namespace {
 
 constexpr char kTag[] = "wifi";
-constexpr Uptime kRetry = 5s;
+constexpr Uptime kRetry = 5s;            // between two scans, of some 2 s each
 constexpr Uptime kRetryWithPhone = 30s;  // looking for the network takes the radio away from the phone
+
+constexpr Uptime kLongestScan = 15s;
+constexpr std::uint16_t kMostSeen = 24;
 
 esp_netif_t* access_point = nullptr;
 std::atomic<bool> has_address = false;
-std::atomic<bool> to_connect = false;  // no attempt under way
+std::atomic<bool> lost = false;     // the connection, or the attempt
+std::atomic<bool> scanned = false;
 std::atomic<int> phones = 0;           // on our access point
-std::optional<Uptime> tried_at;
+
+// Of the main task.
+enum class Step { kIdle, kScanning, kOnNetwork };
+Step step = Step::kIdle;
+std::optional<WifiChooser> chooser;
+std::optional<Uptime> scanned_at;
 bool joined = false;
 bool open = false;
 bool radio_on = false;
 
 void on_wifi(void*, esp_event_base_t, std::int32_t event, void* data) {
     switch (event) {
-        case WIFI_EVENT_STA_START: to_connect = true; break;
+        case WIFI_EVENT_SCAN_DONE: scanned = true; break;
         case WIFI_EVENT_STA_DISCONNECTED:
             ESP_LOGW(kTag, "not connected, reason %d", static_cast<wifi_event_sta_disconnected_t*>(data)->reason);
             has_address = false;
-            to_connect = true;
+            lost = true;
             break;
         case WIFI_EVENT_AP_START: phones = 0; break;
         case WIFI_EVENT_AP_STACONNECTED: ++phones; break;
@@ -64,6 +76,29 @@ esp_err_t turn_on() {
     const esp_err_t result = esp_wifi_start();
     radio_on = result == ESP_OK;
     return result;
+}
+
+std::vector<SeenNetwork> seen_networks() {
+    std::uint16_t count = kMostSeen;
+    std::vector<wifi_ap_record_t> records(count);
+    if (esp_wifi_scan_get_ap_records(&count, records.data()) != ESP_OK) count = 0;  // the strongest ones
+    std::vector<SeenNetwork> seen;
+    for (const wifi_ap_record_t& record : std::span(records).first(count)) {
+        seen.push_back({reinterpret_cast<const char*>(record.ssid), record.rssi, record.authmode == WIFI_AUTH_OPEN});
+    }
+    return seen;
+}
+
+esp_err_t connect(const WifiNetwork& network) {
+    wifi_config_t config = {};
+    // Both may fill their field completely, without a zero at the end.
+    std::ranges::copy(network.ssid, config.sta.ssid);
+    std::ranges::copy(network.password, config.sta.password);
+    config.sta.threshold.authmode = network.password.empty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
+    config.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
+    config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;  // the strongest access point, not the first one
+    ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_STA, &config), kTag, "config");
+    return esp_wifi_connect();
 }
 
 // The IPv4 address of one end of a connection, 0 if it has none. The server listens in IPv6, which shows IPv4
@@ -94,16 +129,9 @@ esp_err_t start() {
 }
 
 esp_err_t join(const Settings& settings) {
-    wifi_config_t config = {};
-    // Both may fill their field completely, without a zero at the end.
-    std::ranges::copy(settings.wifi_ssid, config.sta.ssid);
-    std::ranges::copy(settings.wifi_password, config.sta.password);
-    config.sta.threshold.authmode = settings.wifi_password.empty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
-    config.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
-    config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;  // the strongest access point, not the first one
+    chooser.emplace(settings.wifi, settings.open_wifi);
     joined = true;
     ESP_RETURN_ON_ERROR(apply_mode(), kTag, "mode");
-    ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_STA, &config), kTag, "config");
     ESP_RETURN_ON_ERROR(start_clock_sync(settings), kTag, "clock");
     return turn_on();
 }
@@ -119,7 +147,7 @@ esp_err_t open_access_point(const std::string& password) {
     config.ap.authmode = WIFI_AUTH_WPA2_PSK;  // any phone knows it
     config.ap.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP;
     config.ap.pmf_cfg.capable = true;
-    config.ap.channel = 1;  // or the one of the known network, once connected to it
+    config.ap.channel = 1;  // or the one of the other network, once connected to it
     config.ap.max_connection = 2;
     config.ap.beacon_interval = 100;
 
@@ -150,11 +178,41 @@ bool from_access_point(int socket) {
            (ipv4_of(socket, lwip_getpeername) & own.netmask.addr) == (own.ip.addr & own.netmask.addr);
 }
 
-void poll(Uptime now) {
-    if (!joined || !to_connect || (tried_at && now - *tried_at < (phones > 0 ? kRetryWithPhone : kRetry))) return;
-    tried_at = now;
-    to_connect = false;
-    if (esp_wifi_connect() != ESP_OK) to_connect = true;
+void poll(Uptime now, bool broker_answers) {
+    if (!joined) return;
+    switch (step) {
+        case Step::kIdle: {
+            if (scanned_at && now - *scanned_at < (phones > 0 ? kRetryWithPhone : kRetry)) return;
+            scanned_at = now;
+            scanned = false;
+            wifi_scan_config_t every_network = {};
+            every_network.show_hidden = true;
+            if (esp_wifi_scan_start(&every_network, false) == ESP_OK) step = Step::kScanning;
+            return;
+        }
+        case Step::kScanning: {
+            if (!scanned) {
+                if (now - *scanned_at > kLongestScan) step = Step::kIdle;
+                return;
+            }
+            const auto network = chooser->choose(seen_networks(), now);
+            lost = false;
+            step = network && connect(*network) == ESP_OK ? Step::kOnNetwork : Step::kIdle;
+            return;
+        }
+        case Step::kOnNetwork:
+            if (lost) {
+                chooser->on_lost(now);
+            } else if (chooser->give_up(now, has_address, broker_answers)) {
+                ESP_LOGW(kTag, "the broker does not answer here");
+                esp_wifi_disconnect();
+                has_address = false;
+            } else {
+                return;
+            }
+            step = Step::kIdle;
+            return;
+    }
 }
 
 bool up() { return has_address; }

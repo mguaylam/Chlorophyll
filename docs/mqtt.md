@@ -48,9 +48,15 @@ to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget
 
 ### Without cellular: Wi-Fi
 
-The ESP32's own client can also go through a known Wi-Fi network, at home for example. Same broker, same topics: the sender sees no difference.
+The ESP32's own client can also go through Wi-Fi: up to five known networks, at home for example. Same broker, same topics: the sender sees no difference.
 
 - **Cellular first.** Wi-Fi is turned on after 45 s without cellular, and left once cellular has been steady for 2 min. A connection that comes and goes counts as not working.
+- **Which network**: the strongest one of ours. If the owner accepts it (off by default), then the open ones in range, one after the other. A
+  network only counts if the broker answers through it, within 20 s (30 s for ours): this leaves out the pages that ask for a password or a
+  click. It is then put aside for 5 min. The choice only lasts until the TCU sleeps: a parked car looks again at each check-in, for 90 s at most
+  if nothing answers.
+- **On an open network**, its owner sees the addresses of the servers and how much is sent, not what: every connection is encrypted and checks
+  the certificate. Some networks forbid automatic use: it is for the owner to judge.
 - **The doorbell is in the modem.** With Wi-Fi only, a parked car answers at its check-ins, about every 30 min, not at once.
 - **Updates and configuration use Wi-Fi only**, never cellular. There is no button on the board, so the configuration opens by itself, for 10 min:
   - **not configured yet**: at the first start, and each time the car is on;

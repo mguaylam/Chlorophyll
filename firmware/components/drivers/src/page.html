@@ -29,6 +29,10 @@
   :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   button { width: 100%; margin-top: 1rem; padding: .75rem; font: inherit; font-weight: 600; color: var(--on-green);
     background: var(--green); border: 0; border-radius: .5rem; }
+  button.second { color: var(--green); background: none; border: 1px solid var(--green); }
+  fieldset { min-width: 0; margin: .9rem 0 0; padding: 0; border: 0; }
+  legend { padding: 0; font-weight: 600; }
+  .network { margin-top: .75rem; padding: 0 .75rem .75rem; border: 1px solid var(--line); border-radius: .5rem; }
   button:disabled { opacity: .5; }
   summary { margin-top: 1rem; cursor: pointer; }
   progress { width: 100%; margin-top: 1rem; accent-color: var(--green); }
@@ -57,11 +61,24 @@
     <label>Name of the car
       <small>In the MQTT topics. Letters, digits, - and _. Never the VIN.</small>
       <input name="car_id" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-    <label>Wi-Fi network
-      <input name="wifi_ssid" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-    <label>Wi-Fi password
-      <small data-password="wifi_password"></small>
-      <input name="wifi_password" type="password" maxlength="63" autocomplete="off"></label>
+    <fieldset>
+      <legend>Wi-Fi networks</legend>
+      <small>Five at most. The strongest one is used.</small>
+      <div id="networks"></div>
+      <button type="button" class="second" id="add">Add a network</button>
+      <label class="check"><input name="open_wifi" type="checkbox"> If none works, try the open networks in range</label>
+      <small>Your data stays encrypted, but the owner of such a network sees that a Chlorophyll is there and which servers it contacts.</small>
+    </fieldset>
+    <template id="one-network">
+      <div class="network">
+        <label>Name
+          <input data-part="ssid" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+        <label>Password
+          <small></small>
+          <input data-part="password" type="password" maxlength="63" autocomplete="off"></label>
+        <button type="button" class="second">Remove</button>
+      </div>
+    </template>
     <label>Broker address
       <small>As it is written in its certificate.</small>
       <input name="broker_host" maxlength="253" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
@@ -142,8 +159,7 @@
   };
   const fields = {
     car_id: 'The name of the car may only have letters, digits, - and _.',
-    wifi_ssid: 'The Wi-Fi network is missing or too long.',
-    wifi_password: 'The Wi-Fi password needs 8 to 63 characters.',
+    wifi: 'Give at least one Wi-Fi network, each one once, with a password of 8 to 63 characters or none, or accept the open ones.',
     broker_host: 'The broker address is missing or wrong: a name or an address, without mqtt:// or port.',
     broker_port: 'The broker port must be between 1 and 65535.',
     broker_ca: 'Paste the whole certificate, with its BEGIN and END lines.',
@@ -166,9 +182,24 @@
     else element.textContent = loaded[name + '_set'] ? 'Saved. Leave empty to keep it.' : 'Empty: none.';
   }
 
+  const networks = $('networks');
+  const part = (row, name) => row.querySelector(`[data-part=${name}]`);
+  const savedNetwork = (row) => loaded.wifi?.find((network) => network.ssid === part(row, 'ssid').value);
+
+  function addNetwork(ssid) {
+    const row = $('one-network').content.firstElementChild.cloneNode(true);
+    part(row, 'ssid').value = ssid;
+    row.querySelector('button').addEventListener('click', () => { row.remove(); hints(); });
+    networks.append(row);
+  }
+
   function hints() {
     const differs = (name) => settings[name].value !== String(loaded[name] ?? '');
-    hint('wifi_password', loaded.wifi_password_set && differs('wifi_ssid'));
+    for (const row of networks.children) {
+      const saved = savedNetwork(row);
+      row.querySelector('small').textContent = saved?.password_set ? 'Saved. Leave empty to keep it.' : 'Empty: open network.';
+    }
+    $('add').hidden = networks.children.length >= 5;
     hint('broker_password', loaded.broker_password_set &&
       ['broker_host', 'broker_port', 'broker_user', 'broker_ca'].some(differs));
     hint('carwings_key', loaded.carwings_key_set && ['carwings_host', 'carwings_port', 'carwings_ca'].some(differs));
@@ -189,6 +220,8 @@
       const letters = 'abcdefghjkmnpqrstuvwxyz23456789+'.slice(0, 31);
       settings.car_id.value = 'car-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => letters[n % 31]).join('');
     }
+    networks.replaceChildren();
+    for (const { ssid } of loaded.wifi ?? [{ ssid: '' }]) addNetwork(ssid);
     hints();
   }
 
@@ -219,6 +252,7 @@
   }
 
   settings.addEventListener('input', hints);
+  $('add').addEventListener('click', () => { addNetwork(''); hints(); part(networks.lastElementChild, 'ssid').focus(); });
   settings.addEventListener('submit', async (event) => {
     event.preventDefault();
     const changes = {};
@@ -230,13 +264,19 @@
       else if (field.type !== 'password') changes[field.name] = field.value.trim();
       else if (field.value) changes[field.name] = field.value;
     }
-    changes.wifi_ssid = settings.wifi_ssid.value;  // a space may belong to it
+    changes.wifi = [];
+    for (const row of networks.children) {
+      const network = { ssid: part(row, 'ssid').value };  // a space may belong to it
+      const password = part(row, 'password').value;
+      if (password) network.password = password;
+      if (network.ssid || password) changes.wifi.push(network);
+    }
     for (const name of certificates) if (settings[name].value === loaded[name]) delete changes[name];
     try {
       const answer = await fetch('/settings', { method: 'POST', headers, body: JSON.stringify(changes) });
       if (answer.ok) return left('saved', 'Saved. The TCU restarts, and this page comes back to show the result.');
       const { error } = await answer.json();
-      const field = settings.elements[error];
+      const field = error === 'wifi' ? networks.querySelector('input') ?? $('add') : settings.elements[error];
       if (field) {
         field.closest('details')?.setAttribute('open', '');
         field.setAttribute('aria-invalid', 'true');

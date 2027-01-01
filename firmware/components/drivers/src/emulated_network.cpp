@@ -65,7 +65,7 @@ esp_err_t open_access_point(const std::string&) {
 void close_access_point() { ESP_LOGI(kTag, "access point closed"); }
 bool from_access_point(int) { return true; }
 
-void poll(Uptime) {}
+void poll(Uptime, bool) {}
 
 bool up() { return joined && has_address; }
 
