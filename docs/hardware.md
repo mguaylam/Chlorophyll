@@ -73,9 +73,9 @@ On the bench, not in the car. Stop at the first wrong value.
    ground (TP5). Capacitors charge: wait for the reading to settle.
 2. **12 V with the current limited to 0.3 A**, plus on lead 1, minus on lead 2. Nothing should heat up.
 3. **3.3 V at TP2**: 3.22 to 3.39 V (calculated).
-4. Load the firmware through J4, with [pin 1 left open](cellular-wake.md#updates-and-recovery). Then ACC, IGN, CAN and the battery voltage reading.
+4. Load the firmware through J4, its modem not turned on in the configuration, with [pin 1 left open](cellular-wake.md#updates-and-recovery). Then ACC, IGN, CAN and the battery voltage reading.
 5. Remove the 12 V, fit the modem card and its antenna, raise the limit to about 1 A. **GPIO17, 48 and 12 stay floating**:
-   the firmware only turns the modem on. Check its supply at TP4, 3.0 to 3.6 V.
+   load a firmware built with [*Only turn the modem on*](../firmware/README.md#cellular-modem). Check its supply at TP4, 3.0 to 3.6 V.
 6. **Measure the modem's TXD at R34**, idle. At 3.3 V, the firmware may drive the three pins. At 1.8 V, stop: the board then needs
    level shifters.
 7. Go on with the [modem tests](modem.md#tests-on-the-first-board).

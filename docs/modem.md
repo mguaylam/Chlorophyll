@@ -46,8 +46,12 @@ a command by up to 80 s. For an answer in seconds it uses about as much as the c
   [GPIO17, 48 and 12 stay floating](hardware.md#first-power-up).
 - **Three possible bells**: RI, WAKE# and TXD. TXD already reaches GPIO18, which can wake the ESP32: see
   [cellular-wake.md](cellular-wake.md#wires-between-the-modem-and-the-esp32). None is proven on this card `[TO MEASURE]`.
-- **Messages on the right port**: they must come out on the UART, not on USB. On related Quectel modules the command is
-  `AT+QURCCFG="urcport","uart1"`. The default on this card is not known to us `[TO CONFIRM: AT command manual, and on the card]`.
+- **Messages on the right port**: they must come out on the UART, not on USB. The firmware asks for it at each start, with
+  `AT+QURCCFG="urcport","uart1"` `[VERIFIED: Quectel AT commands V1.1]`.
+- **TLS of the modem**: version 1.2 at most, and a short list of ciphers `[VERIFIED: Quectel SSL V1.3]`. With a broker certificate that uses an
+  elliptic curve key, as in many recent set-ups, check that one of them fits `[TO MEASURE]`. An RSA key is the safe choice.
+- **Not said in the manuals** `[TO MEASURE]`: whether the doorbell stays connected during a PPP connection. The firmware works in both cases: it
+  asks before each sleep, and connects the doorbell again if needed.
 
 Known problems:
 

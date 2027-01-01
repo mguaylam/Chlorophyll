@@ -1,6 +1,6 @@
 # Waking the parked car over cellular
 
-**Status: chosen architecture (2026-12-30). Nothing is implemented or measured yet.**
+**Status: written in the firmware, tried with a simulated modem only (2027-01-01). Nothing is measured yet.**
 
 This page describes how an MQTT message reaches a parked, sleeping TCU. The messages themselves are in
 [mqtt.md](mqtt.md), the modem in [modem.md](modem.md), the currents in [hardware.md](hardware.md#power-budget).
@@ -85,7 +85,7 @@ the same with another microcontroller. No change to the board:
 - at 115,200 bit/s, each CR or LF holds the line low for about 35 µs, against the 22 µs the ESP32 needs to record the pin (calculated). At 460,800 bit/s it is too short;
 - the first bytes are lost. That is fine for a bell: the command waits in the broker;
 - the messages must go to the UART ([modem.md](modem.md#what-is-known-about-the-eg916q-gl));
-- if flow control is on, GPIO48 must stay low during sleep, or the modem keeps its bytes.
+- flow control is only on during a PPP connection: with it, GPIO48 would have to stay low during sleep, or the modem would keep its bytes.
 
 ## Life of a parked TCU
 
@@ -124,19 +124,22 @@ says when a Leaf no longer starts** `[TO MEASURE: car]`.
 
 If the TCU has found no network since the 12 V was connected, it tries less and less often, down to every 6 h (proposal).
 
-While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do.
+While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do, and then 90 s at most for the modem
+to get ready.
 
-Before each deep sleep, in this order: publish `state`, `battery` and `link`, confirm that the doorbell is connected and subscribed,
-check that RI, WAKE# and the modem's TXD are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
+Before each deep sleep, in this order: publish `state`, `battery` and `link`, leave the broker, end the PPP connection, confirm that the doorbell is
+connected and subscribed, check that RI, WAKE# and the modem's TXD are high, arm the timer. If a command rings in between, the ESP32 only sleeps for 5 s.
+If the doorbell cannot be armed, the modem is shut down, and only the check-ins are left. A command sent after the ESP32 left the broker and before
+the doorbell is subscribed does not ring: it waits for the next check-in.
 
 ## When something fails
 
 | Failure | What covers it |
 |---|---|
 | Bell missed | Check-in about every 15 min: the command waited in the broker |
-| Doorbell disconnected, and the modem knows it | It tells the ESP32, which reconnects it, waiting longer after each failure |
+| Doorbell disconnected, and the modem knows it | Its message wakes the ESP32, which connects it again. After too many rings, only the check-ins are left |
 | Connection dead, nobody knows | Seen at the next keepalive or check-in |
-| Modem does not answer | DTR low, then PERST#, then supply cut for some seconds |
+| Modem does not answer | PERST#, at most once at first, then after 10 min, 30 min and every hour, as Quectel advises. Supply cut at the next sleep |
 | Modem TLS broken (error 579, [several firmware versions](modem.md#what-is-known-about-the-eg916q-gl)) | Update the modem, or use plan B below |
 | Broker down | Longer and longer waits, so the 12 V battery is not drained |
 | ESP32 firmware stuck | Hardware watchdog |
