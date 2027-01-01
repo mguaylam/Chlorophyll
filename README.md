@@ -13,6 +13,9 @@
 
 **Status: designed and simulated, not built yet. Nothing has run in a car.** See the [roadmap](#roadmap).
 
+> **💚 Support the project.** The next step is buying parts: the LTE modem, the connectors, then the first boards.
+> [Sponsoring me on GitHub](https://github.com/sponsors/mguaylam) helps pay for the parts needed for development.
+
 Replacement TCU (Telematics Control Unit) for the Nissan Leaf AZE0, based on an
 ESP32-S3 + LTE modem. The original TCU (type GNOV1N, Continental) is 2G-only,
 and the Nissan CARWINGS / NissanConnect EV backend it talked to is gone — so
