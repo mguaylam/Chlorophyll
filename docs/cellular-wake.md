@@ -167,8 +167,11 @@ Both are to be tried on the first board `[TO MEASURE]`.
 
 About the ESP32, in the [firmware](../firmware/README.md#signing):
 
-- The owner joins the Wi-Fi of the TCU, `Chlorophyll-XXXX`, and opens `http://192.168.4.1`. The password is different for each TCU, chosen at its
-  first start. It is written on the serial port (J4) each time this Wi-Fi opens: **note it while the box is open**.
+- The owner joins the Wi-Fi of the TCU, `Chlorophyll-XXXX`, and opens `http://192.168.4.1`.
+  **The first time, this Wi-Fi is open**: no password to look for. The page proposes one, which the owner can change, and the Wi-Fi asks for it
+  from then on. Forgotten: it is written on the serial port (J4) each time this Wi-Fi opens.
+- Do the first setup at home rather than in a public place: until it is saved, anyone in range can join, and could read the passwords
+  typed in the page. The update itself is safe: it must be signed.
 - The page takes the settings and the signed firmware. It never shows a saved password. A password is forgotten when its network or broker changes.
 - No command starts during an update: they wait for the restart.
 - **A new firmware is on trial.** It is kept once it runs for 30 s and reached the broker, or was reached by the page. After 10 min without that, or

@@ -15,7 +15,7 @@ from talk_to_broker import ADDRESS, CAR, ENGINE, FIRMWARE, World, run, world
 
 BUILD = FIRMWARE / "build" / "emulator"
 MARK = {"X-Chlorophyll": "1"}
-SECRET = "a secret one"
+SECRET, ACCESS = "a secret one", "another secret"
 
 
 class Page:
@@ -57,9 +57,12 @@ def a_new_tcu_gets_its_settings(folder: Path) -> None:
         code, text = page.ask("GET", "/")
         assert code == 200 and "<h1>Chlorophyll</h1>" in text and text.rstrip().endswith("</html>"), (code, text[-200:])
 
-        settings = {"car_id": CAR, "wifi": [{"ssid": "none", "password": SECRET}], "broker_host": ADDRESS,
+        settings = {"car_id": CAR, "access_password": ACCESS, "wifi": [{"ssid": "none", "password": SECRET}], "broker_host": ADDRESS,
                     "time_server": ADDRESS, "broker_ca": (folder / "ca.pem").read_text()}  # fmt: skip
         good = json.dumps(settings)
+        w.wait_for(w.tcu, "access point open, without password", 1)
+        without = json.dumps({name: value for name, value in settings.items() if name != "access_password"})
+        assert page.error("POST", "/settings", without) == "access_password"
         assert page.error("POST", "/settings", good, headers={}) == "wrong_page"
         assert page.error("POST", "/settings", good, headers={**MARK, "Host": "evil.example"}) == "wrong_host"
         assert page.error("GET", "/settings", headers={"Host": "evil.example"}) == "wrong_host"
@@ -71,7 +74,7 @@ def a_new_tcu_gets_its_settings(folder: Path) -> None:
 
         page.wait(40, configured=True, connected=True)  # it opened again by itself after the restart
         text = page.ask("GET", "/settings")[1]
-        assert SECRET not in text and json.loads(text)["wifi"] == [{"ssid": "none", "password_set": True}], text
+        assert SECRET not in text and ACCESS not in text and json.loads(text)["wifi"] == [{"ssid": "none", "password_set": True}], text
         assert page.ask("POST", "/settings", json.dumps({"time_server": "10.0.2.3"}))[0] == 200
         w.wait_for(w.tcu, "mqtt: connected", 40, count=2)
         now = json.loads(page.ask("GET", "/settings")[1])

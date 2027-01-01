@@ -142,11 +142,15 @@ esp_err_t open_access_point(const std::string& password) {
     wifi_config_t config = {};
     auto& name = reinterpret_cast<char(&)[32]>(config.ap.ssid);
     config.ap.ssid_len = std::snprintf(name, sizeof(name), "Chlorophyll-%02X%02X", mac[4], mac[5]);
-    if (password.size() < 8 || password.size() > 63) return ESP_ERR_INVALID_ARG;  // never an open one
-    std::ranges::copy(password, config.ap.password);
-    config.ap.authmode = WIFI_AUTH_WPA2_PSK;  // any phone knows it
-    config.ap.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP;
-    config.ap.pmf_cfg.capable = true;
+    if (password.empty()) {
+        config.ap.authmode = WIFI_AUTH_OPEN;
+    } else {
+        if (password.size() < 8 || password.size() > 63) return ESP_ERR_INVALID_ARG;
+        std::ranges::copy(password, config.ap.password);
+        config.ap.authmode = WIFI_AUTH_WPA2_PSK;  // any phone knows it
+        config.ap.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP;
+        config.ap.pmf_cfg.capable = true;
+    }
     config.ap.channel = 1;  // or the one of the other network, once connected to it
     config.ap.max_connection = 2;
     config.ap.beacon_interval = 100;
@@ -159,8 +163,8 @@ esp_err_t open_access_point(const std::string& password) {
         close_access_point();
         return result;
     }
-    // On the serial port of the board, inside the box: whoever reads it could also read the flash.
-    ESP_LOGW(kTag, "access point %s, password %s, page http://192.168.4.1", name, password.c_str());
+    // For an owner who forgot it. On the serial port of the board, inside the box: whoever reads it could also read the flash.
+    ESP_LOGW(kTag, "access point %s, password \"%s\", page http://192.168.4.1", name, password.c_str());
     return ESP_OK;
 }
 

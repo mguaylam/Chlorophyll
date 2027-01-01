@@ -61,6 +61,9 @@
     <label>Name of the car
       <small>In the MQTT topics. Letters, digits, - and _. Never the VIN.</small>
       <input name="car_id" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Password of this page
+      <small data-password="access_password"></small>
+      <input name="access_password" type="password" maxlength="63" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
     <fieldset>
       <legend>Wi-Fi networks</legend>
       <small>Twenty at most. The strongest one is used.</small>
@@ -159,6 +162,7 @@
   };
   const fields = {
     car_id: 'The name of the car may only have letters, digits, - and _.',
+    access_password: 'The password of this page needs 8 to 63 characters.',
     wifi: 'Give at least one Wi-Fi network, each one once, with a password of 8 to 63 characters or none, or accept the open ones.',
     broker_host: 'The broker address is missing or wrong: a name or an address, without mqtt:// or port.',
     broker_port: 'The broker port must be between 1 and 65535.',
@@ -200,6 +204,11 @@
       row.querySelector('small').textContent = saved?.password_set ? 'Saved. Leave empty to keep it.' : 'Empty: open network.';
     }
     $('add').hidden = networks.children.length >= 20;
+    hint('access_password', false);
+    if (!loaded.car_id) {
+      document.querySelector('[data-password=access_password]').textContent =
+        'Write it down: the Wi-Fi of the TCU asks for it from now on. You may choose another one.';
+    }
     hint('broker_password', loaded.broker_password_set &&
       ['broker_host', 'broker_port', 'broker_user', 'broker_ca'].some(differs));
     hint('carwings_key', loaded.carwings_key_set && ['carwings_host', 'carwings_port', 'carwings_ca'].some(differs));
@@ -217,8 +226,11 @@
       if (field.type === 'checkbox') field.checked = value; else field.value = value;
     }
     if (!loaded.car_id) {
-      const letters = 'abcdefghjkmnpqrstuvwxyz23456789+'.slice(0, 31);
-      settings.car_id.value = 'car-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => letters[n % 31]).join('');
+      const random = (size) => Array.from(crypto.getRandomValues(new Uint8Array(size)),
+        (n) => 'abcdefghjkmnpqrstuvwxyz234567890'[n % 32]).join('');
+      settings.car_id.value = 'car-' + random(8);
+      settings.access_password.type = 'text';  // to be written down
+      settings.access_password.value = random(12);
     }
     networks.replaceChildren();
     for (const { ssid } of loaded.wifi ?? [{ ssid: '' }]) addNetwork(ssid);
@@ -274,7 +286,9 @@
     for (const name of certificates) if (settings[name].value === loaded[name]) delete changes[name];
     try {
       const answer = await fetch('/settings', { method: 'POST', headers, body: JSON.stringify(changes) });
-      if (answer.ok) return left('saved', 'Saved. The TCU restarts, and this page comes back to show the result.');
+      if (answer.ok) return left('saved', changes.access_password
+        ? 'Saved. The TCU restarts. Join its Wi-Fi again, with the password of this page.'
+        : 'Saved. The TCU restarts, and this page comes back to show the result.');
       const { error } = await answer.json();
       const field = error === 'wifi' ? networks.querySelector('input') ?? $('add') : settings.elements[error];
       if (field) {

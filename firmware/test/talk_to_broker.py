@@ -60,7 +60,7 @@ class World:
         self.name = f"chlorophyll-test-{folder.name}"
         (folder / "mosquitto.conf").write_text(BROKER_CONFIG)
         self.folder, self.mount = folder, ["--security-opt", "label=disable", "-v", f"{folder}:/test"]
-        settings = {"car_id": CAR, "wifi": [{"ssid": "none"}], "broker_host": ADDRESS, "time_server": ADDRESS,
+        settings = {"car_id": CAR, "access_password": "of the page", "wifi": [{"ssid": "none"}], "broker_host": ADDRESS, "time_server": ADDRESS,
                     "broker_ca": (folder / ca).read_text(), **(more or {})}  # fmt: skip
         (folder / "settings.json").write_text(json.dumps(settings))
         self.broker = self.start("broker", [*self.mount, *USER, "-p", "127.0.0.1::8080", "-p", "127.0.0.1::8081", "--sysctl", "net.ipv4.ip_unprivileged_port_start=0", BROKER,
