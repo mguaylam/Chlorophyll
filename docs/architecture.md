@@ -106,7 +106,7 @@ depend on it.
 
 The replacement TCU is **passive by default**: it listens to the EV-CAN and
 only transmits frames for explicitly requested commands (A/C, charge), plus,
-optionally, the factory TCU's periodic 0x56E while the car keeps the bus awake
+unless the owner turns it off, the factory TCU's periodic 0x56E while the car keeps the bus awake
 (rules in [leaf-2015.md](leaf-2015.md)). Any
 transmitting behavior must be validated with the vehicle parked before any
 real-world test.

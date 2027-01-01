@@ -207,8 +207,8 @@ S12 ([stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md)) `[TO CONFIRM: in
 
 - **A periodic `0x56E`, one byte, every 100 ms** while the EV-CAN is awake: `46` car
   on, `86` car off `[VERIFIED: 2015 capture]`. This is why OVMS's commands are overridden
-  while the factory TCU is connected. The replacement does not send it at first, and would only do so while `0x50B` `d[3]>>6`
-  is 3: [rule 1](leaf-2015.md#rules-for-the-replacement).
+  while the factory TCU is connected. The replacement sends it too, only while `0x50B` `d[3]>>6`
+  is 3: [rule 1](leaf-2015.md#rules-for-the-replacement). It does not send the factory TCU's single `0x68C` at switch-on.
 - **Silence when told.** The TCU stops as soon as `0x50B` `d[3]>>6` changes from 3 to 0
   `[VERIFIED: 2015 capture]`. Sending on a sleeping bus keeps waking the car and can drain the
   12 V battery: see the rules in [leaf-2015.md](leaf-2015.md).
