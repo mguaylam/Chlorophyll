@@ -63,7 +63,7 @@
       <input name="car_id" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
     <fieldset>
       <legend>Wi-Fi networks</legend>
-      <small>Five at most. The strongest one is used.</small>
+      <small>Twenty at most. The strongest one is used.</small>
       <div id="networks"></div>
       <button type="button" class="second" id="add">Add a network</button>
       <label class="check"><input name="open_wifi" type="checkbox"> If none works, try the open networks in range</label>
@@ -199,7 +199,7 @@
       const saved = savedNetwork(row);
       row.querySelector('small').textContent = saved?.password_set ? 'Saved. Leave empty to keep it.' : 'Empty: open network.';
     }
-    $('add').hidden = networks.children.length >= 5;
+    $('add').hidden = networks.children.length >= 20;
     hint('broker_password', loaded.broker_password_set &&
       ['broker_host', 'broker_port', 'broker_user', 'broker_ca'].some(differs));
     hint('carwings_key', loaded.carwings_key_set && ['carwings_host', 'carwings_port', 'carwings_ca'].some(differs));

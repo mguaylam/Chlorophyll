@@ -65,7 +65,7 @@ def a_new_tcu_gets_its_settings(folder: Path) -> None:
         assert page.error("GET", "/settings", headers={"Host": "evil.example"}) == "wrong_host"
         assert page.error("POST", "/settings", "{") == "json"
         assert page.error("POST", "/settings", json.dumps({**settings, "car_id": "a/#"})) == "car_id"
-        assert page.error("POST", "/settings", "x" * 20000) == "too_long"
+        assert page.error("POST", "/settings", "x" * 30000) == "too_long"
         assert page.error("POST", "/firmware", b"x") in ("not_a_firmware", "wrong_signature")
         assert page.ask("POST", "/settings", good)[0] == 200
 

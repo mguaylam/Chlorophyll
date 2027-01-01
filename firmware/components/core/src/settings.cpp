@@ -31,7 +31,7 @@ bool valid_wifi_password(std::string_view password) {
 
 bool valid_networks(const std::vector<WifiNetwork>& networks) {
     std::set<std::string_view> names;
-    return networks.size() <= 5 && std::ranges::all_of(networks, [&](const WifiNetwork& network) {
+    return networks.size() <= 20 && std::ranges::all_of(networks, [&](const WifiNetwork& network) {
                return !network.ssid.empty() && network.ssid.size() <= 32 && valid_wifi_password(network.password) &&
                       names.insert(network.ssid).second;
            });

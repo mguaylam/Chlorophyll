@@ -62,7 +62,14 @@ TEST_CASE("settings that cannot work are refused, by name") {
     CHECK(refused([](Settings& s) { s.wifi[1].ssid = s.wifi[0].ssid; }) == "wifi");
     CHECK(refused([](Settings& s) { s.wifi[0].password = "1234567"; }) == "wifi");
     CHECK(refused([](Settings& s) { s.wifi[0].password = std::string(64, 'a'); }) == "wifi");
-    CHECK(refused([](Settings& s) { s.wifi = {{"1", ""}, {"2", ""}, {"3", ""}, {"4", ""}, {"5", ""}, {"6", ""}}; }) == "wifi");
+    const auto with_networks = [](int count) {
+        return refused([&](Settings& s) {
+            s.wifi.clear();
+            for (int i = 0; i < count; ++i) s.wifi.push_back({std::to_string(i), ""});
+        });
+    };
+    CHECK(with_networks(20) == "");
+    CHECK(with_networks(21) == "wifi");
     CHECK(refused([](Settings& s) { s.broker_host = ""; }) == "broker_host");
     CHECK(refused([](Settings& s) { s.broker_host = "mqtt://a"; }) == "broker_host");
     CHECK(refused([](Settings& s) { s.broker_port = 0; }) == "broker_port");

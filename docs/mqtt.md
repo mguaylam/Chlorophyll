@@ -48,7 +48,7 @@ to 1.5 × the keepalive. Standby current: [hardware.md](hardware.md#power-budget
 
 ### Without cellular: Wi-Fi
 
-The ESP32's own client can also go through Wi-Fi: up to five known networks, at home for example. Same broker, same topics: the sender sees no difference.
+The ESP32's own client can also go through Wi-Fi: up to twenty known networks, at home for example. Same broker, same topics: the sender sees no difference.
 
 - **Cellular first.** Wi-Fi is turned on after 45 s without cellular, and left once cellular has been steady for 2 min. A connection that comes and goes counts as not working.
 - **Which network**: the strongest one of ours. If the owner accepts it (off by default), then the open ones in range, one after the other. A
