@@ -82,6 +82,8 @@ Details: [docs/architecture.md](docs/architecture.md)
 | [references/](references/README.md) | Links to outside sources |
 | [brand/](brand/README.md) | Logo, colours and typeface, ready to reuse |
 
+**Want to help?** Read [CONTRIBUTING.md](CONTRIBUTING.md). Do you own a Leaf? [Check whether its box matches ours](docs/check-your-leaf.md).
+
 Good starting points: [architecture](docs/architecture.md), [the 2015 Leaf](docs/leaf-2015.md), [MQTT messages](docs/mqtt.md) and
 [how the parked car wakes up](docs/cellular-wake.md).
 
