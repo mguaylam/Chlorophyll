@@ -132,6 +132,27 @@ TEST_CASE("a password is never sent to another network or broker") {
     }
 }
 
+TEST_CASE("settings of the modem") {
+    Settings settings = good();
+    settings.wifi.clear();
+    settings.cellular = true;  // a car that never sees a Wi-Fi network
+    settings.apn = "internet.example";
+    settings.doorbell_user = "bell";
+    settings.doorbell_password = "ding dong";
+    CHECK(parse_settings(to_json(settings)) == settings);
+    CHECK_FALSE(public_json(settings).contains("ding"));
+    CHECK(public_json(settings).contains(R"("doorbell_password_set":true)"));
+    CHECK(change_settings(settings, R"({"broker_user":"x"})")->doorbell_password == "ding dong");
+    CHECK(change_settings(settings, R"({"broker_host":"evil.example"})")->doorbell_password.empty());
+    CHECK(change_settings(settings, R"({"doorbell_user":"x"})")->doorbell_password.empty());
+
+    // They go between quotes into a command.
+    CHECK(refused([](Settings& s) { s.apn = "a\",\"b"; }) == "apn");
+    CHECK(refused([](Settings& s) { s.doorbell_user = "a\r\nAT"; }) == "doorbell_user");
+    CHECK(refused([](Settings& s) { s.doorbell_password = "a\""; }) == "doorbell_password");
+    CHECK(refused([](Settings& s) { s.doorbell_user = s.broker_user; }) == "doorbell_user");
+}
+
 TEST_CASE("settings of the navigation unit") {
     const std::string broker = R"("car_id":"a","access_password":"12345678","wifi":[{"ssid":"b"}],"broker_host":"c","broker_ca":)"
                                R"("-----BEGIN CERTIFICATE-----x-----END CERTIFICATE-----")";

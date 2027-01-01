@@ -21,10 +21,15 @@ struct Settings {
     std::string access_password;  // of our own access point, chosen by the owner. Without settings, it is open
     std::vector<WifiNetwork> wifi;  // twenty at most, to bound the memory, the strongest one is used
     bool open_wifi = false;         // when none of ours works, try the open ones in range
+
+    bool cellular = false;  // a modem with its SIM card is fitted
+    std::string apn;        // of the carrier. Empty: the one of the SIM card
     std::string broker_host;
     std::uint16_t broker_port = 8883;
     std::string broker_user;
     std::string broker_password;
+    std::string doorbell_user;  // may only read `cmd`. Kept by the modem, which rings while the car is parked. Empty: no doorbell
+    std::string doorbell_password;
     std::string broker_ca;  // certificate authority of the broker, PEM. Always TLS: there is no way around it
     std::string time_server = "pool.ntp.org";
     bool answer_car = true;  // the periodic frame of the factory box: without it, the car stores fault codes

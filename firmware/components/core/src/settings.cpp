@@ -48,6 +48,11 @@ bool valid_identity(std::string_view text, std::size_t size) {
     return text.empty() || (text.size() == size && std::ranges::all_of(text, allowed));
 }
 
+// Between quotes in a command of the modem, which has no way to write one inside.
+bool valid_for_modem(std::string_view text, std::size_t longest) {
+    return text.size() <= longest && printable(text) && text.find_first_of("\"\\") == text.npos;
+}
+
 // Part of a header: a space would be a second value.
 bool valid_key(std::string_view key) { return key.size() <= 128 && printable(key) && !key.contains(' '); }
 
@@ -74,10 +79,14 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     read("car_id", settings.car_id);
     read("access_password", settings.access_password);
     read("open_wifi", settings.open_wifi);
+    read("cellular", settings.cellular);
+    read("apn", settings.apn);
     read("broker_host", settings.broker_host);
     read("broker_port", settings.broker_port);
     read("broker_user", settings.broker_user);
     read("broker_password", settings.broker_password);
+    read("doorbell_user", settings.doorbell_user);
+    read("doorbell_password", settings.doorbell_password);
     read("broker_ca", settings.broker_ca);
     read("time_server", settings.time_server);
     read("answer_car", settings.answer_car);
@@ -106,8 +115,13 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
         }
     }
     const bool same_broker = settings.broker_host == current.broker_host && settings.broker_port == current.broker_port &&
-                             settings.broker_user == current.broker_user && settings.broker_ca == current.broker_ca;
-    if (!same_broker && json["broker_password"].isNull()) settings.broker_password.clear();
+                             settings.broker_ca == current.broker_ca;
+    if (!(same_broker && settings.broker_user == current.broker_user) && json["broker_password"].isNull()) {
+        settings.broker_password.clear();
+    }
+    if (!(same_broker && settings.doorbell_user == current.doorbell_user) && json["doorbell_password"].isNull()) {
+        settings.doorbell_password.clear();
+    }
     const bool same_carwings = settings.carwings_host == current.carwings_host &&
                                settings.carwings_port == current.carwings_port && settings.carwings_ca == current.carwings_ca;
     if (!same_carwings && json["carwings_key"].isNull()) settings.carwings_key.clear();
@@ -116,13 +130,20 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     if (settings.access_password.empty() || !valid_wifi_password(settings.access_password)) {
         return std::unexpected("access_password");  // never open once there is something to protect
     }
-    if (!valid_networks(settings.wifi) || (settings.wifi.empty() && !settings.open_wifi)) return std::unexpected("wifi");
+    if (!valid_networks(settings.wifi) || (settings.wifi.empty() && !settings.open_wifi && !settings.cellular)) {
+        return std::unexpected("wifi");
+    }
+    if (!valid_for_modem(settings.apn, 99)) return std::unexpected("apn");
     if (!valid_host(settings.broker_host)) return std::unexpected("broker_host");
     if (settings.broker_port == 0) return std::unexpected("broker_port");
     if (settings.broker_user.size() > 128 || !printable(settings.broker_user)) return std::unexpected("broker_user");
     if (settings.broker_password.size() > 128 || !printable(settings.broker_password)) {
         return std::unexpected("broker_password");
     }
+    if (!valid_for_modem(settings.doorbell_user, 128)) return std::unexpected("doorbell_user");
+    if (!valid_for_modem(settings.doorbell_password, 128)) return std::unexpected("doorbell_password");
+    // The modem must not hold the account that reports for the car.
+    if (!settings.doorbell_user.empty() && settings.doorbell_user == settings.broker_user) return std::unexpected("doorbell_user");
     if (!looks_like_pem(settings.broker_ca, 8192)) return std::unexpected("broker_ca");
     if (!valid_host(settings.time_server)) return std::unexpected("time_server");
     if (!valid_identity(settings.vin, 17)) return std::unexpected("vin");
@@ -142,9 +163,12 @@ JsonDocument without_passwords(const Settings& settings) {
     json["car_id"] = settings.car_id;
     for (std::size_t i = 0; i < settings.wifi.size(); ++i) json["wifi"][i]["ssid"] = settings.wifi[i].ssid;
     json["open_wifi"] = settings.open_wifi;
+    json["cellular"] = settings.cellular;
+    json["apn"] = settings.apn;
     json["broker_host"] = settings.broker_host;
     json["broker_port"] = settings.broker_port;
     json["broker_user"] = settings.broker_user;
+    json["doorbell_user"] = settings.doorbell_user;
     json["broker_ca"] = settings.broker_ca;
     json["time_server"] = settings.time_server;
     json["answer_car"] = settings.answer_car;
@@ -173,6 +197,7 @@ std::string to_json(const Settings& settings) {
     for (std::size_t i = 0; i < settings.wifi.size(); ++i) json["wifi"][i]["password"] = settings.wifi[i].password;
     json["access_password"] = settings.access_password;
     json["broker_password"] = settings.broker_password;
+    json["doorbell_password"] = settings.doorbell_password;
     json["carwings_key"] = settings.carwings_key;
     return text_of(json);
 }
@@ -184,6 +209,7 @@ std::string public_json(const Settings& settings) {
     }
     json["access_password_set"] = !settings.access_password.empty();
     json["broker_password_set"] = !settings.broker_password.empty();
+    json["doorbell_password_set"] = !settings.doorbell_password.empty();
     json["carwings_key_set"] = !settings.carwings_key.empty();
     return text_of(json);
 }

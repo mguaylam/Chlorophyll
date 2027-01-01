@@ -82,6 +82,21 @@
         <button type="button" class="second">Remove</button>
       </div>
     </template>
+    <fieldset>
+      <legend>Cellular</legend>
+      <label class="check"><input name="cellular" type="checkbox"> A modem with its SIM card is fitted</label>
+      <small>Used first. The Wi-Fi replaces it when it does not work, and brings the updates.</small>
+      <label>APN of the carrier
+        <small>Empty: the one of the SIM card.</small>
+        <input name="apn" maxlength="99" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label>User of the doorbell
+        <small>A second account on the broker, which may only read the commands. The modem uses it to wake the TCU up while the car is
+          parked. Empty: a command waits for the next check-in.</small>
+        <input name="doorbell_user" maxlength="128" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label>Password of the doorbell
+        <small data-password="doorbell_password"></small>
+        <input name="doorbell_password" type="password" maxlength="128" autocomplete="off"></label>
+    </fieldset>
     <label>Broker address
       <small>As it is written in its certificate.</small>
       <input name="broker_host" maxlength="253" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
@@ -175,7 +190,10 @@
   const fields = {
     car_id: 'The name of the car may only have letters, digits, - and _.',
     access_password: 'The password of this page needs 8 to 63 characters.',
-    wifi: 'Give at least one Wi-Fi network, each one once, with a password of 8 to 63 characters or none, or accept the open ones.',
+    wifi: 'Give at least one Wi-Fi network, each one once, with a password of 8 to 63 characters or none, or accept the open ones, or use cellular.',
+    apn: 'The APN may not have quotes.',
+    doorbell_user: 'The doorbell needs an account of its own, without quotes in its name.',
+    doorbell_password: 'The password of the doorbell may not have quotes or backslashes.',
     broker_host: 'The broker address is missing or wrong: a name or an address, without mqtt:// or port.',
     broker_port: 'The broker port must be between 1 and 65535.',
     broker_ca: 'Paste the whole certificate, with its BEGIN and END lines.',
@@ -225,6 +243,8 @@
     }
     hint('broker_password', loaded.broker_password_set &&
       ['broker_host', 'broker_port', 'broker_user', 'broker_ca'].some(differs));
+    hint('doorbell_password', loaded.doorbell_password_set &&
+      ['broker_host', 'broker_port', 'doorbell_user', 'broker_ca'].some(differs));
     hint('carwings_key', loaded.carwings_key_set && ['carwings_host', 'carwings_port', 'carwings_ca'].some(differs));
   }
 
