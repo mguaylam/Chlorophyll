@@ -8,7 +8,7 @@ executed against the car and confirmed, and the exact bit layout of the EV
 telemetry block inside the type-3 DATA packet. It is the behavioural baseline
 for the two halves Chlorophyll must re-implement: the report encoder checked
 by [protocol-server.md](protocol-server.md), and the command/confirmation
-loop whose vehicle side is specified in [evcan-telemetry.md](evcan-telemetry.md).
+loop whose vehicle side is specified in [evcan-telemetry.md](../evcan-telemetry.md).
 
 > **Provenance.** Full-image decompilation of the public dump (see
 > [stock-tcu-platform.md](stock-tcu-platform.md) and
@@ -20,7 +20,7 @@ loop whose vehicle side is specified in [evcan-telemetry.md](evcan-telemetry.md)
 > `[TO CONFIRM: inference — …]`. No firmware bytes are redistributed here.
 
 Related pages: [stock-tcu-platform.md](stock-tcu-platform.md) (platform and
-module map) · [evcan-telemetry.md](evcan-telemetry.md) (signal → CAN frame) ·
+module map) · [evcan-telemetry.md](../evcan-telemetry.md) (signal → CAN frame) ·
 [protocol-server.md](protocol-server.md) (wire contract) ·
 [stock-tcu-session.md](stock-tcu-session.md) (connection lifecycle) ·
 [stock-tcu-sms.md](stock-tcu-sms.md) (wake-up SMS) ·
@@ -29,7 +29,7 @@ module map) · [evcan-telemetry.md](evcan-telemetry.md) (signal → CAN frame) �
 
 **In one paragraph.** Every server-bound EV report is one message object whose
 blocks are copied from fixed stores: vehicle signals arrive from the S12
-companion MCU (catalogue in [evcan-telemetry.md](evcan-telemetry.md)) and are
+companion MCU (catalogue in [evcan-telemetry.md](../evcan-telemetry.md)) and are
 copied into an "EVcan" struct, then bit-packed into a 13-byte EV block; the
 command/result fields travel in a separate 2-byte "application" block; the
 A/C-consumption estimates become a 4-byte "mileage" block. Remote commands
@@ -153,7 +153,7 @@ CAN activation uses a 6-byte frame on the GPIO/CAN service
 ### 3.3 Confirmation signals
 
 The S12 pushes every signal change (dispatcher @0xA03E74A0, catalogue in
-[evcan-telemetry.md](evcan-telemetry.md)); each store raises an event to the
+[evcan-telemetry.md](../evcan-telemetry.md)); each store raises an event to the
 apps. The confirmations the apps wait for:
 
 | Command | Car-side confirmation | Timeout trace |

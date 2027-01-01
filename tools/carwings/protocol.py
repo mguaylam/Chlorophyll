@@ -2,7 +2,7 @@
 
 Byte layout verified by reading opencarwings@3927dad
 (tculink/gdc_proto/{parser,datafields,responses}.py). See
-docs/protocol-server.md for the annotated specification.
+docs/original-tcu/protocol-server.md for the annotated specification.
 
 Scope (Phase 0): enough to make a real server accept an INIT (logon) packet
 and parse a DATA (telemetry) packet. The EV-info body encoder covers the
@@ -251,7 +251,7 @@ class ServerResponse:
     # Bit 7 of the command byte as the TCU sees it: 1 = authenticated, execute
     # the command; 0 = "NG", nothing to execute. OpenCARWINGS' generic builder
     # names this bit "failure" but its wrappers invert it and its server sets
-    # it for real commands (docs/protocol-server.md, "Command byte").
+    # it for real commands (docs/original-tcu/protocol-server.md, "Command byte").
     accepted: bool
 
     COMMANDS = {

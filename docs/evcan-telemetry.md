@@ -11,7 +11,7 @@ commands, and where each fact comes from.
 >    0xA03F7AD8–0xA03F8AD8, SW 06.42R]`. This is the authoritative target list.
 > 2. *Which CAN frame carries each signal* — the raw identifiers live in the S12
 >    companion MCU, whose firmware is not available (see
->    [stock-tcu-platform.md](stock-tcu-platform.md)), so they are taken from two
+>    [stock-tcu-platform.md](original-tcu/stock-tcu-platform.md)), so they are taken from two
 >    public Leaf CAN sources and cross-checked: **OVMS** (`vehicle_nissanleaf`,
 >    commit `bdad08e7`, MIT) and **`leaf_can_bus_messages`** (`EV-can_AZE0.dbc`,
 >    `CAR-can_AZE0.dbc`, commit `6eca0f8d`, GPL-3.0). Marker `[TO CONFIRM: OVMS + DBC]`
@@ -83,7 +83,7 @@ handlers]`.
 | 0x1A | `heatingExist` | u8 | 0/1 | — | battery heater present | 0xA03F7AD8 |
 | 0x7F | CAN status | u8 | — | — | bit 0 = CAN active / inactive (event to the apps) | 0xA03F8AD8 |
 
-Mapped onto the GDC EV-info body in [stock-tcu-session.md](stock-tcu-session.md) / [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md);
+Mapped onto the GDC EV-info body in [stock-tcu-session.md](original-tcu/stock-tcu-session.md) / [stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md);
 the mapping to GDC fields is direct for SOC / SOH / charge / A/C.
 
 ## Signal → CAN frame (public sources, cross-checked)
@@ -136,7 +136,7 @@ charging); 0x5C5 odometer (24-bit); 0x54C ambient temperature (× 0.5 − 40 °C
 - After key-off the EV-CAN is told to sleep after about 10 s and is silent about 1 s
   later; the CAR-CAN was still active a minute later
   `[VERIFIED: 2015 capture, ready_to_off]` (standby budget: see
-  [stock-tcu-power-wake.md](stock-tcu-power-wake.md)).
+  [stock-tcu-power-wake.md](original-tcu/stock-tcu-power-wake.md)).
 
 ## Command frames (TCU → car), Phase 1 TX
 
@@ -173,7 +173,7 @@ battery data for about 8 s, so a "refresh status" request should be possible wit
 right wake frame `[TO MEASURE]`.
 
 **Bit layout.** The byte matches the values the factory application passes to the
-S12 ([stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
+S12 ([stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
 
 | Bits | Meaning | Values |
 |---|---|---|
@@ -199,7 +199,7 @@ S12 ([stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
 - **Remove the original TCU** when the replacement is connected: OVMS reports that
   it overrides the climate messages `[TO CONFIRM: OVMS docs]`.
 - The request → confirmation path and supervision delays are in
-  [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
+  [stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md).
 
 ## What the car may expect from the TCU
 
@@ -211,7 +211,7 @@ S12 ([stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)) `[TO CONFIRM: inference]`:
   12 V battery: see the rules in [leaf-2015.md](leaf-2015.md).
 - Diagnostics: the car's tools address the TCU as ISOTP **0x746 → 0x783**
   `[TO CONFIRM: leaf_can_bus_messages README]` (matches the UDS pair used by
-  the TCU configurator, see [stock-tcu-coding.md](stock-tcu-coding.md)). A
+  the TCU configurator, see [stock-tcu-coding.md](original-tcu/stock-tcu-coding.md)). A
   replacement may want to stay silent there; whether the VCM/BCM logs a DTC
   for a non-answering TCU is `[TBD]`.
 - Removing the original TCU stores DTCs P31C2, U1000, P31B8 and U1266, with no

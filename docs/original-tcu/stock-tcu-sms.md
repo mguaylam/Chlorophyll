@@ -250,7 +250,7 @@ Checklist for the ESP32-S3 + LTE replacement:
 - [ ] An ignition-off "SMS reachability window" analogous to
       `WAITING_TIME_FOR_SMS` (stock range 1…120, fallback 120, unit minutes) if SMS wake is kept — coordinate with the power budget in
       [stock-tcu-power-wake.md](stock-tcu-power-wake.md) /
-      [hardware.md](hardware.md).
+      [hardware.md](../hardware.md).
 - [ ] Nothing else from this page: VDE headers, fragmentation, provisioning,
       ACP-SMS replies and all outbound SMS classes are stock-only.
 - If a future backend ever needs to wake an *unmodified* stock TCU: send a

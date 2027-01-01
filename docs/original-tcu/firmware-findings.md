@@ -22,7 +22,7 @@ strings like `EvAcApp: send can active to S12`, `Get S12 Version`,
 `DIG_OUT_S12_STATUS notification`, `Powering down via PIC/S12`
 `[VERIFIED: firmware strings]`. The S12 firmware (which holds the actual CAN
 IDs and bitrate) is **not** part of this dump. So firmware strings cannot
-shortcut the EV-CAN sniffing in [evcan-telemetry.md](evcan-telemetry.md).
+shortcut the EV-CAN sniffing in [evcan-telemetry.md](../evcan-telemetry.md).
 
 ## What the firmware does reveal (useful)
 
@@ -51,7 +51,7 @@ always-on controller (S12/PIC) for power management and wake-up
 
 Design lesson for Chlorophyll: mirror this — ESP32-S3 in deep sleep, woken by
 (a) ACC interrupt, (b) a periodic timer, (c) modem RI on inbound SMS — rather
-than staying awake. See [hardware.md](hardware.md).
+than staying awake. See [hardware.md](../hardware.md).
 
 ### Periodic reporting model
 
@@ -145,7 +145,7 @@ EEPROM and write Signature`) `[VERIFIED: strings]`.
 This is the **GPIO / power-output / HVAC state** channel. The rich battery
 telemetry (SOC/GIDs/…) arrives on a separate push channel — the EVCAN
 function-code dispatcher `@0xA03E74A0` (resolved 2026-12, see
-[evcan-telemetry.md](evcan-telemetry.md)) `[VERIFIED: decomp]`. Separately, an **S12 state report**
+[evcan-telemetry.md](../evcan-telemetry.md)) `[VERIFIED: decomp]`. Separately, an **S12 state report**
 (`@0xA03F795C`) decodes `byte[5]`: **bit 4 = "stay awake, CAN active"**, **bit 5 =
 "stay awake, diag active"** — how the S12 tells the baseband why it is being kept
 awake `[VERIFIED: decomp @0xA03F795C]`. The car-voltage path is ACK'd by the S12
@@ -278,7 +278,7 @@ the binary** `[TBD: read from a live unit's coding]`.
 
 Design lesson: the factory does **not** report indefinitely while parked — it
 reports on a timer for a bounded window, then goes silent. Chlorophyll should
-mirror this for the <5 mA standby goal (see [hardware.md](hardware.md)).
+mirror this for the <5 mA standby goal (see [hardware.md](../hardware.md)).
 
 ## Modem power control (`AT+XPOW`) and wake budget
 
@@ -344,7 +344,7 @@ matter to a replacement were read function by function. The results are the
 [server session](stock-tcu-session.md), [EV applications and report
 bodies](stock-tcu-ev-apps.md), [SMS wake-up](stock-tcu-sms.md), plus the
 rewritten [protocol-navi-usb.md](protocol-navi-usb.md) and
-[evcan-telemetry.md](evcan-telemetry.md). Notable corrections to the notes
+[evcan-telemetry.md](../evcan-telemetry.md). Notable corrections to the notes
 above are marked "update 2026-12".
 
 ## Toolchain
@@ -367,14 +367,14 @@ binary**:
 
 - **Raw EV-CAN IDs/bitrate** — in the S12, not the dump; cross-checked
   against two public Leaf CAN sources (update 2026-12, see
-  [evcan-telemetry.md](evcan-telemetry.md)) — still `[TO MEASURE: sniff]`
+  [evcan-telemetry.md](../evcan-telemetry.md)) — still `[TO MEASURE: sniff]`
   before anything is wired to a frame.
 - **USB interface and endpoint map** — VID/PID are resolved (update 2026-12),
   the full map needs a capture (see [protocol-navi-usb.md](protocol-navi-usb.md) §10).
 - **Coding/NVM default values** — resolved from the factory template (update
   2026-12, see [stock-tcu-coding.md](stock-tcu-coding.md) §6).
 - The **EV telemetry data path** — fully mapped (update 2026-12): signal
-  catalogue in [evcan-telemetry.md](evcan-telemetry.md), report bodies and the
+  catalogue in [evcan-telemetry.md](../evcan-telemetry.md), report bodies and the
   EV block bit layout in [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md).
 - GDC body bit-packing — read from the encoder (update 2026-12); the stock
   layout differs slightly from OpenCARWINGS' parser, see

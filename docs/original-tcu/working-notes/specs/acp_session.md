@@ -368,7 +368,7 @@ buffer`; hex dump trace `reply raw data: ` [D: 0xa02bf72c].
   failed`) [D: NOTES §8, 0xa027c630].
 - **Password transform**: OpenCARWINGS verifies `CRC-32(password + b"evtelematics")` as 8
   uppercase hex (poly 0xEDB88320 reflected, init 0xFFFFFFFF, final XOR) [D:
-  docs/protocol-server.md VERIFIED against opencarwings source]. In the TCU image: the
+  docs/original-tcu/protocol-server.md VERIFIED against opencarwings source]. In the TCU image: the
   constant **0xEDB88320** appears once, as entry 128 of a CRC-32 table at 0xa0539498, and the
   strings `evtelematics` / `CRC32` are **absent**; MD5 constants (0x67452301, 0xd76aa478)
   exist elsewhere in the image [D: byte searches]. So the TCU most likely sends whatever is

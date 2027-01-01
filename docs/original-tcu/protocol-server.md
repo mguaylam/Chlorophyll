@@ -11,7 +11,7 @@ agreement with the real TCU firmware is upstream's claim, to be exercised in
 Phase 0 against `scripts/test_server.py` from nissan-leaf-tcu@1372ec9.
 
 > **Reference only (update 2026-12).** Chlorophyll uses MQTT instead
-> ([mqtt.md](mqtt.md)). This page describes the
+> ([mqtt.md](../mqtt.md)). This page describes the
 > original protocol.
 
 > **This protocol is ACP 245** (update 2026-12), as pointed out by the OpenCARWINGS
@@ -58,7 +58,7 @@ stock-tcu-sms.md]`. So a backend that only talks to Chlorophyll may choose
 any trigger, but one that must also wake stock TCUs has to send exactly that
 text. Design consequence: the replacement modem must be able to receive SMS in
 standby (stay registered), or another push channel must replace it — see
-[hardware.md](hardware.md).
+[hardware.md](../hardware.md).
 
 ## Packet types (TCU → server)
 

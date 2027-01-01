@@ -1,8 +1,8 @@
 # `tcu_re_scripts/` — original firmware-analysis scripts
 
 The scripts used for the static analysis of the published TCU firmware dump
-(SW 06.42R) that is documented in `docs/stock-tcu-*.md`, `docs/evcan-telemetry.md`
-and `docs/protocol-navi-usb.md`. They are **original code** (GPLv3 like the rest
+(SW 06.42R) that is documented in `docs/original-tcu/stock-tcu-*.md`, `docs/evcan-telemetry.md`
+and `docs/original-tcu/protocol-navi-usb.md`. They are **original code** (GPLv3 like the rest
 of the repository); the firmware they read is **not** in this repository —
 point them at a local copy of `nissan-leaf-tcu` → `firmware-06.42/`.
 

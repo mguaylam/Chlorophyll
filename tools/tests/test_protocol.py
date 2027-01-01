@@ -139,7 +139,7 @@ def test_data_packet_telemetry_round_trip():
 def test_parse_charge_status_response():
     # 02 00 0008 28 02 00 90 — destination 0x28, command 1, bit 7 set: the
     # stock TCU treats this as "authenticated", so the command is accepted
-    # (docs/protocol-server.md, "Command byte").
+    # (docs/original-tcu/protocol-server.md, "Command byte").
     resp = parse_response(bytes.fromhex("0200000828020090"))
     assert resp.message_type == 0x02
     assert resp.destination == 0x28

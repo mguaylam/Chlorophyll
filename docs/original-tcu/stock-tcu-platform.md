@@ -20,7 +20,7 @@ Related pages: [stock-tcu-coding.md](stock-tcu-coding.md) (configuration and
 provisioning) · [stock-tcu-power-wake.md](stock-tcu-power-wake.md) ·
 [stock-tcu-session.md](stock-tcu-session.md) · [stock-tcu-sms.md](stock-tcu-sms.md) ·
 [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md) · [protocol-navi-usb.md](protocol-navi-usb.md) ·
-[evcan-telemetry.md](evcan-telemetry.md).
+[evcan-telemetry.md](../evcan-telemetry.md).
 
 ## 1. Hardware architecture
 
@@ -137,10 +137,10 @@ gen-2 images carry no MCU blob) and no public dump exists
 
 What the baseband side gives instead is complete: the **IPC catalogue** (every
 signal the S12 delivers and every command the baseband can issue — see
-[evcan-telemetry.md](evcan-telemetry.md)), which is all the application ever
+[evcan-telemetry.md](../evcan-telemetry.md)), which is all the application ever
 sees of the car. The raw CAN identifiers live in the S12 and are taken from
 public Leaf CAN documentation (OVMS, `leaf_can_bus_messages`) — see
-[evcan-telemetry.md](evcan-telemetry.md). Reading a chip directly (BDM header
+[evcan-telemetry.md](../evcan-telemetry.md). Reading a chip directly (BDM header
 present, works only if unsecured) remains possible `[TO MEASURE]` but is not on
 the critical path.
 
@@ -154,4 +154,4 @@ the critical path.
   `stock-tcu-*` pages.
 - The factory wake/power model (S12 always-on, baseband mostly asleep) maps
   onto ESP32 deep sleep + LTE modem sleep — see
-  [stock-tcu-power-wake.md](stock-tcu-power-wake.md) and [hardware.md](hardware.md).
+  [stock-tcu-power-wake.md](stock-tcu-power-wake.md) and [hardware.md](../hardware.md).

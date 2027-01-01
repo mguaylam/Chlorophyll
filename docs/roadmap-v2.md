@@ -70,7 +70,7 @@ Calculated, not measured. Data cost at CA$0.03 per MB, the Simbase price noted i
 
 - **Compression matters more than the USB speed.** With the P4's USB port the limit becomes the network: 5 Mbit/s up at best for this modem.
 - **The cable from the navigation unit is the next limit**: 12 Mbit/s, inferred from the endpoint sizes
-  ([protocol-navi-usb.md](protocol-navi-usb.md) §10), about 0.5 to 1 MB/s in practice. Raw 640 × 480 video would pass at only 1 to 2
+  ([protocol-navi-usb.md](original-tcu/protocol-navi-usb.md) §10), about 0.5 to 1 MB/s in practice. Raw 640 × 480 video would pass at only 1 to 2
   images/s. The unit must send **at least JPEG**, about 10 to 20 images/s, which the P4 decodes and encodes again in H.264.
 - The serial port of version 1 is limited to 460 kbit/s because Quectel advises against more on this card
   `[VERIFIED: hardware design V1.2]`.

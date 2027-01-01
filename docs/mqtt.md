@@ -5,7 +5,7 @@ messages may still change. Chlorophyll talks **MQTT directly** for everything ab
 car, instead of the original CARWINGS protocol on
 port 55230. The car is hidden entirely behind MQTT topics: the server and the apps
 never see a CAN frame. The original protocol stays documented in
-[protocol-server.md](protocol-server.md) as a reference. The navigation unit's online
+[protocol-server.md](original-tcu/protocol-server.md) as a reference. The navigation unit's online
 services take a separate path: [radio-gateway.md](radio-gateway.md).
 
 ## Why
