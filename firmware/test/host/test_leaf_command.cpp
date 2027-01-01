@@ -86,7 +86,7 @@ TEST_CASE_FIXTURE(Bench, "a car that never answers gets each request once, not m
     CHECK(command.progress() == LeafCommand::Progress::kFailed);
     CHECK(command.failure() == Reason::kNoAnswer);
     CHECK(sent.size() == 3 + 24 + 1);
-    CHECK(now - 100s < 8s);
+    CHECK(now - 100s < 15s);
 }
 
 TEST_CASE_FIXTURE(Bench, "a car that stays silent until the request still obeys") {
@@ -127,6 +127,25 @@ TEST_CASE_FIXTURE(Bench, "a car that talks without saying whether it stays awake
         receive(now - all_sent < 10s ? kClimateOff : kHeating);
     };
     CHECK(run(Action::kClimateOn).progress() == LeafCommand::Progress::kConfirmed);
+}
+
+TEST_CASE_FIXTURE(Bench, "a car that only answers after the last request") {
+    Uptime all_sent{};
+    std::vector<CanFrame> answer;
+    car_does = [&] {
+        if (count(0x66) < 24) return;
+        if (all_sent == 0ms) all_sent = now;
+        if (now - all_sent < 5s) return;
+        receive(kKeepAwake);
+        for (const CanFrame& frame : answer) receive(frame);
+    };
+    SUBCASE("and obeys") {
+        answer = {kCharging};
+        CHECK(run(Action::kChargeStart).progress() == LeafCommand::Progress::kConfirmed);
+    }
+    SUBCASE("and does not obey: it did wake up") {
+        CHECK(run(Action::kChargeStart).failure() == Reason::kNotConfirmed);
+    }
 }
 
 TEST_CASE_FIXTURE(Bench, "a refresh has nothing to send to a silent car") {

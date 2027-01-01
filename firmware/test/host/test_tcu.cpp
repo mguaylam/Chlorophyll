@@ -100,7 +100,7 @@ TEST_CASE_FIXTURE(Desk, "the transceiver may transmit only while a command runs"
     send("climate_on");
     run(10ms);
     CHECK(may_transmit);
-    run(8s);  // no car answers
+    run(15s);  // no car answers
     CHECK(results.back().contains("no_answer"));
     CHECK_FALSE(may_transmit);
 }
@@ -317,7 +317,7 @@ TEST_CASE_FIXTURE(Desk, "a broker that never acknowledges does not keep the TCU 
 TEST_CASE_FIXTURE(Desk, "deep sleep before the broker has the result: it is published at the next start") {
     broker_acknowledges = false;
     send("climate_on");
-    run(8s);  // no car answers
+    run(15s);  // no car answers
     results.clear();
 
     Tcu next(*this, memory, flash);

@@ -58,13 +58,13 @@ void Car::decode(const CanFrame& frame, Uptime now) {
         case 0x390: {
             if (frame.size < 6) break;
             const int status = d[5] >> 1 & 0x3F;  // 4 charging, 12 waiting for the timer, 2 finishing
-            const int voltage = d[3] >> 3 & 3;    // 1 = 100 V, 2 = 200 V
-            // Status 4 alone also shows up before the mains arrives, and for a whole drive on another car. In the
-            // 2015 captures, the battery only charges with this bit too.
-            const bool mains = d[3] & 0x20;
-            state_.charging = status == 4 && mains;
+            const int voltage = d[3] >> 3 & 3;    // 1 = 100 V, 2 = 200 V, 3 abnormal
+            const bool cable = d[3] & 0x20;       // OVMS calls it the AC relay; also set while waiting for the timer
+            // Status 4 alone also shows up before any current flows. In the 2015 captures, all at 120 V, the
+            // battery only charges with a voltage too: docs/leaf-2015.md.
+            state_.charging = status == 4 && cable && voltage != 0;
             charging_seen_ = now;
-            const bool plugged = mains || status == 2 || status == 12 || voltage == 1 || voltage == 2;
+            const bool plugged = cable || status == 2 || status == 12 || voltage != 0;
             state_.plugged = plugged ? std::optional(true) : std::nullopt;
             break;
         }

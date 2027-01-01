@@ -63,7 +63,9 @@ Problems 1 to 6 are **corrected in the schematic and on the PCB** since 2026-12-
 
 - **Waking up**: ACC, IGN, CAN_WAKE_N, RI and WAKE# are all active low, with resistors on the board. One EXT1 group ("any low") covers them.
   The modem's TXD (GPIO18) is in it too, as a third message bell: a Quectel forum user saw no RI pulse for data on an open connection
-  `[TO MEASURE]`. The first bytes are lost, which does not matter for a bell.
+  `[TO MEASURE]`. The first bytes are lost, which does not matter for a bell. Its pulses are not made longer: keep the UART at 115,200
+  bit/s or less before sleep, where a line end holds TXD low for about 35 µs (22 needed). Count a wake-up without a recorded pin as a
+  ring, and turn off the other messages of the modem before sleep: each one would ring.
   A pin that is already low would wake the chip at once: leave it out of the group. This is the case of ACC and IGN with the car on, and
   of RI, WAKE# and TXD with the modem off.
 - **After deep sleep**, GPIO10 must be high **before** its hold is released, or each message would cut the modem.

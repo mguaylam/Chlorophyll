@@ -137,7 +137,8 @@ Payloads are JSON in UTF-8. Times are UTC, ISO 8601. Unknown fields are ignored,
 | `storage_failed` | The TCU cannot write to its flash, so it could not avoid running the command twice. If the flash works again after a restart, the command may still run until it expires |
 | `queue_full` | 8 commands are already waiting, or 5 planned ones |
 | `interrupted` | The TCU restarted while running it. It is not run again |
-| `no_answer`, `car_asleep` | The car did not wake up, or went to sleep twice before the end |
+| `no_answer` | The car stayed silent. If `sent` came first, the request was sent all the same: the car may still have obeyed |
+| `car_asleep` | The car went to sleep twice before the end |
 | `not_confirmed` | Sent, but the car did not show the change within 30 s `[TO MEASURE]` |
 
 `confirmed` means that **the car itself** shows the expected change on the CAN bus,

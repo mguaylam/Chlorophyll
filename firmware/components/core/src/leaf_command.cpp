@@ -21,6 +21,7 @@ constexpr int kRepeats = 24;
 constexpr Uptime kPeriod = 100ms;
 constexpr Uptime kEndDelay = 900ms;  // `46` ends a climate request, 1 s after the 23rd frame
 
+constexpr Uptime kSilenceTimeout = 10s;   // for a car silent since its wake-up [TO MEASURE]
 constexpr Uptime kConfirmTimeout = 30s;   // [TO MEASURE]
 constexpr Uptime kRefreshTimeout = 10s;   // the car stays awake about 8 s
 
@@ -97,6 +98,7 @@ bool LeafCommand::may_send(Uptime now, const Car& car) {
 }
 
 std::optional<TxFrame> LeafCommand::confirm(Uptime now, const Car& car) {
+    if (car.awake(now)) blind_ = false;  // it answered at last, and has the normal time to obey
     if (action_ == Action::kClimateOn && !end_sent_) {
         if (now - phase_start_ < kEndDelay) return std::nullopt;
         end_sent_ = true;
@@ -104,7 +106,7 @@ std::optional<TxFrame> LeafCommand::confirm(Uptime now, const Car& car) {
     }
     if (shown_by(car)) {
         enter(Progress::kConfirmed, now);
-    } else if (blind_ && car.asleep(now) && now - phase_start_ >= kWakeTimeout) {
+    } else if (blind_ && now - phase_start_ >= kSilenceTimeout) {
         fail(Reason::kNoAnswer);
     } else if (now - phase_start_ >= (action_ == Action::kRefresh ? kRefreshTimeout : kConfirmTimeout)) {
         fail(Reason::kNotConfirmed);

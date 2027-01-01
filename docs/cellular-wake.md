@@ -117,7 +117,7 @@ If the TCU has found no network since the 12 V was connected, it tries less and 
 While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do.
 
 Before each deep sleep, in this order: publish `state`, `battery` and `link`, confirm that the doorbell is connected and subscribed,
-check that RI and WAKE# are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
+check that RI, WAKE# and the modem's TXD are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
 
 ## When something fails
 
