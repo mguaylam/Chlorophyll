@@ -95,12 +95,12 @@ def cap(v, c, size="0603"):
     m = {"0603": "1608", "0805": "2012", "1206": "3216", "1210": "3225"}[size]
     return ("Device", "C", v, f"Capacitor_SMD:C_{size}_{m}Metric", c)
 P = {
-    "0R": R("0", "C21189"), "1R": R("1", "C22936"), "22R": R("22", "C23345"), "120R": R("120", "C22787"), "1k": R("1k", "C21190"),
+    "0R": R("0", "C21189"), "1R": ("Device", "R", "1", "Resistor_SMD:R_1206_3216Metric", "C17928"), "22R": R("22", "C23345"), "120R": R("120", "C22787"), "1k": R("1k", "C21190"),
     "10k": R("10k", "C25804"), "22k": R("22k", "C31850"), "15k": R("15k", "C22809"), "4k7": R("4.7k", "C23162"), "47k": R("47k", "C25819"), "68k": R("68k", "C23231"),
     "100k": R("100k", "C25803"), "220k": R("220k", "C22961"), "200k": R("200k", "C25811"),
     "470k": R("470k", "C23178"), "1M": R("1M", "C22935"),
     "100p": cap("100p", "C14858"), "2n2": cap("2.2n 50V", "C1604"), "22n": cap("22n", "C21122"), "100n": cap("100n 50V", "C14663"), "1u": cap("1u 50V", "C15849"),
-    "10u": cap("10u 25V", "C15850", "0805"), "4u7_50": cap("4.7u 50V", "C29823", "1206"), "10u_50": cap("10u 50V", "C13585", "1206"),
+    "22u": cap("22u 25V", "C45783", "0805"), "4u7_50": cap("4.7u 50V", "C29823", "1206"), "10u_50": cap("10u 50V", "C13585", "1206"),
     "47u": cap("47u 10V", "C96123", "1206"),
     "100u": cap("100u 6.3V", "C15008", "1206"),
     "470u": ("Device", "C_Polarized", "470u 6.3V 18m", "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", "C402828"),      # Panasonic 6TPE470MI, polymer
@@ -152,7 +152,7 @@ def row(sh, y, items, x0=12, dx=9):
 sheet("power", "Power supplies", [
     "+12V_IN (M67 B+) > PTC > TVS > reverse Schottky > +12V_P. The car fuse is 20 A, so the board has its own.",
     "SMBJ24CA clamps at 38.9 V: the buck, rated 60 V, is the only chip on this rail.",
-    "C2, C37 and R49 (1 ohm) damp the ringing of the 12 V wire; they replace a 100 uF electrolytic. TO VERIFY on the bench.",
+    "C2, C37 and R49 (1 ohm, 1206: it takes a pulse at each connection) damp the ringing of the 12 V wire; they replace a 100 uF electrolytic. TO VERIFY on the bench.",
     "Buck 3.31 V, about 485 kHz (RT 200k). Starts at about 6.3 V, stops at about 4.7 V.",
     "Compensation: 10k + 22n, 100p, computed for about 100 uF effective. TO VERIFY on the bench.",
     "Modem switch: two AO3401A in parallel, off by default, gate slope set by R 22k and C 100n (about 1 V/ms).",
@@ -185,7 +185,7 @@ part("mcu", "U3", "ESP", 60, 48, {1: "GND", 40: "GND", 41: "GND", 2: "+3V3", 3: 
     4: "IGN_N", 5: "CAN_RXD", 24: "CAN_TXD_MCU", 7: "CAN_RS", 12: "CAN_WAKE_N", 17: "MODEM_WAKE_N", 18: "MODEM_PWR_EN", 19: "MODEM_RI", 20: "MODEM_DTR",
     21: "MODEM_RST", 22: "HSD_IN", 8: "HSD_STATUS", 9: "MODEM_RTS_MCU", 25: "MODEM_CTS_MCU", 10: "MODEM_RXD_MCU", 11: "MODEM_TXD_MCU", 13: "USB_DN", 14: "USB_DP", 23: "VBUS_SENSE",
     31: "LED_A", 36: "PROG_RX", 37: "PROG_TX", 6: "EXP_IO6", 32: "EXP_IO39", 33: "EXP_IO40", 34: "EXP_IO41", 35: "EXP_IO42"})
-row("mcu", 18, [("10u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
+row("mcu", 18, [("22u", "+3V3", "GND"), ("100n", "+3V3", "GND"), ("10k", "+3V3", "ESP_EN"), ("1u", "ESP_EN", "GND"), ("10k", "+3V3", "ESP_IO0"), ("1k", "LED_A", "LED_K"), ("LED", "GND", "LED_K")], x0=92)
 row("mcu", 78, [("1k", "CAN_RXD", "CAN_WAKE_K", {"ref": "R57"}), ("BAT54", "CAN_WAKE_K", "CAN_WAKE_N", {"ref": "D12"}), ("100k", "+3V3", "CAN_WAKE_N", {"ref": "R56"}),
     ("2n2", "CAN_WAKE_N", "GND", {"ref": "C40"}), ("10k", "+3V3", "CAN_TXD_MCU", {"ref": "R58"})], x0=92)
 part("mcu", "J4", "HDR", 110, 48, {1: "+3V3", 2: "GND", 3: "PROG_TX", 4: "PROG_RX", 5: "ESP_EN", 6: "ESP_IO0"})
@@ -195,7 +195,7 @@ part("mcu", "J9", "HDR7", 128, 48, {1: "+3V3", 2: "GND", 3: "EXP_IO39", 4: "EXP_
 sheet("vehicle", "Vehicle: M67, M68, CAN, USB", [
     "M67 pin numbers are Hirose pads; N-names are Nissan terminals (docs/tcu-board.md). Terminals 9/10 are EV-CAN: manual, plus one CAN protector per line on the original board.",
     "No CAN termination by default, like the original board: JP1 stays open. R 0R in CAN_H and CAN_L isolate the block for bring-up.",
-    "TCAN3414: CAN_RS (pin STB) high = standby, 10 uA. It still listens: a normal CAN frame pulls CAN_RXD low and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset. Bus pins withstand -58 to 58 V.",
+    "TCAN3414: CAN_RS (pin STB) high = standby, 10 uA. RXD stays high until a wake-up pattern, which any normal frame holds; then CAN_RXD follows the bus and wakes the ESP32 through CAN_WAKE_N. R40 keeps it in standby at reset. Bus pins withstand -58 to 58 V.",
     "VBUS is only sensed, never driven. VN800PS and its parts are not fitted: needed up to model year 2012 only.",
     "M68 pin numbers are Hirose pads = Nissan terminal minus 40 (Hirose drawing); SH = shell, terminal 57.",
     "TP8 to TP11: the other terminals of M68 that have a wire in a 2015 car (41, 42, 49, 46). Pads only, never connect them to the ESP32 without protection."])

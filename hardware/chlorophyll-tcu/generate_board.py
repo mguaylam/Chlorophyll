@@ -31,7 +31,7 @@ PLACE = {
     # 3.3 V buck
     "C3": (85.15, 50.4, 270), "C4": (81.1, 50.4, 270), "C5": (87.15, 50.4, 270),
     "U1": (92.0, 49.0, 0), "C6": (92.0, 45.2, 0), "D3": (98.3, 45.6, 90), "L1": (105.2, 46.4, 0),
-    "R3": (88.0, 45.2, 0), "R4": (88.0, 52.7, 0), "R5": (91.2, 52.7, 0),
+    "R3": (88.0, 54.3, 0), "R4": (88.0, 52.7, 180), "R5": (91.2, 52.7, 0),
     "R8": (98.2, 54.6, 0), "C10": (101.6, 54.6, 0), "C11": (101.6, 52.8, 0), "R6": (98.2, 51.0, 0), "R7": (98.2, 52.8, 0),
     "C7": (112.0, 46.4, 90), "C8": (107.6, 54.2, 270), "C9": (110.0, 54.2, 270),
     # modem switch and bulk capacitors
@@ -73,7 +73,7 @@ PLACE = {
 HEIGHT = {"D_SMB": 2.6, "D_SOD-123": 1.35, "D_SMA": 2.6, "L_Sunlord_SWPA8040S": 4.2, "ESP32-S3-WROOM-1": 3.4, 
           "SOIC-8_3.9x4.9mm_P1.27mm": 1.75, "TI_SO-PowerPAD-8": 1.7, "C_1206_3216Metric": 1.9, "CP_EIA-7343-31_Kemet-D": 3.0, "C_0805_2012Metric": 1.45,
           "Fuse_1812_4532Metric": 1.7, "SOT-23": 1.12, "SOT-23-6": 1.45, "C_0603_1608Metric": 0.95, "R_0603_1608Metric": 0.55,
-          "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "PinHeader_1x07_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
+          "R_1206_3216Metric": 0.65, "LED_0603_1608Metric": 0.9, "nanoSIM_Hinged_CUI_NSIM-2-C": 1.5, "PinHeader_1x06_P2.54mm_Vertical": 11.5, "PinHeader_1x05_P2.54mm_Vertical": 11.5, "PinHeader_1x07_P2.54mm_Vertical": 11.5, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.3}
 # name, x1, y1, x2, y2, highest part allowed (caliper readings and 3D scan of the case, 2026-12-31; modem drawing)
 LIMITS = [("SIM door side, left of x = 50", 22, 0, 50, 70, 2.0), ("next to the SIM door, x 50 to 70", 50, 0, 70, 66, 3.0), ("under the modem card", 84.5, 5, 128.8, 36.2, 1.2),
           ("left rail of the SIM door", 26.6, 14, 30.6, 52.0, 0), ("right rail of the SIM door", 48.5, 14, 53.8, 52.0, 0), ("beside and below the SIM holder, kept free", 22, 44, 55, 65, 0), ("upper brass insert", 143.5, 16, 150, 28, 0.4), ("lower brass insert", 143.5, 48, 150, 61, 0.4)]
@@ -148,6 +148,30 @@ def logo(b, x, y, width):
         z = pcbnew.PCB_SHAPE(b); z.SetShape(pcbnew.SHAPE_T_POLY); z.SetPolyShape(pcbnew.SHAPE_POLY_SET(done.Outline(i))); z.SetLayer(pcbnew.F_SilkS); z.SetFilled(True); z.SetWidth(0); b.Add(z)
 
 
+def place_names(b):
+    """Put each printed part name beside its part, clear of pads, holes, printed lines and other names."""
+    gap = mm(.2); grow = lambda r: pcbnew.BOX2I(pcbnew.VECTOR2I(r.GetLeft() - gap, r.GetTop() - gap), pcbnew.VECTOR2L(r.GetWidth() + 2 * gap, r.GetHeight() + 2 * gap))
+    fs = list(b.GetFootprints()); busy = [grow(p.GetBoundingBox()) for f in fs for p in f.Pads()]
+    for f in fs: busy += [grow(g.GetBoundingBox()) for g in f.GraphicalItems() if g.GetLayer() == pcbnew.F_SilkS]
+    for d in b.GetDrawings():
+        if d.GetLayer() == pcbnew.F_SilkS: busy.append(grow(d.GetBoundingBox()))
+    for f in sorted(fs, key=lambda f: f.GetReference()):
+        t = f.Reference()
+        if not t.IsVisible() or t.GetLayer() != pcbnew.F_SilkS: continue
+        body = [p.GetBoundingBox() for p in f.Pads() if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH] + [g.GetBoundingBox() for g in f.GraphicalItems() if g.GetLayer() == pcbnew.F_SilkS]
+        x1, y1, x2, y2 = min(r.GetLeft() for r in body), min(r.GetTop() for r in body), max(r.GetRight() for r in body), max(r.GetBottom() for r in body)
+        t.SetTextAngleDegrees(0); t.SetKeepUpright(False); w, h = t.GetBoundingBox().GetWidth() // 2, t.GetBoundingBox().GetHeight() // 2; best = None
+        for k in range(0, 31):                               # further and further from the part, by 0.1 mm
+            g = mm(.25 + .1 * k); xs = [x1 + (x2 - x1) * i // 8 for i in (4, 3, 5, 2, 6, 1, 7, 0, 8)]; ys = [y1 + (y2 - y1) * i // 8 for i in (4, 3, 5, 2, 6, 1, 7, 0, 8)]
+            for x, y in [(x, y1 - g - h) for x in xs] + [(x, y2 + g + h) for x in xs] + [(x1 - g - w, y) for y in ys] + [(x2 + g + w, y) for y in ys]:
+                r = pcbnew.BOX2I(pcbnew.VECTOR2I(int(x - w), int(y - h)), pcbnew.VECTOR2L(2 * w, 2 * h))
+                if r.GetTop() < mm(OY + .5) or r.GetBottom() > mm(OY + H - .5) or r.GetLeft() < mm(OX + .5) or r.GetRight() > mm(OX + W - .5): continue      # off the board
+                if not any(r.Intersects(o) for o in busy): best = (x, y, r); break
+            if best: break
+        if not best: print("no room for the name of", f.GetReference()); continue
+        t.SetPosition(pcbnew.VECTOR2I(int(best[0]), int(best[1]))); busy.append(grow(best[2]))
+
+
 def main():
     comps, nets = netlist()
     out = HERE / f"{PROJ}.kicad_pcb"
@@ -185,13 +209,16 @@ def main():
         if not c["fp"]: missing.append(ref); continue
         lib, name = c["fp"].split(":"); d = HERE / "Chlorophyll.pretty" if lib == "Chlorophyll" else Path(f"/usr/share/kicad/footprints/{lib}.pretty")
         f = pcbnew.FootprintLoad(str(d), name); f.SetFPID(pcbnew.LIB_ID(lib, name)); f.SetReference(ref); f.SetValue(c["value"]); f.SetPath(pcbnew.KIID_PATH(c["path"]))
-        f.SetDNP(c["dnp"]); f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(.8), mm(.8))); f.Reference().SetTextThickness(mm(.12))
+        f.SetDNP(c["dnp"]); f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(1), mm(1))); f.Reference().SetTextThickness(mm(.15))
         if re.match(r"[RC]\d|TP", ref) and "Elec" not in name: f.Reference().SetLayer(pcbnew.F_Fab)      # keeps the silkscreen readable
         if c["lcsc"]: f.SetField("LCSC", c["lcsc"]); f.GetField("LCSC").SetVisible(False)
         b.Add(f); x, y, r = PLACE[ref]; f.SetPosition(P(x, y)); f.SetOrientationDegrees(r)
         if ref == "U3":                                      # thermal vias: 0.2 mm in KiCad's footprint, 0.3 mm is the standard drill
             for p in f.Pads():
                 if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH: p.SetDrillSize(pcbnew.VECTOR2I(mm(.3), mm(.3))); p.SetSize(pcbnew.VECTOR2I(mm(.6), mm(.6)))
+            for p in list(f.Pads()):                         # soldered by hand: no solder paste, it would hold the module up
+                if not p.IsOnLayer(pcbnew.F_Cu): f.Remove(p)
+                else: l = p.GetLayerSet(); l.RemoveLayer(pcbnew.F_Paste); p.SetLayerSet(l)
         for p in f.Pads():
             if (ref, p.GetNumber()) in netof: p.SetNet(netof[ref, p.GetNumber()])
     extra = set(PLACE) - set(comps); assert not extra, extra
@@ -201,6 +228,9 @@ def main():
     logo(b, 9, 7.5, 52)
     text(19, 4, "TCU rev A - DRAFT", pcbnew.F_SilkS)
     for i, t in enumerate(("3V3", "GND", "39", "40", "41", "42", "6")): text(PLACE["J9"][0] + 2.54 * i, PLACE["J9"][1] - 2.5, t, pcbnew.F_SilkS, .8)      # GPIO numbers of J9
+    for i, t in enumerate(("3V3", "GND", "TX", "RX", "EN", "IO0")): text(PLACE["J4"][0] + 2.54 * i, PLACE["J4"][1] + 2.5, t, pcbnew.F_SilkS, .8)
+    text(76, PLACE["J8"][1], "GND D- D+ TX RX", pcbnew.F_SilkS, 1); text(109.5, PLACE["J8"][1], "TX RX: 1.8V ONLY", pcbnew.F_SilkS, 1)
+    place_names(b)
     pcbnew.SaveBoard(str(out), b)
     pro = HERE / f"{PROJ}.kicad_pro"; j = json.loads(pro.read_text())      # rules: within JLCPCB's standard 2-layer process
     d = j.setdefault("board", {}).setdefault("design_settings", {})
