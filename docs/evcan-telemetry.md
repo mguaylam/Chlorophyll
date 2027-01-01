@@ -100,7 +100,7 @@ All rows `[TO MEASURE: sniff]`.
 | `realCapSeg` / `fullCapSeg` | **0x5BC** (EV) | mux = `d[4]&1`; bars = `d[2]>>4` (mux 0 remaining, mux 1 full) | AZE0: 0..15 → 0..12 display bars | `[TO CONFIRM: OVMS + DBC]` |
 | `chargeTime100v/200v/200v6kw` | **0x5BC** (EV) | mux `(d[5]<<3 \| d[6]>>5)&0x1F` (5 = 6 kW full, 8 = 200 V full, 11 = 100 V full; 18/21/24 = to 80 %); value `(d[6]<<8 \| d[7])&0x1FFF` | minutes; 0x1FFF = n/a. DBC field is 13-bit, the firmware's value 11-bit — the S12 narrows it | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
 | `lbFullcap` | **0x5BC** (EV) | ZE0 formula `(d[1]&0x3F)<<4 \| d[2]>>4` → GIDs = raw + 250; **no full-GID signal on AZE0** — derive from the configured pack capacity or mux 1 | — | `[TO CONFIRM: OVMS — ZE0 branch only]`, AZE0 `[TBD]` |
-| `chgSta` | **0x390** (EV) charger status | `(d[5]>>1)&0x3F` — `OBC_Charge_Status` (1 idle/QC, 2 finished, 4 charging, 8/9 idle, 12 timer-wait); interruption flag on **0x1D4** `(d[6]>>7)==0` while charging | 6-bit status → the firmware's 0..3 is a derived enum | `[VERIFIED: 2015 capture]` for 4, 12, 2, 0 and 8; 0..3 mapping `[TBD]` |
+| `chgSta` | **0x390** (EV) charger status | `(d[5]>>1)&0x3F` — `OBC_Charge_Status` (1 idle/QC, 2 finished, 4 charging, but also seen without line voltage ([leaf-2015.md](leaf-2015.md#waking-and-reading-the-car)), 8/9 idle, 12 timer-wait); interruption flag on **0x1D4** `(d[6]>>7)==0` while charging | 6-bit status → the firmware's 0..3 is a derived enum | `[VERIFIED: 2015 capture]` for 4, 12, 2, 0 and 8; 0..3 mapping `[TBD]` |
 | `qccondet` | **0x390** (EV) | `d[4]&0x40` — `OBC_Flag_QC_Relay_On_Announcement` | 1 = connected | `[TO CONFIRM: OVMS + DBC]` |
 | `acvoljudg` | **0x390** (EV) | `(d[3]>>3)&3` — `OBC_Status_AC_Voltage` (0 none, 1 = 100 V, 2 = 200 V, 3 abnormal) | OVMS: value × 110 V | `[TO CONFIRM: OVMS + DBC]` `[VERIFIED: 2015 capture]` |
 | `heatingExist` | **0x5C0** (EV) | `d[4]&1` — `LB_HEATEXIST` | 1 = heater present | `[TO CONFIRM: OVMS + DBC]` |
@@ -108,7 +108,7 @@ All rows `[TO MEASURE: sniff]`.
 | `vcmStatus` | **0x50B** (EV) / **0x50A** (CAR, "identical on EV CAN and CAR CAN" per the DBC) | `VcmActivation` (big-endian in the DBC: 0x50B `17\|2@0` = `d[2]&3`; 0x50A `7\|2@0` = `d[0]>>6`) — `0 "NON"`, `2 "READY"` | matches the firmware's {0, 2} exactly | `[TO CONFIRM: DBC]` `[VERIFIED: 2015 capture]` |
 | `vcmShift` | **0x421** (CAR) | `(d[0]>>3)&7` — `DashShifterPosition` (0/1 park, 2 reverse, 3 neutral, 4 drive) | park encoding differs between the sources (OVMS 0/1, DBC 1) | `[TO CONFIRM: OVMS + DBC]` |
 | `evsest2` | `[TBD]` — candidate **0x390** `d[3]&0x20` (AC relay → pilot) | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
-| `priAcDcm` | `[TBD]` — candidate **0x54B** (EV) `d[1]`: 0x4B heating / 0x71 cooling for remote. `d[0]==0x10` alone is **not enough**: it is also 0x10 with the car off and climate off, where `d[1]` is 0x08 `[VERIFIED: 2015 capture]` | — | — | `[TO CONFIRM: OVMS]`, bit `[TBD]` |
+| `priAcDcm` | `[TBD]` — candidate **0x54B** (EV) `d[1]`: 0x4B heating / 0x71 cooling for remote. `d[0]==0x10` alone is **not enough**: it is also 0x10 with the car off and climate off, where `d[1]` is 0x08 `[VERIFIED: 2015 capture]` | — | — | `10 4B` after a factory climate request `[VERIFIED: Carwings capture]`; `71` `[TO CONFIRM: OVMS]`; bit `[TBD]` |
 | `ChargeOption` | `[TBD]` — indirect only (0x5BC mux value 5 present) | — | — | `[TBD]` |
 | `acExpectSum` | `[TBD]` — candidates **0x54F** (EV) `ACPowerConsumption`, **0x510** (CAR) `ClimateControlPowerConsumption` | — | — | `[TBD]` |
 | `ave ele cmp ac ON/OFF` | `[TBD]` — no 10-bit consumption signal in the AZE0 DBCs | — | — | `[TBD]` |
@@ -145,7 +145,7 @@ on the EV-CAN, one data byte**, 500 kbit/s:
 
 | Command | Byte | Evidence |
 |---|---|---|
-| Remote climate ON | `4E` | started climate on a 2015 car `[TO CONFIRM: esp32-obd-dongle field test]`; same value in OVMS and the community sheet |
+| Remote climate ON | `4E` | started climate on a 2015 car `[TO CONFIRM: esp32-obd-dongle field test]`; same value in OVMS and the community sheet, and sent by a factory TCU, probably of a 2013 car `[VERIFIED: Carwings capture]` |
 | Remote climate OFF | `56` | OVMS + community sheet; "less exercise" on the 2015 car `[TO CONFIRM]` |
 | Start charging | `66` | same as climate OFF `[TO CONFIRM]` |
 | Status, no request (car on) | `46` | `[VERIFIED: 2015 capture]` |
@@ -153,15 +153,17 @@ on the EV-CAN, one data byte**, 500 kbit/s:
 
 1. **Wake the car.** Two sequences are published:
    - `0x68C`, one byte `00`: what the **factory TCU** sends once when the bus wakes
-     `[VERIFIED: 2015 capture, off_to_brake_to_ready]`; that it wakes the car by
-     itself is not captured. The community sheet
+     `[VERIFIED: 2015 capture, off_to_brake_to_ready]`; in the
+     [Carwings capture](leaf-2015.md) it is the first frame on a silent bus, and the car answers
+     `[VERIFIED: Carwings capture]`. Not yet seen on a sleeping 2015 car. The community sheet
      says 2011–2012 cars also have a logic line from TCU to VCM, while "'13+ just
      use this message" `[TO CONFIRM: community CAN sheet, row 68c]`.
    - `0x679` `00`, then `0x5C0` with eight `00`: what OVMS sends to 2013–2015
      cars, and what the 2015 field test used. These imitate other modules (VCM
      and battery controller), so prefer `0x68C` and keep this pair as a fallback.
-2. **Send the command byte 24 times, every 100 ms** (OVMS and field test).
-3. For climate ON, send `46` once, 1 s after the 23rd command frame.
+2. **Send the command byte 24 times, every 100 ms** (OVMS, field test, and the factory TCU in the Carwings capture).
+3. For climate ON, send `46` once, 1 s after the 23rd command frame (OVMS). The factory TCU sent one `46` before the
+   command, then 16 `46` and its usual `86` `[VERIFIED: Carwings capture]`.
 
 **What the field test covers** `[TO CONFIRM: esp32-obd-dongle@7b075ba]`: one 2015
 AZE0, 24 kWh, US market, **original TCU removed**, connected at the OBD port with
@@ -205,7 +207,8 @@ S12 ([stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md)) `[TO CONFIRM: in
 
 - **A periodic `0x56E`, one byte, every 100 ms** while the EV-CAN is awake: `46` car
   on, `86` car off `[VERIFIED: 2015 capture]`. This is why OVMS's commands are overridden
-  while the factory TCU is connected.
+  while the factory TCU is connected. The replacement does not send it at first, and would only do so while `0x50B` `d[3]>>6`
+  is 3: [rule 1](leaf-2015.md#rules-for-the-replacement).
 - **Silence when told.** The TCU stops as soon as `0x50B` `d[3]>>6` changes from 3 to 0
   `[VERIFIED: 2015 capture]`. Sending on a sleeping bus keeps waking the car and can drain the
   12 V battery: see the rules in [leaf-2015.md](leaf-2015.md).
@@ -253,7 +256,8 @@ to settle the open points below, and can wait.
 Still open for the capture: the `chgSta` 0..3 mapping, `lbFullcap` on the
 AZE0, `ChargeOption`, `acExpectSum`, `ave ele cmp AC ON/OFF`, the exact
 `evsest2` / `priAcDcm` bits, the heater "granted" bit (0x50A vs 0x50B), the
-battery-heater command, and a real remote command from the factory TCU.
+battery-heater command, and a remote command from the factory TCU of a 2015 car
+(a climate start of an older car is public, see [leaf-2015.md](leaf-2015.md)).
 
 ## Reference sources
 
@@ -267,6 +271,8 @@ battery-heater command, and a real remote command from the factory TCU.
   therefore not independent of OVMS; its field test is.
 - `NissanLeafCANData`, https://github.com/ukoda/NissanLeafCANData, commit `fec9053`:
   raw 2015 captures by danjulio. No licence file: only facts are quoted, no data copied.
+- `Carwings capture`, http://www.savvycan.com/leaf-cc-remotely.zip: factory remote climate start, by Collin Kidder,
+  described in [leaf-2015.md](leaf-2015.md). No licence file either: no data copied.
 - Community CAN sheet, linked from the OVMS source (tab `EVcan`, rows 56e and 68c):
   https://docs.google.com/spreadsheets/d/1EHa4R85BttuY4JZ-EnssH4YZddpsDVu6rUFm0P7ouwg
 - See [references/](../references/README.md). Only short factual extracts
