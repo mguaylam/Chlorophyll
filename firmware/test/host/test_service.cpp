@@ -35,7 +35,8 @@ TEST_CASE("the page only answers to an address by number") {
 TEST_CASE("the status leaves out a voltage that cannot be read") {
     PageStatus status{.version = "1", .update_refusal = "car_on"};
     CHECK(to_json(status) == R"({"version":"1","on_trial":false,"configured":false,"network":false,)"
-                             R"("connected":false,"ignition":false,"update_refusal":"car_on"})");
+                             R"("connected":false,"ignition":false,"update_refusal":"car_on",)"
+                             R"("release":{"step":"idle","tag":"","percent":0,"error":""}})");
     status.battery_mv = 12600;
     CHECK(to_json(status).contains(R"("battery_mv":12600)"));
 }

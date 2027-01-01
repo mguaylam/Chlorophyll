@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/release.hpp"
+
 #include <optional>
 #include <string>
 #include <string_view>
@@ -16,6 +18,7 @@ struct PageStatus {
     bool ignition = false;
     std::optional<int> battery_mv{};
     std::string_view update_refusal{};  // empty: an update may start
+    ReleaseStatus release{};
 };
 
 std::string to_json(const PageStatus& status);

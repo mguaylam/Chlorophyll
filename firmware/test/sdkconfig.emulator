@@ -5,3 +5,7 @@ CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 # An unsigned firmware does not start. This key is made by build_for_emulator.sh, and protects nothing
 CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
 CONFIG_SECURE_BOOT_SIGNING_KEY="build/emulator/signing.pem"
+# Releases: a small server next to the emulator plays GitHub, with a certificate made by build_for_emulator.sh
+CONFIG_CHLOROPHYLL_RELEASES="https://10.0.2.2:9443/releases"
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE_PATH="build/emulator/releases-ca.pem"

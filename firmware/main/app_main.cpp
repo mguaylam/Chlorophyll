@@ -179,7 +179,7 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
         while (const auto frame = app.can().receive()) tcu.on_frame(*frame, now);
         inputs.poll(now);
 
-        network::poll(now, connected);
+        network::poll(now, connected || page.updating());  // never leaves the network during a download
         if (!mqtt_started && network::up()) {
             mqtt_started = true;
             report("MQTT", app.mqtt().start(settings));

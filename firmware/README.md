@@ -43,15 +43,20 @@ firmware in the emulator talks to Mosquitto. They need `openssl` and Python on t
 - a broker with the wrong certificate gets nothing.
 
 `test/use_the_page.py` plays the phone of the owner: settings of a new TCU, updates that must be refused (not signed, signed by someone else,
-damaged), and a 12 V cut while a new firmware is on trial.
+damaged), and a 12 V cut while a new firmware is on trial. A small server also plays GitHub: release without a firmware, download cut in the middle,
+then a good one. The emulator itself sometimes crashes when the flash is written (`Bad ram pointer`): only then, the test starts again, and says so.
 
 `test/play_the_unit.py` plays the navigation unit: it asks for the VIN, dials, and logs in to a real OpenCARWINGS over HTTPS, in its own container
 (1.6 GB, downloaded the first time). It also checks that the unit reaches nothing else, and that the VIN and passwords are not in the log.
 
 ### Signing
 
-A TCU only accepts updates signed with the same key as the firmware it runs, and **an unsigned firmware does not start**. Each owner has
-their own key:
+A TCU only accepts updates signed with the same key as the firmware it runs, and **an unsigned firmware does not start**. So there are two ways:
+
+- **Use the releases of this project.** Load `chlorophyll-first-load.bin` once through J4, at address 0. Later, the button *Look for an update* of the
+  configuration page finds the next release on GitHub, and installs it through Wi-Fi. Nothing is installed without that button.
+- **Build and sign your own**, with your own key. The releases of this project are then refused. For the button to find yours, change
+  `CHLOROPHYLL_RELEASES` in `idf.py menuconfig`.
 
 ```bash
 firmware/sign.sh --new-key     # once. Keep a copy elsewhere: without this key, only J4 can update the TCU
@@ -60,6 +65,20 @@ firmware/sign.sh               # gives firmware/build/chlorophyll-signed.bin
 ```
 
 Load `chlorophyll-signed.bin`, not `chlorophyll.bin`, the first time too. No eFuse is burnt: someone with the box open can still load anything.
+
+### Releases
+
+`git tag v1.2.3 && git push origin v1.2.3`, on a commit of `main`, starts `.github/workflows/release.yml`: same checks as a pull request, build,
+then signature and publication **once the owner approves it on GitHub**. Hardware releases need another form of tag, and must not be marked as the latest.
+
+To set it up once:
+
+1. Create the key with `firmware/sign.sh --new-key`, and keep a copy offline: GitHub never shows a secret again.
+2. In the settings of the repository, *Environments*, create `release`: the owner as *required reviewer*, and only the tags `v*`.
+3. `gh secret set SIGNING_KEY --env release < ~/.config/chlorophyll/signing_key.pem`
+
+**Whoever controls that key and the GitHub account can offer a firmware to every TCU that uses the releases**, and a firmware can command the car. Two-factor
+authentication on the account is a must. A lost or stolen key cannot be replaced over Wi-Fi with confidence: load a firmware with a new one through J4.
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
 

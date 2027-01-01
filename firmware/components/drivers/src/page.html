@@ -134,14 +134,21 @@
 
 <section>
   <h2>Firmware update</h2>
-  <form id="update">
-    <label>Signed firmware
-      <small>chlorophyll-signed.bin, made by sign.sh</small>
-      <input name="file" type="file" accept=".bin" required></label>
-    <button>Update and restart</button>
-    <progress max="1" value="0" hidden></progress>
-    <p role="status" id="updated"></p>
-  </form>
+  <p>The TCU can get the latest release from GitHub, through its Wi-Fi network.</p>
+  <button type="button" id="look">Look for an update</button>
+  <progress id="download" max="100" value="0" hidden></progress>
+  <p role="status" id="release"></p>
+  <details>
+    <summary>From a file</summary>
+    <form id="update">
+      <label>Signed firmware
+        <small>chlorophyll-signed.bin, from a release or made by sign.sh</small>
+        <input name="file" type="file" accept=".bin" required></label>
+      <button>Update and restart</button>
+      <progress max="1" value="0" hidden></progress>
+      <p role="status" id="updated"></p>
+    </form>
+  </details>
 </section>
 
 <script>
@@ -159,6 +166,11 @@
     interrupted: 'Interrupted. Nothing changed.',
     storage_failed: 'The TCU could not write to its memory.',
     restarting: 'The TCU is restarting.',
+    updating: 'An update is under way.',
+    no_network: 'The TCU is on no Wi-Fi network. Save one first.',
+    no_answer: 'GitHub does not answer. Is this Wi-Fi network online?',
+    no_release: 'No firmware was found on GitHub.',
+    no_memory: 'The TCU is out of memory. Restart it, then try again.',
   };
   const fields = {
     car_id: 'The name of the car may only have letters, digits, - and _.',
@@ -176,6 +188,8 @@
     carwings_ca: 'Paste the whole certificate, with its BEGIN and END lines, or nothing.',
     megabytes_per_day: 'The data per day must be between 1 and 1000 MB.',
   };
+  const installed = 'Installed. Stay here: the new firmware is kept once this page reached it. Otherwise the previous one comes back.';
+  let found = '', polling;
   let loaded = {}, leaving = false, refusal = '';
 
   function say(id, text, bad) { $(id).textContent = text; $(id).className = bad ? 'bad' : ''; }
@@ -248,6 +262,7 @@
       $('battery').textContent = now.battery_mv ? (now.battery_mv / 1000).toFixed(1) + ' V' : 'unknown';
       $('ignition').textContent = now.ignition ? 'on' : 'off';
       $('version').textContent = now.version + (now.on_trial ? ' (on trial)' : '');
+      showRelease(now.release);
       refusal = now.on_trial ? 'on_trial' : now.update_refusal;
       say('state', '');
     } catch {
@@ -255,6 +270,23 @@
       say('state', leaving ? 'Restarting. Connect this phone to the Chlorophyll Wi-Fi again if it left it.'
         : 'No answer from the TCU. Is this phone still on its Wi-Fi?', !leaving);
     }
+  }
+
+  function showRelease({ step, tag, percent, error }) {
+    const at_work = step === 'looking' || step === 'installing';
+    found = step === 'found' ? tag : '';
+    $('look').textContent = found ? `Install ${tag} and restart` : 'Look for an update';
+    $('look').disabled = at_work;
+    $('download').hidden = step !== 'installing';
+    $('download').value = percent;
+    const texts = {
+      looking: 'Looking…', up_to_date: `Up to date. The latest release is ${tag}.`, found: `${tag} is available.`,
+      installing: `Installing ${tag}. Keep this page open.`, failed: errors[error] ?? 'Failed: ' + error,
+    };
+    if (step === 'installed') left('release', installed);
+    else if (step !== 'idle') say('release', texts[step], step === 'failed');
+    clearTimeout(polling);
+    if (at_work) polling = setTimeout(refresh, 1000);
   }
 
   function left(id, text) {
@@ -302,6 +334,20 @@
     }
   });
 
+  $('look').addEventListener('click', async () => {
+    if (found && refusal) return say('release', errors[refusal] ?? 'Not now: ' + refusal, true);
+    $('look').disabled = true;
+    try {
+      const answer = await fetch(found ? '/release/install' : '/release/look', { method: 'POST', headers });
+      if (answer.ok) return refresh();
+      const { error } = await answer.json();
+      say('release', errors[error] ?? 'Refused: ' + error, true);
+    } catch {
+      say('release', 'No answer from the TCU. Is this phone still on its Wi-Fi?', true);
+    }
+    $('look').disabled = false;
+  });
+
   update.addEventListener('submit', (event) => {
     event.preventDefault();
     if (refusal) return say('updated', errors[refusal] ?? 'Not now: ' + refusal, true);
@@ -314,7 +360,7 @@
     request.onload = () => {
       if (request.status === 200) {
         bar.hidden = true;
-        return left('updated', 'Installed. Stay here: the new firmware is kept once this page reached it. Otherwise the previous one comes back.');
+        return left('updated', installed);
       }
       let error = '';
       try { error = JSON.parse(request.response).error; } catch { }

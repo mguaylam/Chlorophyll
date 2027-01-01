@@ -2,6 +2,7 @@
 
 #include "core/page.hpp"
 #include "core/settings.hpp"
+#include "drivers/release_update.hpp"
 
 #include "esp_err.h"
 #include "esp_http_server.h"
@@ -24,11 +25,11 @@ public:
 
     void show(const PageStatus& status);
 
-    bool busy() const { return busy_; }          // receiving something
-    bool updating() const { return updating_; }  // the firmware
-    bool take_used() { return used_.exchange(false); }  // since the last call, by a person
+    bool busy() const { return busy_ || release_.working(); }  // receiving something
+    bool updating() const { return updating_ || release_.installing(); }  // the firmware
+    bool take_used() { return used_.exchange(false) || release_.working(); }  // since the last call, by a person
     bool take_reached() { return reached_.exchange(false); }  // the same, or by a page that refreshes itself
-    bool restart_asked() const { return restart_asked_; }  // new settings or firmware. The answer may still be on its way
+    bool restart_asked() const { return restart_asked_ || release_.installed(); }  // new settings or firmware. The answer may still be on its way
 
 private:
     class Busy;
@@ -42,9 +43,14 @@ private:
     esp_err_t send_settings(httpd_req_t* request);
     esp_err_t receive_settings(httpd_req_t* request);
     esp_err_t receive_firmware(httpd_req_t* request);
+    esp_err_t look_for_release(httpd_req_t* request);
+    esp_err_t install_release(httpd_req_t* request);
+    std::string_view update_refusal();
 
     const Settings& settings_;
     httpd_handle_t server_ = nullptr;
+
+    ReleaseUpdate release_;
 
     std::mutex mutex_;
     PageStatus status_;
