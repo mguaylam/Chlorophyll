@@ -12,7 +12,7 @@ from generate_board import HERE, PROJ, W, H, OX, OY, HOLES, KEEP, P, mm
 
 F, B = pcbnew.F_Cu, pcbnew.B_Cu
 CL, VIA, DRILL = 0.15, 0.6, 0.3
-SEED = 3                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
+SEED = 1                                                   # order of equal connections; try others (SEED=n) if ground ends up in pieces
 G3, VM, V12 = "+3V3", "+3V3_MODEM", "+12V_P"
 box = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
 # front copper areas: net, outline
@@ -32,10 +32,15 @@ STITCH = [("+12V_IN", box(71.4, 63.0, 73.0, 65.6), .85), (VM, box(73.4, 41.55, 8
           ("GND", box(73.6, 52.4, 77, 55.0), 1.0), ("GND", box(94.4, 42.6, 96.9, 45.2), .8), ("GND", box(110.4, 43.0, 114.2, 44.2), 1.0), ("GND", box(106.8, 57.0, 111.4, 57.9), 1.0), ("GND", box(82.7, 43.6, 84.6, 46.7), .8), ("GND", box(82.0, 35.4, 86.4, 36.8), 1.1), ("GND", box(71.8, 36.2, 74.8, 37.6), 1.1),
           ("GND", box(133.6, 66.4, 135.6, 68.4), 1.0), ("GND", box(140.0, 70.0, 142.6, 71.5), 1.0)]
 PLANES = {"GND": ([(1, 1, W - 1, H - 1)], [(74.9, 6.3, 81.9, 43.4), (72.1, 38.3, 86.7, 43.4), (81, 36.3, 101.6, 41.1)]), VM: ([(76.1, 7.5, 80.7, 42.2), (81, 37.5, 100.4, 39.9)], [])}
-POURED = {V12: "C37 C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 C38 Q1 Q2 C14", G3: "L1 C7 C8 Q1 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
+POURED = {V12: "C37 C3 C4 C5 D2 U1 TP1", VM: "C23 C24 C25 C26 C38 Q1 Q2 C14", G3: "L1 C7 Q2 TP2"}       # pads inside a copper area; C2 and C9 start the tracks
 SOLID = "U1 C2 C37 C3 C4 C5 C7 C8 C9 C23 C24 C25 C26 C38 D1 D3".split()      # full copper contact with the ground areas: current or heat
 PAIRS = [("M_USB_DP", "M_USB_DN"), ("USB_DP", "USB_DN"), ("USB_BUS_DP", "USB_BUS_DN"), ("BUS_CANH", "BUS_CANL"), ("CAN_H", "CAN_L")]
-WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .25, "BUCK_SW": .5}
+WIDTH = {"DAMP": .5, "ANT": .8, G3: .4, V12: .6, "EV_ACT_12V": .8, "+12V_F": .3, "ACC_12V": .25, "IGN_12V": .25, "USB_SHELL": .5, "BUS_CANH": .25, "BUS_CANL": .25, "SIM_VDD": .5, "BUCK_SW": .5}
+
+
+# +3V3 in separate branches: the feedback (R6) straight from C8; the modem switch and the CAN side from Q1. The copper area joins C8 and Q1
+OWN = {G3: (("R6", "C8"), ("R9", "C39", "U4", "C19", "R21", "R24", "R40", "Q1"))}
+SHARED = ("C8",)
 
 
 def main():
@@ -88,6 +93,7 @@ def main():
     track(112.0, 43.6, 105.5, 43.6, 1.0, B, "GND")         # ground of C7 to the ground plane under the converter: signals could cut it off
     for x in (91.4, 92.6):                                 # under the exposed pad of the buck converter
         for y in (47.8, 49.0, 50.2): via(x, y, "GND")
+    assert free(86.3, 50.9, "GND"); via(86.3, 50.9, "GND")     # between the ground pads of C3 and C5, the input capacitors
     for net, a, pitch in STITCH:
         (x1, y1), (x2, y2) = a[0], a[2]; y = y1 + .35; n = len(vias)
         while y <= y2 - .25:
@@ -119,6 +125,7 @@ def main():
     u3 = [p for p in pads if p[6] == "U3"]; ax = max(p[2] for p in u3 if p[7] in ("1", "40")) + .3
     out.append(f"R {u(ax)} {u(22.4)} {u(W)} {u(70.8)} 3 -1")                            # antenna of a WROOM-1, 15 mm around it
     for x1, y1, x2, y2 in [(80, 47, 90.3, 50.2), (82.5, 50, 84.2, 62), (79.6, 61.8, 90, 65.7), (67.4, 58.2, 82.4, 65.6), (93.6, 42.5, 103.5, 50.3), (106.9, 42.5, 113.2, 53.5), (73.4, 39.9, 85.4, 42.2), (73.4, 42.2, 77.0, 46.7), (90.4, 37, 100.6, 42.2)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 1")
+    out.append(f"R {u(85.4)} {u(46.5)} {u(91.0)} {u(51.8)} 2 {code('GND')}")      # back of the converter's input loop: ground only
     for n, *r in WHOLE: out.append("R " + " ".join(u(v) for v in r) + f" 1 {code(n)}")
     for x1, y1, x2, y2 in PLANES["GND"][1] + [(80, 42.3, 110, 56.5)]: out.append(f"S {u(x1)} {u(y1)} {u(x2)} {u(y2)} 2")
     for n, (inc, exc) in PLANES.items():
@@ -139,7 +146,8 @@ def main():
         elif n not in ("+12V_IN",) and len(ps) > 1 and not n.startswith("unconnected"):
             skip = {"BUCK_SW": ("D3", "L1"), "+12V_F": ("D1", "D2")}.get(n, ()); ps = [p for p in ps if p[6] not in skip]; w = WIDTH.get(n, .2)
             ps = [p for p in ps if p[6] not in POURED.get(n, "").split()]; ps.sort(key=lambda p: (p[0], p[1])); d = math.hypot(ps[0][0] - ps[-1][0], ps[0][1] - ps[-1][1])
-            conns.append((10 + d, f"C {code(n)} {u(w)} {len(ps)} " + " ".join(rec(p) for p in ps), n, w, "all"))
+            own = [[p for p in ps if p[6] in g] for g in OWN.get(n, ())]; taken = [p for g in own for p in g if p[6] not in SHARED]
+            for k, g in enumerate([[p for p in ps if p not in taken]] + own): conns.append((10 + d, f"C {code(n)} {u(w)} {len(g)} " + " ".join(rec(p) for p in g), n, w, "all" if not k else g[0][6]))
     seed = int(os.environ.get("SEED", SEED)); mix = lambda c: hashlib.md5(f"{seed} {c[2]} {c[4]} {c[1]}".encode()).hexdigest()
     conns.sort(key=lambda c: (c[0], mix(c))); out += [c[1] for c in conns]
     with tempfile.TemporaryDirectory() as t:
