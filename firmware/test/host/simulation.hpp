@@ -26,9 +26,11 @@ public:
     bool wakes_up_with_fallback = true;  // answers 0x5C0
     bool wakes_up_with_request = false;  // after 0x5C0, silent until the request: seen on a 2015 car
     bool obeys = true;
+    bool kept_awake_by_any_frame = false;  // not seen on a car: the worst one for its battery
 
     int frames_received = 0;
     int requests_received = 0;
+    std::vector<std::pair<Uptime, std::uint8_t>> presence;  // `46` and `86`, on the same identifier
     std::vector<std::string> mistakes;  // what a TCU must never do
 
     void receive(const CanFrame& frame, Uptime now) {
@@ -53,7 +55,6 @@ public:
         if (now >= heats_until_) heating_ = false;
         const bool keep = ignition_ || heating_ || now < keep_until_;
         if (keep) sleep_at_ = now + 900ms;
-        asks_for_sleep_ = !keep;
         if (now >= sleep_at_) awake_ = false;
         if (!awake_) return {};
 
@@ -69,6 +70,7 @@ public:
         }};
         // Each one every 100 ms, but not at the same time.
         const auto turn = static_cast<std::size_t>(now.count() % 100 / 10);
+        if (turn == 0) asks_for_sleep_ = !keep;
         return turn % 2 == 0 ? std::vector{frames[turn / 2]} : std::vector<CanFrame>{};
     }
 
@@ -88,6 +90,11 @@ private:
     void request(std::uint8_t value, Uptime now) {
         if (!awake_ && now >= listens_until_) mistakes.push_back("request to a sleeping car");
         if (asks_for_sleep_) mistakes.push_back("request after the car asked for sleep");
+        if (value == 0x46 || value == 0x86) {
+            presence.emplace_back(now, value);
+            if (kept_awake_by_any_frame) keep_until_ = now + 8s;
+            return;
+        }
         ++requests_received;
         keep_until_ = now + 8s;
         if (!obeys) return;
@@ -148,6 +155,7 @@ public:
     bool bells_work = true;
     std::optional<int> battery_mv = 12600;
     bool ignition = false;
+    bool answer_car = true;
 
     bool flash_works = true;
     Uptime modem_starts = 15s;
@@ -251,8 +259,9 @@ private:
             if (unstable > 0s && now_ - *connected_since_ >= unstable) drop_connection();
         }
 
-        const Tcu::Inputs inputs{up, clock_set_ ? std::optional(time()) : std::nullopt, battery_mv, ignition,
-                                 connected_since_.has_value()};
+        Tcu::Inputs inputs{up, clock_set_ ? std::optional(time()) : std::nullopt, battery_mv, ignition,
+                           connected_since_.has_value()};
+        inputs.answer_car = answer_car;
         if (inputs.connected) exchange_messages(inputs);
         tcu_->poll(inputs);
 

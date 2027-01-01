@@ -69,6 +69,7 @@ firmware/
 │   ├── drivers/          # CAN bus, car inputs, flash, deep sleep, Wi-Fi, MQTT, web page, updates: thin, the decisions are in core
 │   └── core/             # every decision, without any ESP-IDF header
 │       ├── command       # messages of the cmd topic
+│       ├── presence      # the periodic byte that the car expects from its TCU
 │       ├── queue         # commands waiting, kept across restarts
 │       ├── rules         # expiry, 12 V battery, car on, number of commands
 │       ├── leaf          # what the bus says about the car
@@ -120,10 +121,10 @@ Not written yet: the `alert` topic, except the two alerts about the 12 V battery
 
 - **Logic apart from hardware.** Code that decides includes no ESP-IDF header and is tested on the computer. Code that touches the
   chip stays thin.
-- **No CAN frame without a real command.** Outside a command, the CAN controller is in listen-only mode: it sends neither frames nor
-  acknowledgements. During deep sleep and at start, the transceiver is in standby too. The driver only takes a `TxFrame`, and only a running
-  command can make one. The factory TCU's periodic `46`/`86` is therefore not sent, although it may avoid stored fault codes
-  ([leaf-2015.md](../docs/leaf-2015.md)).
+- **The car decides when to talk.** Only a command of the owner may wake the car. Otherwise, the TCU only sends the periodic byte of the
+  factory one, and only while the car says that it stays awake ([rules](../docs/leaf-2015.md#rules-for-the-replacement)). The rest of the time, the
+  CAN controller is in listen-only mode: neither frames nor acknowledgements. During deep sleep and at start, the transceiver is in standby too.
+  The driver only takes a `TxFrame`, and only a command or this periodic byte can make one.
 - **Measured, not guessed.** Memory at each build, start time and free memory in the log. Currents and wake-up times on the first
   board: less than 5 mA on average in standby ([hardware.md](../docs/hardware.md#power-budget)).
 - **Pins** are in one table, [pins.hpp](components/board/include/board/pins.hpp), compared with the PCB file by a test. Reasons,

@@ -199,6 +199,7 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
             .connected = connected || departure.disconnecting(),
             .configured = configured,
             .accessory = inputs.accessory(),
+            .answer_car = settings.answer_car,
             .updating = page.updating() || page.restart_asked(),
         };
         tcu.poll(seen);

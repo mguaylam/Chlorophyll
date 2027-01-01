@@ -4,6 +4,7 @@
 #include "core/leaf_command.hpp"
 #include "core/messages.hpp"
 #include "core/parking.hpp"
+#include "core/presence.hpp"
 #include "core/queue.hpp"
 #include "core/rules.hpp"
 #include "core/service.hpp"
@@ -83,6 +84,7 @@ public:
         bool connected;          // to the broker
         bool configured = true;  // the settings of the broker are known
         bool accessory = false;  // ACC: the 12 V battery feeds the car
+        bool answer_car = false;  // say that the TCU is there, as the factory one does
         bool updating = false;   // new firmware on its way, or restart asked: no command starts. The driver gives up if it stalls
     };
 
@@ -129,6 +131,8 @@ private:
 
     void start_next(const Inputs& inputs);
     void advance(const Inputs& inputs);
+    void answer_car(const Inputs& inputs);
+    void allow_transmit(bool allowed);
     void finish(Status status, std::optional<Reason> reason, std::optional<WallTime> time);
     void watch_battery(const Inputs& inputs);
     bool battery_unsure(const Inputs& inputs) const;
@@ -145,6 +149,8 @@ private:
 
     std::optional<LeafCommand> running_;  // the queue's started command
     bool sent_reported_ = false;
+    Presence presence_;
+    bool transmit_allowed_ = false;
 
     std::vector<Message> results_;  // not known to the broker yet, oldest first
     std::optional<int> state_number_;
