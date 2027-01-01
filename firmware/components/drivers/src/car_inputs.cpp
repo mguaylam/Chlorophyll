@@ -37,7 +37,7 @@ CarInputs::CarInputs(bool swapped)
 
 esp_err_t CarInputs::start() {
 #if CONFIG_CHLOROPHYLL_EMULATOR
-    return ESP_ERR_NOT_SUPPORTED;
+    return ESP_OK;
 #else
     adc_oneshot_unit_init_cfg_t unit = {};
     unit.unit_id = ADC_UNIT_1;
@@ -58,18 +58,19 @@ void CarInputs::poll(Uptime now) {
 }
 
 std::optional<int> CarInputs::read_battery() const {
+#if CONFIG_CHLOROPHYLL_EMULATOR
+    return 12600;  // it has no ADC
+#else
     if (!calibration_) return std::nullopt;
-    int battery = 0;
-#if !CONFIG_CHLOROPHYLL_EMULATOR
     int sum = 0;
     for (int i = 0; i < kSamples; ++i) {
         int mv = 0;
         if (adc_oneshot_get_calibrated_result(adc_, calibration_, kChannel, &mv) != ESP_OK) return std::nullopt;
         sum += mv;
     }
-    battery = sum * kDivider / kSamples;
-#endif
+    const int battery = sum * kDivider / kSamples;
     return battery >= kImplausibleMv ? std::optional(battery) : std::nullopt;
+#endif
 }
 
 }  // namespace chlorophyll

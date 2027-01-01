@@ -6,7 +6,7 @@ menu "Chlorophyll"
         select ETH_USE_OPENETH
         help
             The emulator has no ADC: the chip would wait for its calibration for ever, before app_main().
-            The 12 V voltage is then unreadable, and commands for the car are refused.
+            The 12 V voltage is then always 12.6 V, and the contacts are off.
             It has no radio either: a virtual network card replaces the Wi-Fi.
 
 endmenu

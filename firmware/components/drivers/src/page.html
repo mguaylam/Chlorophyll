@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chlorophyll</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --text: #12372a; --soft: #4b6a5e; --back: #f0fdf4; --card: #fff; --line: #c5dccf;
+    --green: #0b7a4c; --on-green: #fff; --bad: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --text: #f0fdf4; --soft: #a5c4b6; --back: #0c2219; --card: #12372a;
+    --line: #2f5c4a; --green: #34d17f; --on-green: #0c2219; --bad: #ffb4ab; } }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 34rem; padding: 1.25rem 1rem 3rem; font: 1rem/1.5 system-ui, sans-serif;
+    color: var(--text); background: var(--back); }
+  h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+  h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+  section { margin-bottom: 1rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .75rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0; }
+  dt { color: var(--soft); }
+  dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  label { display: block; margin-top: .9rem; font-weight: 600; }
+  label.check { display: flex; gap: .6rem; align-items: center; font-weight: 400; }
+  small { display: block; color: var(--soft); font-weight: 400; }
+  input:not([type=checkbox]), textarea { width: 100%; margin-top: .25rem; padding: .6rem; font: inherit; font-weight: 400; color: inherit;
+    background: var(--back); border: 1px solid var(--line); border-radius: .5rem; }
+  textarea { min-height: 8rem; font: .8rem/1.4 ui-monospace, monospace; }
+  input[type=checkbox] { width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
+  [aria-invalid=true] { border-color: var(--bad) !important; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  button { width: 100%; margin-top: 1rem; padding: .75rem; font: inherit; font-weight: 600; color: var(--on-green);
+    background: var(--green); border: 0; border-radius: .5rem; }
+  button:disabled { opacity: .5; }
+  summary { margin-top: 1rem; cursor: pointer; }
+  progress { width: 100%; margin-top: 1rem; accent-color: var(--green); }
+  [role=status] { margin: .75rem 0 0; }
+  [role=status]:empty { display: none; }
+  .bad { color: var(--bad); }
+</style>
+
+<h1>Chlorophyll</h1>
+
+<section>
+  <h2>Now</h2>
+  <dl>
+    <dt>Wi-Fi network</dt><dd id="network">…</dd>
+    <dt>Broker</dt><dd id="connected">…</dd>
+    <dt>12 V battery</dt><dd id="battery">…</dd>
+    <dt>Ignition</dt><dd id="ignition">…</dd>
+    <dt>Firmware</dt><dd id="version">…</dd>
+  </dl>
+  <p role="status" id="state"></p>
+</section>
+
+<section>
+  <h2>Settings</h2>
+  <form id="settings" novalidate>
+    <label>Name of the car
+      <small>In the MQTT topics. Letters, digits, - and _. Never the VIN.</small>
+      <input name="car_id" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Wi-Fi network
+      <input name="wifi_ssid" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Wi-Fi password
+      <small data-password="wifi_password"></small>
+      <input name="wifi_password" type="password" maxlength="63" autocomplete="off"></label>
+    <label>Broker address
+      <small>As it is written in its certificate.</small>
+      <input name="broker_host" maxlength="253" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Broker port
+      <small>The one with TLS.</small>
+      <input name="broker_port" type="number" min="1" max="65535"></label>
+    <label>Broker user
+      <input name="broker_user" maxlength="128" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>Broker password
+      <small data-password="broker_password"></small>
+      <input name="broker_password" type="password" maxlength="128" autocomplete="off"></label>
+    <label>Certificate authority of the broker
+      <small>PEM text. The TCU talks to no broker that it did not sign.</small>
+      <textarea name="broker_ca" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label>
+    <details>
+      <summary>Advanced</summary>
+      <label>Time server
+        <input name="time_server" maxlength="253" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="check"><input name="contacts_swapped" type="checkbox"> ACC and IGN are swapped on this car</label>
+    </details>
+    <button>Save and restart</button>
+    <p role="status" id="saved"></p>
+  </form>
+</section>
+
+<section>
+  <h2>Firmware update</h2>
+  <form id="update">
+    <label>Signed firmware
+      <small>chlorophyll-signed.bin, made by sign.sh</small>
+      <input name="file" type="file" accept=".bin" required></label>
+    <button>Update and restart</button>
+    <progress max="1" value="0" hidden></progress>
+    <p role="status" id="updated"></p>
+  </form>
+</section>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const settings = $('settings'), update = $('update');
+  const headers = { 'X-Chlorophyll': '1' };
+  const passwords = ['wifi_password', 'broker_password'];
+  const errors = {
+    car_on: 'Turn the car off first.',
+    command_waiting: 'A command is running or waiting. Try again in a moment.',
+    battery_12v_low: 'The 12 V battery is too low, or cannot be read.',
+    on_trial: 'This firmware is not confirmed yet. Try again in a minute.',
+    wrong_signature: 'Refused: this firmware is damaged, or not signed with the key of this TCU.',
+    not_a_firmware: 'Refused: this file is not a firmware for this TCU.',
+    interrupted: 'Interrupted. Nothing changed.',
+    storage_failed: 'The TCU could not write to its memory.',
+    restarting: 'The TCU is restarting.',
+  };
+  const fields = {
+    car_id: 'The name of the car may only have letters, digits, - and _.',
+    wifi_ssid: 'The Wi-Fi network is missing or too long.',
+    wifi_password: 'The Wi-Fi password needs 8 to 63 characters.',
+    broker_host: 'The broker address is missing or wrong: a name or an address, without mqtt:// or port.',
+    broker_port: 'The broker port must be between 1 and 65535.',
+    broker_ca: 'Paste the whole certificate, with its BEGIN and END lines.',
+    time_server: 'The time server is missing or wrong.',
+  };
+  let loaded = {}, leaving = false, refusal = '';
+
+  function say(id, text, bad) { $(id).textContent = text; $(id).className = bad ? 'bad' : ''; }
+
+  function hint(name, changed) {
+    const element = document.querySelector(`[data-password=${name}]`);
+    if (changed) element.textContent = 'Type it again: it is never sent to another network or broker.';
+    else element.textContent = loaded[name + '_set'] ? 'Saved. Leave empty to keep it.' : 'Empty: none.';
+  }
+
+  function hints() {
+    const differs = (name) => settings[name].value !== String(loaded[name] ?? '');
+    hint('wifi_password', loaded.wifi_password_set && differs('wifi_ssid'));
+    hint('broker_password', loaded.broker_password_set &&
+      ['broker_host', 'broker_port', 'broker_user', 'broker_ca'].some(differs));
+  }
+
+  async function load() {
+    const answer = await fetch('/settings');
+    if (!answer.ok) throw new Error();
+    loaded = await answer.json();
+    // As a text field gives it back, or an unchanged certificate would look changed.
+    loaded.broker_ca = loaded.broker_ca.replace(/\r\n?/g, '\n');
+    for (const [name, value] of Object.entries(loaded)) {
+      const field = settings.elements[name];
+      if (!field) continue;
+      if (field.type === 'checkbox') field.checked = value; else field.value = value;
+    }
+    if (!loaded.car_id) {
+      const letters = 'abcdefghjkmnpqrstuvwxyz23456789+'.slice(0, 31);
+      settings.car_id.value = 'car-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => letters[n % 31]).join('');
+    }
+    hints();
+  }
+
+  async function refresh() {
+    try {
+      const answer = await fetch('/status', { signal: AbortSignal.timeout(4000) });
+      const now = await answer.json();
+      if (leaving && !leaving.gone) return;
+      if (leaving) { location.reload(); return; }
+      $('network').textContent = now.network ? 'connected' : now.configured ? 'not connected' : 'not configured';
+      $('connected').textContent = now.connected ? 'connected' : now.configured ? 'not connected' : 'not configured';
+      $('battery').textContent = now.battery_mv ? (now.battery_mv / 1000).toFixed(1) + ' V' : 'unknown';
+      $('ignition').textContent = now.ignition ? 'on' : 'off';
+      $('version').textContent = now.version + (now.on_trial ? ' (on trial)' : '');
+      refusal = now.on_trial ? 'on_trial' : now.update_refusal;
+      say('state', '');
+    } catch {
+      if (leaving) leaving.gone = true;
+      say('state', leaving ? 'Restarting. Connect this phone to the Chlorophyll Wi-Fi again if it left it.'
+        : 'No answer from the TCU. Is this phone still on its Wi-Fi?', !leaving);
+    }
+  }
+
+  function left(id, text) {
+    leaving = { gone: false };
+    for (const button of document.querySelectorAll('button')) button.disabled = true;
+    say(id, text);
+  }
+
+  settings.addEventListener('input', hints);
+  settings.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const changes = {};
+    for (const field of settings.elements) {
+      if (!field.name) continue;
+      field.removeAttribute('aria-invalid');
+      if (field.type === 'checkbox') changes[field.name] = field.checked;
+      else if (field.type === 'number') changes[field.name] = Number(field.value);
+      else if (field.type !== 'password') changes[field.name] = field.value.trim();
+      else if (field.value) changes[field.name] = field.value;
+    }
+    changes.wifi_ssid = settings.wifi_ssid.value;  // a space may belong to it
+    if (settings.broker_ca.value === loaded.broker_ca) delete changes.broker_ca;
+    try {
+      const answer = await fetch('/settings', { method: 'POST', headers, body: JSON.stringify(changes) });
+      if (answer.ok) return left('saved', 'Saved. The TCU restarts, and this page comes back to show the result.');
+      const { error } = await answer.json();
+      const field = settings.elements[error];
+      if (field) {
+        field.closest('details')?.setAttribute('open', '');
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+      }
+      say('saved', fields[error] ?? errors[error] ?? 'Refused: ' + error, true);
+    } catch {
+      say('saved', 'No answer from the TCU. Nothing may have changed: check, and try again.', true);
+    }
+  });
+
+  update.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (refusal) return say('updated', errors[refusal] ?? 'Not now: ' + refusal, true);
+    const bar = update.querySelector('progress'), button = update.querySelector('button');
+    const request = new XMLHttpRequest();  // fetch() does not show progress
+    const end = (text) => { bar.hidden = true; button.disabled = false; say('updated', text, true); };
+    request.open('POST', '/firmware');
+    request.setRequestHeader('X-Chlorophyll', '1');
+    request.upload.onprogress = (progress) => { bar.value = progress.loaded / progress.total; };
+    request.onload = () => {
+      if (request.status === 200) {
+        bar.hidden = true;
+        return left('updated', 'Installed. Stay here: the new firmware is kept once this page reached it. Otherwise the previous one comes back.');
+      }
+      let error = '';
+      try { error = JSON.parse(request.response).error; } catch { }
+      end(errors[error] ?? 'Refused: ' + error);
+    };
+    request.onerror = () => end('The connection was lost, or the TCU refused this file. Nothing changed.');
+    bar.hidden = false;
+    button.disabled = true;
+    say('updated', 'Keep this page open.');
+    request.send(update.file.files[0]);
+  });
+
+  load().catch(() => say('saved', 'The settings could not be read. Reload this page.', true));
+  refresh();
+  setInterval(refresh, 3000);
+</script>
+</html>

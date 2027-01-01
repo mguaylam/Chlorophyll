@@ -9,6 +9,7 @@
 #include "esp_eth.h"
 #include "esp_eth_mac_openeth.h"
 #include "esp_event.h"
+#include "esp_log.h"
 #include "esp_netif.h"
 
 #include <atomic>
@@ -20,10 +21,11 @@ constexpr char kTag[] = "network";
 
 std::atomic<bool> has_address = false;
 esp_eth_handle_t card = nullptr;
+bool joined = false;
 
 }  // namespace
 
-esp_err_t start(const Settings& settings) {
+esp_err_t start() {
     ESP_RETURN_ON_ERROR(esp_netif_init(), kTag, "netif");
     ESP_RETURN_ON_ERROR(esp_event_loop_create_default(), kTag, "events");
     const esp_netif_config_t netif_config = ESP_NETIF_DEFAULT_ETH();
@@ -38,13 +40,24 @@ esp_err_t start(const Settings& settings) {
     ESP_RETURN_ON_ERROR(esp_netif_attach(netif, esp_eth_new_netif_glue(card)), kTag, "attach");
     const auto on_ip = [](void*, esp_event_base_t, std::int32_t, void*) { has_address = true; };
     ESP_RETURN_ON_ERROR(esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, on_ip, nullptr), kTag, "event");
-    ESP_RETURN_ON_ERROR(start_clock_sync(settings), kTag, "clock");
     return esp_eth_start(card);
 }
 
+esp_err_t join(const Settings& settings) {
+    joined = true;
+    return start_clock_sync(settings);
+}
+
+esp_err_t open_access_point(const std::string&) {
+    ESP_LOGI(kTag, "access point open");
+    return ESP_OK;
+}
+void close_access_point() { ESP_LOGI(kTag, "access point closed"); }
+bool from_access_point(int) { return true; }
+
 void poll(Uptime) {}
 
-bool up() { return has_address; }
+bool up() { return joined && has_address; }
 
 void stop() {
     if (card) esp_eth_stop(card);
