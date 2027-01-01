@@ -1,0 +1,97 @@
+#include "core/settings.hpp"
+
+#include "command_json.hpp"
+
+#include <algorithm>
+
+namespace chlorophyll {
+namespace {
+
+bool printable(std::string_view text) {
+    return std::ranges::all_of(text, [](unsigned char c) { return c >= 0x20 && c != 0x7F; });
+}
+
+// Also part of the topics, where + # and / have a meaning.
+bool valid_car_id(std::string_view id) {
+    const auto allowed = [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_';
+    };
+    return !id.empty() && id.size() <= 32 && std::ranges::all_of(id, allowed);
+}
+
+bool valid_host(std::string_view host) {
+    return !host.empty() && host.size() <= 253 && printable(host) && host.find_first_of(" /:@") == host.npos;
+}
+
+// The limits of WPA. Empty: open network.
+bool valid_wifi_password(std::string_view password) {
+    return password.empty() || (password.size() >= 8 && password.size() <= 63 && printable(password));
+}
+
+bool looks_like_pem(std::string_view text) {
+    return text.size() <= 8192 && text.starts_with("-----BEGIN CERTIFICATE-----") &&
+           text.contains("-----END CERTIFICATE-----");
+}
+
+}  // namespace
+
+std::expected<Settings, std::string_view> parse_settings(std::string_view text) {
+    JsonDocument json;
+    if (deserializeJson(json, text.data(), text.size()) || !json.is<JsonObjectConst>()) return std::unexpected("json");
+
+    Settings settings;
+    // A missing field keeps its default value. One of another type is an error.
+    std::string_view wrong;
+    const auto read = [&]<typename T>(const char* name, T& field) {
+        const JsonVariantConst value = json[name];
+        if (value.isNull()) return;
+        if (value.is<T>()) {
+            field = value.as<T>();
+        } else if (wrong.empty()) {
+            wrong = name;
+        }
+    };
+    read("car_id", settings.car_id);
+    read("wifi_ssid", settings.wifi_ssid);
+    read("wifi_password", settings.wifi_password);
+    read("broker_host", settings.broker_host);
+    read("broker_port", settings.broker_port);
+    read("broker_user", settings.broker_user);
+    read("broker_password", settings.broker_password);
+    read("broker_ca", settings.broker_ca);
+    read("time_server", settings.time_server);
+    read("contacts_swapped", settings.contacts_swapped);
+    if (!wrong.empty()) return std::unexpected(wrong);
+
+    if (!valid_car_id(settings.car_id)) return std::unexpected("car_id");
+    if (settings.wifi_ssid.empty() || settings.wifi_ssid.size() > 32) return std::unexpected("wifi_ssid");
+    if (!valid_wifi_password(settings.wifi_password)) return std::unexpected("wifi_password");
+    if (!valid_host(settings.broker_host)) return std::unexpected("broker_host");
+    if (settings.broker_port == 0) return std::unexpected("broker_port");
+    if (settings.broker_user.size() > 128 || !printable(settings.broker_user)) return std::unexpected("broker_user");
+    if (settings.broker_password.size() > 128 || !printable(settings.broker_password)) {
+        return std::unexpected("broker_password");
+    }
+    if (!looks_like_pem(settings.broker_ca)) return std::unexpected("broker_ca");
+    if (!valid_host(settings.time_server)) return std::unexpected("time_server");
+    return settings;
+}
+
+std::string to_json(const Settings& settings) {
+    JsonDocument json;
+    json["car_id"] = settings.car_id;
+    json["wifi_ssid"] = settings.wifi_ssid;
+    json["wifi_password"] = settings.wifi_password;
+    json["broker_host"] = settings.broker_host;
+    json["broker_port"] = settings.broker_port;
+    json["broker_user"] = settings.broker_user;
+    json["broker_password"] = settings.broker_password;
+    json["broker_ca"] = settings.broker_ca;
+    json["time_server"] = settings.time_server;
+    json["contacts_swapped"] = settings.contacts_swapped;
+    std::string text;
+    serializeJson(json, text);
+    return text;
+}
+
+}  // namespace chlorophyll

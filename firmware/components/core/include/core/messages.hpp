@@ -30,7 +30,7 @@ enum class Alert : std::uint8_t {
 std::string alert_message(Alert alert, std::optional<int> battery_mv, std::optional<WallTime> at);
 
 std::string online_message();
-std::string sleeping_message(WallTime next_check_in);
+std::string sleeping_message(std::optional<WallTime> next_check_in);  // empty: none planned, or no time
 std::string lost_message();  // last will: published by the broker
 
 }  // namespace chlorophyll

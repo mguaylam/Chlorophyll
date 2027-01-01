@@ -24,8 +24,7 @@ public:
     // Called only while connected. Returns a number to give back to Tcu::on_published() once the broker
     // has the message (QoS 1), or nothing if it cannot be taken now. The Tcu keeps the message until
     // then, and publishes it again after a disconnection: the MQTT client may forget it.
-    // Must never wait for the MQTT client: esp-mqtt holds its own lock while it hands over a command, and
-    // each would wait for the other. Put the message in a queue, and return a number of your own.
+    // Must never wait for the MQTT client: it waits for the Tcu while it hands over a command.
     virtual std::optional<int> publish(Topic topic, const std::string& message) = 0;
 
     // Writes to flash, and returns once it is there. False if that failed. Up to about 10 kB: in NVS, a

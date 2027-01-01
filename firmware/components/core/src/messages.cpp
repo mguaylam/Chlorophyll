@@ -80,10 +80,10 @@ std::string online_message() {
     return message([](JsonDocument& json) { json["status"] = "online"; });
 }
 
-std::string sleeping_message(WallTime next_check_in) {
+std::string sleeping_message(std::optional<WallTime> next_check_in) {
     return message([&](JsonDocument& json) {
         json["status"] = "sleeping";
-        json["next_check_in"] = format_time(next_check_in);
+        if (next_check_in) json["next_check_in"] = format_time(*next_check_in);
     });
 }
 

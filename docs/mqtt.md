@@ -165,7 +165,7 @@ added once confirmed on the car.
 `online`, `sleeping` (published before each planned disconnection) or `lost` (the
 MQTT last will of the ESP32). A TCU that dies asleep stays `sleeping`: apps must treat an overdue
 `next_check_in` as lost. Apps should show the next check-in, so that a normal wait does not
-look like a failure.
+look like a failure. Without `next_check_in`, none is planned (12 V battery empty), or the TCU does not know the time.
 
 ### `battery`
 

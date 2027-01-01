@@ -1,10 +1,12 @@
 menu "Chlorophyll"
 
     config CHLOROPHYLL_EMULATOR
-        bool "Build for Espressif's emulator, without the ADC"
+        bool "Build for Espressif's emulator"
         default n
+        select ETH_USE_OPENETH
         help
             The emulator has no ADC: the chip would wait for its calibration for ever, before app_main().
-            Only for test/boot_in_qemu.py. The 12 V voltage is then unreadable, and commands are refused.
+            The 12 V voltage is then unreadable, and commands for the car are refused.
+            It has no radio either: a virtual network card replaces the Wi-Fi.
 
 endmenu
