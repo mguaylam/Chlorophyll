@@ -46,6 +46,7 @@ private:
     std::optional<TxFrame> wake(Uptime now, const Car& car);
     std::optional<TxFrame> send(Uptime now, const Car& car);
     std::optional<TxFrame> confirm(Uptime now, const Car& car);
+    bool may_send(Uptime now, const Car& car);
     bool shown_by(const Car& car) const;
     void wake_again(Uptime now);
     void enter(Progress progress, Uptime now);
@@ -60,6 +61,7 @@ private:
     Uptime last_sent_{};
     bool end_sent_ = false;
     bool retried_ = false;
+    bool blind_ = false;  // the car did not answer yet, but may be listening
 };
 
 }  // namespace chlorophyll

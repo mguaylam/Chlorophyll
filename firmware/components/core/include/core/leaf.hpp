@@ -43,6 +43,9 @@ public:
     // Frames are arriving, and the car said that its bus must stay awake.
     bool may_send(Uptime now) const;
 
+    // Frames are arriving, and the car said that its bus must go to sleep.
+    bool asks_for_sleep(Uptime now) const { return awake(now) && stay_awake_ == false; }
+
     const CarState& state() const { return state_; }
 
     // Uptime of the last frame that gave each value, to tell a new value from an old one.
@@ -58,7 +61,7 @@ private:
     CarState state_;
     std::optional<Uptime> last_frame_;
     Uptime awake_since_{};
-    bool stay_awake_ = false;  // last order of the car, 0x50B
+    std::optional<bool> stay_awake_;  // last order of the car, 0x50B
     std::optional<Uptime> climate_seen_;
     std::optional<Uptime> charging_seen_;
 };

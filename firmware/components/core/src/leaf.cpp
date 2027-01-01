@@ -30,7 +30,7 @@ bool Car::awake(Uptime now) const { return last_frame_ && !asleep(now); }
 
 bool Car::asleep(Uptime now) const { return now - last_frame_.value_or(0ms) >= kAsleep; }
 
-bool Car::may_send(Uptime now) const { return stay_awake_ && last_frame_ && now - *last_frame_ < kQuiet; }
+bool Car::may_send(Uptime now) const { return stay_awake_ == true && last_frame_ && now - *last_frame_ < kQuiet; }
 
 void Car::on_frame(const CanFrame& frame, Uptime now) {
     if (!last_frame_ || asleep(now)) {
@@ -59,9 +59,12 @@ void Car::decode(const CanFrame& frame, Uptime now) {
             if (frame.size < 6) break;
             const int status = d[5] >> 1 & 0x3F;  // 4 charging, 12 waiting for the timer, 2 finishing
             const int voltage = d[3] >> 3 & 3;    // 1 = 100 V, 2 = 200 V
-            state_.charging = status == 4;
+            // Status 4 alone also shows up before the mains arrives, and for a whole drive on another car. In the
+            // 2015 captures, the battery only charges with this bit too.
+            const bool mains = d[3] & 0x20;
+            state_.charging = status == 4 && mains;
             charging_seen_ = now;
-            const bool plugged = status == 2 || status == 4 || status == 12 || voltage == 1 || voltage == 2;
+            const bool plugged = mains || status == 2 || status == 12 || voltage == 1 || voltage == 2;
             state_.plugged = plugged ? std::optional(true) : std::nullopt;
             break;
         }

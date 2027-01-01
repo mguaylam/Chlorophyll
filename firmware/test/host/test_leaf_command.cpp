@@ -13,6 +13,7 @@ namespace {
 constexpr CanFrame kKeepAwake{0x50B, 7, {0, 0, 0, 0xC0}};
 constexpr CanFrame kGoToSleep{0x50B, 7, {0, 0, 0, 0x00}};
 constexpr CanFrame kHeating{0x54B, 8, {0x10, 0x4B}};
+constexpr CanFrame kCharging{0x390, 8, {0, 0, 0, 0x28, 0, 4 << 1}};
 constexpr CanFrame kClimateOff{0x54B, 8, {0x10, 0x08}};
 
 struct Sent {
@@ -80,10 +81,56 @@ TEST_CASE_FIXTURE(Bench, "the other wake-up frames are used only without an answ
     CHECK(count(0x46) == 0);
 }
 
-TEST_CASE_FIXTURE(Bench, "a car that never answers gets three frames, not more") {
+TEST_CASE_FIXTURE(Bench, "a car that never answers gets each request once, not more") {
     const auto command = run(Action::kClimateOn);
     CHECK(command.progress() == LeafCommand::Progress::kFailed);
     CHECK(command.failure() == Reason::kNoAnswer);
+    CHECK(sent.size() == 3 + 24 + 1);
+    CHECK(now - 100s < 8s);
+}
+
+TEST_CASE_FIXTURE(Bench, "a car that stays silent until the request still obeys") {
+    car_does = [&] {
+        if (count(0x4E) >= 3) receive(kKeepAwake), receive(kHeating);
+    };
+    const auto command = run(Action::kClimateOn);
+    CHECK(command.progress() == LeafCommand::Progress::kConfirmed);
+    REQUIRE(was_sent(0x5C0));
+    CHECK(sent[3].at - sent[2].at == 100ms);
+    CHECK(count(0x4E) == 24);
+}
+
+TEST_CASE_FIXTURE(Bench, "without an answer, the request stops as soon as the car asks for sleep") {
+    int orders = 0;
+    car_does = [&] {
+        if (count(0x4E) == 3 && ++orders <= 5) receive(kGoToSleep);
+    };
+    run(Action::kClimateOn);
+    CHECK(sent[5].frame.id == 0x56E);
+    CHECK(sent[6].frame.id == 0x68C);  // woken again, once, after its sleep
+    CHECK(sent[6].at - sent[5].at > 1s);
+}
+
+TEST_CASE_FIXTURE(Bench, "once the car answered, a quiet bus stops the request again") {
+    car_does = [&] {
+        if (count(0x4E) == 3) receive(kKeepAwake);
+    };
+    run(Action::kClimateOn);
+    CHECK(sent[8].frame.id == 0x68C);
+}
+
+TEST_CASE_FIXTURE(Bench, "a car that talks without saying whether it stays awake gets the normal time to confirm") {
+    Uptime all_sent{};
+    car_does = [&] {
+        if (count(0x4E) < 24) return;
+        if (all_sent == 0ms) all_sent = now;
+        receive(now - all_sent < 10s ? kClimateOff : kHeating);
+    };
+    CHECK(run(Action::kClimateOn).progress() == LeafCommand::Progress::kConfirmed);
+}
+
+TEST_CASE_FIXTURE(Bench, "a refresh has nothing to send to a silent car") {
+    CHECK(run(Action::kRefresh).failure() == Reason::kNoAnswer);
     CHECK(sent.size() == 3);
 }
 
@@ -91,7 +138,7 @@ TEST_CASE_FIXTURE(Bench, "an awake car is not woken again") {
     receive(kKeepAwake);
     car_does = [&] {
         receive(kKeepAwake);
-        receive({0x390, 8, {0, 0, 0, 0, 0, 4 << 1}});
+        receive(kCharging);
     };
     const auto command = run(Action::kChargeStart);
     CHECK(command.progress() == LeafCommand::Progress::kConfirmed);
@@ -156,7 +203,9 @@ TEST_CASE_FIXTURE(Bench, "the frame that ends a climate request is dropped if th
 TEST_CASE_FIXTURE(Bench, "nothing more is sent on a bus that went quiet") {
     receive(kKeepAwake);
     run(Action::kClimateOn);
-    CHECK(count(0x4E) == 2);  // the quiet lasts 200 ms
+    CHECK(sent[1].frame.id == 0x56E);  // the quiet lasts 200 ms
+    CHECK(sent[2].frame.id == 0x68C);  // one more try, from the start
+    CHECK(count(0x4E) == 2 + 24);
 }
 
 TEST_CASE_FIXTURE(Bench, "a car falling asleep is left alone, then woken") {
@@ -189,7 +238,7 @@ TEST_CASE_FIXTURE(Bench, "a value from before the request does not confirm it") 
 }
 
 TEST_CASE_FIXTURE(Bench, "nor for the other requests") {
-    for (int i = 0; i < 15; ++i) now += 100ms, receive(kClimateOff), receive({0x390, 8, {0, 0, 0, 0, 0, 4 << 1}});
+    for (int i = 0; i < 15; ++i) now += 100ms, receive(kClimateOff), receive(kCharging);
     car_does = [&] { receive(kKeepAwake); };
     CHECK(run(Action::kClimateOff).failure() == Reason::kNotConfirmed);
     CHECK(run(Action::kChargeStart).failure() == Reason::kNotConfirmed);
