@@ -1,6 +1,7 @@
 """Starts the built firmware in Espressif's emulator and checks that it reaches the safe state.
 
-Run it in the ESP-IDF container, after a build. It proves that the image, the partitions and the settings
+Run it in the ESP-IDF container, after test/build_for_emulator.sh: the emulator has no ADC, and would wait for it
+for ever. The rest is the same code. It proves that the image, the partitions and the settings
 are good. It proves nothing about the pins, the timing or the PSRAM: the emulator has no board around the
 chip, and it crashes with an octal PSRAM (9.2.2), so the firmware runs without one here.
 """
@@ -10,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-BUILD = Path(__file__).parents[1] / "build"
+BUILD = Path(__file__).parents[1] / "build" / "emulator"
 TIMEOUT_S = 30
 READY = "main: free memory"
 FAILURES = ("abort()", "Guru Meditation", "ESP_ERROR_CHECK failed", "Rebooting")

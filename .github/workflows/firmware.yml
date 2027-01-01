@@ -43,4 +43,4 @@ jobs:
       - name: Size
         run: . "$IDF_PATH/export.sh" && idf.py size
       - name: Start in the emulator
-        run: . "$IDF_PATH/export.sh" && python test/boot_in_qemu.py
+        run: . "$IDF_PATH/export.sh" && test/build_for_emulator.sh && python test/boot_in_qemu.py

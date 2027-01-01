@@ -29,6 +29,12 @@ seconds interval(const Parked& parked, bool saving) {
 
 }  // namespace
 
+std::optional<SleepPlan> rest_after_crashes(int crashes_in_a_row) {
+    constexpr int kTries = 3;
+    if (crashes_in_a_row < kTries) return std::nullopt;
+    return SleepPlan{false, false, 1h};
+}
+
 SleepPlan plan_sleep(const Parked& parked) {
     const bool empty = parked.battery == Battery::kEmpty;
     if (empty && !parked.alert_waiting) return {false, false, std::nullopt};

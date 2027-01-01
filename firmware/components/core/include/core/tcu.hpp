@@ -32,8 +32,8 @@ public:
     // blob, not a string.
     virtual bool save_queue(std::string_view json) = 0;
 
-    // CAN transceiver: false is standby, where it hears but cannot transmit. False must also drop the
-    // frames still in the driver, or an old one would leave with the next command.
+    // False: the CAN controller only listens, and sends nothing at all. False must also drop the frames
+    // still in the driver, or an old one would leave with the next command.
     virtual void allow_transmit(bool allowed) = 0;
 
     // The number of attempts must be limited: nobody acknowledges a frame on a sleeping bus, and the
@@ -45,8 +45,7 @@ protected:
 };
 
 // Kept in RTC memory during deep sleep, lost when the 12 V is disconnected. Plain data only.
-// RTC_DATA_ATTR is not enough: it is reset after a crash or an update too, which would give a fresh
-// allowance of commands. Use RTC_NOINIT_ATTR, with a checksum.
+// To be stored in a Kept<Memory> after each poll(), and given back at the next start.
 struct Memory {
     struct State {
         CarState car;

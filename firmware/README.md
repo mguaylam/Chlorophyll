@@ -3,15 +3,18 @@
 Original ESP32-S3 firmware for the Chlorophyll TCU, in C++ with [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/) v6.1.1.
 Only original code, licensed under GPLv3 like the rest of the repository: never any Nissan or Continental firmware.
 
-**Status: step 3 of 4.** The whole chain, from `climate_on` to `confirmed`, works **in a simulated world only**. On the ESP32, the firmware
-starts in an emulator and puts the pins in a safe state, nothing more. Nothing has run on a real board.
+**Status: step 4 started.** The whole chain, from `climate_on` to `confirmed`, works **in a simulated world only**. The drivers of the board are
+written, and start in an emulator. There is no network yet, so no command can arrive. **Nothing has run on a real board.**
 
 | Step | Content | State |
 |---|---|---|
 | 1 | Project, pins of the board, each pin checked | Done |
 | 2 | Logic without hardware: commands, expiry, states, safety rules | Done |
 | 3 | Simulated car and modem, whole chain from `climate_on` to `confirmed` | Done |
-| 4 | Drivers: CAN, modem, MQTT, Wi-Fi, sleep, updates. Then measurements on the board | |
+| 4a | Drivers of the board: CAN, 12 V voltage, ACC and IGN, flash, deep sleep | Written, not tried on hardware |
+| 4b | Wi-Fi, MQTT, clock, configuration page, updates | |
+| 4c | Modem: connection and doorbell | |
+| 5 | Measurements on the board, then on the car | |
 
 ## Build and test
 
@@ -26,7 +29,8 @@ cmake --build firmware/build/host
 ctest --test-dir firmware/build/host --output-on-failure
 ```
 
-GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`).
+GitHub Actions does the same on each pull request, plus a start in the emulator (`test/boot_in_qemu.py`). That one
+needs a build without the ADC, which the emulator does not have.
 `firmware/test/run_all.sh` runs the same checks on this computer, in the container.
 
 `idf.sh` has no access to the serial port yet, so it cannot program a board. The board is programmed through header J4 (serial port, IO0, EN). The USB port of the ESP32 goes to the car.
@@ -38,6 +42,7 @@ firmware/
 ├── main/                 # entry point, connects the parts together
 ├── components/
 │   ├── board/            # pins and their safe state
+│   ├── drivers/          # CAN bus, car inputs, flash, deep sleep: thin, the decisions are in core
 │   └── core/             # every decision, without any ESP-IDF header
 │       ├── command       # messages of the cmd topic
 │       ├── queue         # commands waiting, kept across restarts
@@ -47,10 +52,15 @@ firmware/
 │       ├── messages      # result, state and link topics
 │       ├── link          # cellular or Wi-Fi
 │       ├── parking       # what stays on during deep sleep, and the next check-in
+│       ├── wake          # what ends deep sleep, contacts that bounce
+│       ├── kept          # memory that survives a crash, believed only if it is whole
+│       ├── tx_line       # frames on their way to the bus, one at a time
+│       ├── tx_line       # frames on their way to the bus, one at a time
 │       ├── tcu           # ties the parts together, one command at a time
 │       └── service       # when to update, when the configuration is open
 ├── test/
 │   ├── host/             # tests on the computer, simulation.hpp: car, modem, Wi-Fi and broker
+│   ├── build_for_emulator.sh
 │   ├── boot_in_qemu.py   # start in the emulator
 │   └── run_all.sh        # everything GitHub Actions checks, on this computer
 ├── partitions.csv        # two slots of 4 MB, to return to the previous version after a bad update
@@ -84,9 +94,10 @@ Not written yet, they come with the drivers:
 
 - **Logic apart from hardware.** Code that decides includes no ESP-IDF header and is tested on the computer. Code that touches the
   chip stays thin.
-- **No CAN frame without a real command.** The transceiver starts in standby, where it cannot transmit. The CAN driver will
-  only take a `TxFrame`, and only a running command can make one. The factory TCU's periodic `46`/`86` is therefore not
-  sent, although it may avoid stored fault codes ([leaf-2015.md](../docs/leaf-2015.md)).
+- **No CAN frame without a real command.** Outside a command, the CAN controller is in listen-only mode: it sends neither frames nor
+  acknowledgements. During deep sleep and at start, the transceiver is in standby too. The driver only takes a `TxFrame`, and only a running
+  command can make one. The factory TCU's periodic `46`/`86` is therefore not sent, although it may avoid stored fault codes
+  ([leaf-2015.md](../docs/leaf-2015.md)).
 - **Measured, not guessed.** Memory at each build, start time and free memory in the log. Currents and wake-up times on the first
   board: less than 5 mA on average in standby ([hardware.md](../docs/hardware.md#power-budget)).
 - **Pins** are in one table, [pins.hpp](components/board/include/board/pins.hpp), compared with the PCB file by a test. Reasons,
