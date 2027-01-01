@@ -25,7 +25,4 @@ std::string error_json(std::string_view error);
 // under its own name, nor add our header without a permission that the TCU never gives.
 bool asked_by_number(std::string_view host);
 
-// 12 characters without lookalikes, about 60 bits: a 32nd of the alphabet for each random byte.
-std::string access_password(std::string_view random_bytes);
-
 }  // namespace chlorophyll

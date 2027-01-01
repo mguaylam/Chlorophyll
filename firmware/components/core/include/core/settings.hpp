@@ -18,6 +18,7 @@ struct WifiNetwork {
 // What the owner enters once: how to reach the broker. Kept in flash as JSON.
 struct Settings {
     std::string car_id;  // a random name, never the VIN
+    std::string access_password;  // of our own access point, chosen by the owner. Without settings, it is open
     std::vector<WifiNetwork> wifi;  // twenty at most, to bound the memory, the strongest one is used
     bool open_wifi = false;         // when none of ours works, try the open ones in range
     std::string broker_host;

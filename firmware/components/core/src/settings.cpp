@@ -72,6 +72,7 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
         }
     };
     read("car_id", settings.car_id);
+    read("access_password", settings.access_password);
     read("open_wifi", settings.open_wifi);
     read("broker_host", settings.broker_host);
     read("broker_port", settings.broker_port);
@@ -112,6 +113,9 @@ std::expected<Settings, std::string_view> change_settings(const Settings& curren
     if (!same_carwings && json["carwings_key"].isNull()) settings.carwings_key.clear();
 
     if (!valid_car_id(settings.car_id)) return std::unexpected("car_id");
+    if (settings.access_password.empty() || !valid_wifi_password(settings.access_password)) {
+        return std::unexpected("access_password");  // never open once there is something to protect
+    }
     if (!valid_networks(settings.wifi) || (settings.wifi.empty() && !settings.open_wifi)) return std::unexpected("wifi");
     if (!valid_host(settings.broker_host)) return std::unexpected("broker_host");
     if (settings.broker_port == 0) return std::unexpected("broker_port");
@@ -167,6 +171,7 @@ std::string text_of(const JsonDocument& json) {
 std::string to_json(const Settings& settings) {
     JsonDocument json = without_passwords(settings);
     for (std::size_t i = 0; i < settings.wifi.size(); ++i) json["wifi"][i]["password"] = settings.wifi[i].password;
+    json["access_password"] = settings.access_password;
     json["broker_password"] = settings.broker_password;
     json["carwings_key"] = settings.carwings_key;
     return text_of(json);
@@ -177,6 +182,7 @@ std::string public_json(const Settings& settings) {
     for (std::size_t i = 0; i < settings.wifi.size(); ++i) {
         json["wifi"][i]["password_set"] = !settings.wifi[i].password.empty();
     }
+    json["access_password_set"] = !settings.access_password.empty();
     json["broker_password_set"] = !settings.broker_password.empty();
     json["carwings_key_set"] = !settings.carwings_key.empty();
     return text_of(json);

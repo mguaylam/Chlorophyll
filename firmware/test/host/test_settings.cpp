@@ -11,6 +11,7 @@ namespace {
 Settings good() {
     Settings settings;
     settings.car_id = "k7_Qx-2";
+    settings.access_password = "correct horse";
     settings.wifi = {{"Maison été", "12345678"}, {"Café", ""}};
     settings.broker_host = "broker.example";
     settings.broker_user = "car";
@@ -43,7 +44,7 @@ TEST_CASE("settings survive a round trip") {
 
 TEST_CASE("the optional settings have a default value") {
     const auto settings = parse_settings(
-        R"({"car_id":"a","wifi":[{"ssid":"b"}],"broker_host":"c",
+        R"({"car_id":"a","access_password":"12345678","wifi":[{"ssid":"b"}],"broker_host":"c",
             "broker_ca":"-----BEGIN CERTIFICATE----------END CERTIFICATE-----"})");
     REQUIRE(settings);
     CHECK(settings->broker_port == 8883);
@@ -56,6 +57,8 @@ TEST_CASE("settings that cannot work are refused, by name") {
     CHECK(refused([](Settings& s) { s.car_id = ""; }) == "car_id");
     CHECK(refused([](Settings& s) { s.car_id = "a/#"; }) == "car_id");
     CHECK(refused([](Settings& s) { s.car_id = std::string(33, 'a'); }) == "car_id");
+    CHECK(refused([](Settings& s) { s.access_password = ""; }) == "access_password");
+    CHECK(refused([](Settings& s) { s.access_password = "1234567"; }) == "access_password");
     CHECK(refused([](Settings& s) { s.wifi.clear(); }) == "wifi");
     CHECK(refused([](Settings& s) { s.wifi[0].ssid = ""; }) == "wifi");
     CHECK(refused([](Settings& s) { s.wifi[0].ssid = std::string(33, 'a'); }) == "wifi");
@@ -96,6 +99,8 @@ TEST_CASE("the page never receives a password") {
     const std::string json = public_json(settings);
     CHECK_FALSE(json.contains("12345678"));
     CHECK_FALSE(json.contains("quoted"));
+    CHECK_FALSE(json.contains("horse"));
+    CHECK(json.contains(R"("access_password_set":true)"));
     CHECK(json.contains(R"("wifi":[{"ssid":"Maison été","password_set":true},{"ssid":"Café","password_set":false}])"));
     CHECK(json.contains(R"("broker_password_set":true)"));
 }
@@ -128,7 +133,7 @@ TEST_CASE("a password is never sent to another network or broker") {
 }
 
 TEST_CASE("settings of the navigation unit") {
-    const std::string broker = R"("car_id":"a","wifi":[{"ssid":"b"}],"broker_host":"c","broker_ca":)"
+    const std::string broker = R"("car_id":"a","access_password":"12345678","wifi":[{"ssid":"b"}],"broker_host":"c","broker_ca":)"
                                R"("-----BEGIN CERTIFICATE-----x-----END CERTIFICATE-----")";
     const auto with = [&](const std::string& more) { return parse_settings("{" + broker + more + "}"); };
     CHECK_FALSE(with("")->navigation);

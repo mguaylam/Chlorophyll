@@ -32,12 +32,6 @@ TEST_CASE("the page only answers to an address by number") {
     CHECK_FALSE(asked_by_number("192.168.4.1.evil.example"));
 }
 
-TEST_CASE("the password of the access point") {
-    const std::string password = access_password(std::string("\x00\x1f\x20\xff\x01\x02\x03\x04\x05\x06\x07\x08", 12));
-    CHECK(password == "a+a+bcdefghj");
-    CHECK(password.size() >= 8);  // WPA2
-}
-
 TEST_CASE("the status leaves out a voltage that cannot be read") {
     PageStatus status{.version = "1", .update_refusal = "car_on"};
     CHECK(to_json(status) == R"({"version":"1","on_trial":false,"configured":false,"network":false,)"

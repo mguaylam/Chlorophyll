@@ -63,7 +63,7 @@ The ESP32's own client can also go through Wi-Fi: up to twenty known networks, a
   - **on request**: `configure` command, for example a button in an app;
   - **car on and no network for 10 min**: the settings may be wrong.
 
-  After a change of settings or an update, it opens once more, to show the result. It is a Wi-Fi access point with a password of its own for each TCU, and a web page: any phone will do, without an app. It is never open all
+  After a change of settings or an update, it opens once more, to show the result. It is a Wi-Fi access point, open until the first setup, then with the password chosen there, and a web page: any phone will do, without an app. It is never open all
   the time: listening takes roughly 30 mA from the 12 V battery `[ESTIMATE]`, against about 2.5 mA for a sleeping TCU.
 
 ### Alternatives

@@ -17,6 +17,7 @@ esp_err_t start();
 // `settings` must outlive the network.
 esp_err_t join(const Settings& settings);
 
+// Without a password, anyone in range can join: only for a TCU that has no settings yet.
 esp_err_t open_access_point(const std::string& password);
 void close_access_point();
 

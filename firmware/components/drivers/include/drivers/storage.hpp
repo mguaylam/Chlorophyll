@@ -22,8 +22,4 @@ std::string load_settings();                // empty if there is none
 bool save_navi_id(std::string_view id);
 std::string load_navi_id();
 
-// Of the configuration page. Chosen at random at the first start, then always the same. To be called before the ADC
-// and the radio start: the source of randomness borrows them.
-std::string access_point_password();
-
 }  // namespace chlorophyll::storage

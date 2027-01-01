@@ -1,12 +1,7 @@
 #include "drivers/storage.hpp"
 
-#include "core/page.hpp"
-
-#include "bootloader_random.h"
 #include "esp_check.h"
 #include "esp_log.h"
-#include "esp_random.h"
-#include "sdkconfig.h"
 #include "nvs.h"
 #include "nvs_flash.h"
 
@@ -19,7 +14,6 @@ constexpr char kTag[] = "storage";
 constexpr char kSpace[] = "tcu";
 constexpr char kQueue[] = "queue";
 constexpr char kSettings[] = "settings";
-constexpr char kAccess[] = "access";
 constexpr char kNaviId[] = "navi_id";
 
 class Space {
@@ -80,21 +74,5 @@ std::string load_settings() { return load(kSettings); }
 
 bool save_navi_id(std::string_view id) { return save(kNaviId, id); }
 std::string load_navi_id() { return load(kNaviId); }
-
-std::string access_point_password() {
-    std::string password = load(kAccess);
-    if (!password.empty()) return password;
-    std::string random(12, '\0');
-#if !CONFIG_CHLOROPHYLL_EMULATOR
-    bootloader_random_enable();  // without the radio, the numbers would be predictable
-#endif
-    esp_fill_random(random.data(), random.size());
-#if !CONFIG_CHLOROPHYLL_EMULATOR
-    bootloader_random_disable();
-#endif
-    password = access_password(random);
-    save(kAccess, password);  // if it fails, another one next time
-    return password;
-}
 
 }  // namespace chlorophyll::storage

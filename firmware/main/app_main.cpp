@@ -144,7 +144,6 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
     // None of them is worth a restart: it would not help, and would empty the battery.
     report("flash", storage::start());
     static const Settings settings = load_settings();
-    const std::string access_password = storage::access_point_password();
     static CarInputs inputs(settings.contacts_swapped);
     report("CAN", app.can().start());
     report("12 V measurement", inputs.start());  // unreadable: commands are refused
@@ -231,7 +230,7 @@ void offer(ConfigurationPage& page, bool open, const std::string& password) {
             .update_refusal = update_refusal({seen.ignition, tcu.busy(seen.time), seen.battery_mv}),
         });
         if (page.take_used()) tcu.on_configuration_used(now);
-        offer(page, tcu.configuration_open(now), access_password);
+        offer(page, tcu.configuration_open(now), settings.access_password);
 
         reached = page.take_reached() || connected || reached;
         if (on_trial) {

@@ -58,8 +58,8 @@ esp_err_t join(const Settings& settings) {
     return start_clock_sync(settings);
 }
 
-esp_err_t open_access_point(const std::string&) {
-    ESP_LOGI(kTag, "access point open");
+esp_err_t open_access_point(const std::string& password) {
+    ESP_LOGI(kTag, "access point open, %s password", password.empty() ? "without" : "with");
     return ESP_OK;
 }
 void close_access_point() { ESP_LOGI(kTag, "access point closed"); }
