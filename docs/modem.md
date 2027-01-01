@@ -35,19 +35,26 @@ a command by up to 80 s. For an answer in seconds it uses about as much as the c
 | LTE bands 1, 2, 3, 4, 5, 7, 8, 12, 13, 18, 19, 20, 25, 26, 28, 66 and 34, 38, 39, 40, 41. No 71 | `[VERIFIED: Quectel specification]` |
 | IC (Canada), FCC, PTCRB, GCF | `[VERIFIED: specification of the bare module]`, card `[TO CONFIRM]` |
 | Verizon, AT&T, T-Mobile | `[VERIFIED: Quectel brochure V8.6]` |
-| **Telus, Bell, Rogers** | **Not listed** `[TO CONFIRM: try the SIM card]` |
-| Sleeps with a connection open, and data wakes the microcontroller | Reported by one user of an EG915 of unknown version ([14166](https://forums.quectel.com/t/14166)) `[TO MEASURE]` |
+| **Telus, Bell, Rogers** | **Not listed**: no listing of this model found (searched again on 2026-12-31) `[TO CONFIRM: try the SIM card]` |
+| Sleeps with a connection open | Reported by one user of an EG915 of unknown version, in PPP mode ([14166](https://forums.quectel.com/t/14166), read through an automatic extract on 2026-12-31) `[TO MEASURE]` |
+| RI on incoming **PPP data** | **No pulse found** by the same user, who woke the microcontroller from the modem's TXD line instead. Quectel documents the pulse for its own messages (URC) only (V1.2, 4.5) |
 
 - Quectel asks for at least **470 µF, low ESR**, on the 3.3 V input (V1.2, 3.4). C38 does it: Panasonic `6TPE470MI`,
   polymer, 18 mΩ. The 347 µF of ceramic stay next to it; ceramic alone loses capacity under voltage.
-- Table 23 gives 1.8 V logic levels without naming the pins, while the UART section says 3.3 V twice
-  `[TO MEASURE: level of TXD on the card, before connecting it]`.
+- Table 23 gives 1.8 V logic levels without naming the pins, while table 5 and the UART section say 3.3 V
+  `[TO MEASURE: level of TXD on the card]`. Until then, the ESP32 must not drive the modem's inputs:
+  [GPIO17, 48 and 12 stay floating](hardware.md#first-power-up).
+- **Three possible bells**: RI, WAKE# and TXD. TXD already reaches GPIO18, which can wake the ESP32: see
+  [cellular-wake.md](cellular-wake.md#wires-between-the-modem-and-the-esp32). None is proven on this card `[TO MEASURE]`.
+- **Messages on the right port**: they must come out on the UART, not on USB. On related Quectel modules the command is
+  `AT+QURCCFG="urcport","uart1"`. The default on this card is not known to us `[TO CONFIRM: AT command manual, and on the card]`.
 
 Known problems:
 
 | Problem | Way out |
 |---|---|
 | TLS failing with error 579 on firmware `EG916QGLLGR01A05M04`; Quectel answered with a newer one ([55800](https://forums.quectel.com/t/55800)) | Ask for a newer firmware, update it, or let the ESP32 do the TLS ([plan B](cellular-wake.md#plan-b-all-of-mqtt-in-the-esp32)) |
+| Same error on `A0.300` and `A0.301` ([60303](https://forums.quectel.com/t/60303), read through an automatic extract). On A0.301, one user's MQTT over TLS worked while plain TLS sockets and HTTPS failed; on A0.300, MQTT over TLS failed too | One user reports it gone with **A0.304**. Note the exact version (`AT+QGMR`) and test MQTT over TLS before ordering the PCB |
 | Waking it with DTR reported as failing, no published solution ([52617](https://forums.quectel.com/t/52617)) | Leave it awake. The board can also reset it (PERST#) or cut its supply |
 
 ## Buying it
@@ -63,19 +70,23 @@ Read on 2026-12-30:
 - The expected part number is `EG916QGLLG-N03-MN0AA` `[TO CONFIRM: seller]`. `SGNSA` and `SNNSA` are chips to solder: they do not fit.
 - AliExpress sellers are not authorised distributors. Check the model and firmware on arrival (`ATI`, `AT+QGMR`).
 - A **mini PCIe to USB adapter with a SIM slot** (a few dollars) checks the card, the firmware and the SIM card from a computer.
-  It is also the easiest way to load a firmware.
+  It is also the easiest way to load a firmware. On it, before ordering the PCB:
+  1. note the full firmware version (`AT+QGMR`);
+  2. register on the network with the real SIM card;
+  3. connect to the broker with the modem's own MQTT **over TLS**, and receive a message.
 
 **Have the card in hand, and checked, before ordering the PCB.**
 
 ## Tests on the first board
 
 No separate test bench: the first assembled board is the test. A multimeter in series with the 12 V supply is
-enough for the currents.
+enough for the currents. Start with the [first power-up](hardware.md#first-power-up).
 
 1. **Network.** The modem registers with the chosen SIM card. Note the firmware version (`AT+QGMR`).
 2. **Awake.** Parked, connected to the broker, sleep off, ESP32 asleep. Expected: about 5 mA at 12 V.
 3. **Asleep.** Same with `AT+QSCLK=1`, over 30 min or more. Expected: about 2.5 mA at 12 V.
 4. **Wake-up.** Publish after 1, 5, 30 and 120 min of silence. Pass: every message in less than 10 s. Do it with sleep off, then on.
+   Note which of RI, WAKE# and TXD move.
 5. **Carrier.** Keepalive of 5, 10 then 15 min, one night each. Pass: no lost connection at 10 min.
 6. **Failures.** 6 h without network, then one week unattended. Pass: it recovers alone.
 

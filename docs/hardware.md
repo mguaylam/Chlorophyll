@@ -17,7 +17,7 @@ redesigning the board.
 | MCU | ESP32-S3-WROOM-**1U**-**N16R8**, soldered, with a small Wi-Fi antenna on its socket. The WROOM-1-N16R8 (built-in antenna) fits the same pads | Two cores at 240 MHz, 16 MB of flash, 8 MB of PSRAM, native USB OTG (Phase 2), TWAI/CAN, deep sleep. **Turn on PSRAM ECC in the firmware**: the limit goes from 65 to 85 °C and 7.5 MB stay usable. The PSRAM takes IO35 to IO37, which the board leaves open, and adds about 0.14 mA in light sleep `[VERIFIED: Espressif datasheet v1.8]`. N8, N16 and N16R2 fit the same pads | Chosen |
 | LTE modem | **Quectel EG916Q-GL Mini PCIe** (LTE Cat 1 bis, worldwide) | 51 × 30 mm card with UART on the edge connector, so the MCU's USB stays free for the navi. Low current even when it does not sleep | Chosen, see [modem.md](modem.md); not bought |
 | SIM | Holder under the original SIM door | Swappable without opening the case | Proposal |
-| CAN transceiver | TCAN3414 (SO-8) | Runs on 3.3 V, bus pins ±58 V, 10 µA in standby, wakes on CAN traffic, works with 5 V transceivers (TI). Replaces the cheaper SN65HVD230, limited to −4 to 16 V | Chosen 2026-12-31, see [Cost](../hardware/README.md#cost) |
+| CAN transceiver | TCAN3414 (SO-8) | Runs on 3.3 V, bus pins ±58 V, 10 µA in standby, wakes on CAN traffic (silent in standby until then), works with 5 V transceivers (TI). Replaces the cheaper SN65HVD230, limited to −4 to 16 V | Chosen 2026-12-31, see [Cost](../hardware/README.md#cost) |
 | Navi USB connector | Hirose `GT17HN-16DP-2H(56)` or `(58)` (M68) | Wired to the ESP32-S3 native USB, as a USB device | Proposal; drawing matches the original `[TO MEASURE: fit in the harness]` |
 | Cellular antennas | Roof antenna through M113 (Hirose `GT16C-1P-DS`) and a U.FL cable. The modem has a single LTE antenna | Same plug as the original `GT16C-1P-H`, which cannot be bought in small numbers | Proposal, reception to compare |
 | 12 V output | Footprint for a protected high-side driver, **unpopulated** | Only for the "pin 11" activation wire, needed up to 2012 and most likely not on a 2015 car ([leaf-2015.md](leaf-2015.md)) | Optional |
@@ -57,12 +57,36 @@ From the Quectel hardware design V1.2, common to the EG915Q-NA and EG916Q-GL Min
 - Supply 3.0 to 3.6 V, 2 A capability. It starts when 3.3 V appears: the MCU must be
   able to cut that rail.
 - UART on edge pins 11 RXD, 13 TXD, 17 RI, 31 DTR, plus 1 WAKE#. Levels are
-  **3.3 V**, like the ESP32: no level shifter.
+  **3.3 V** in Quectel's pin table, like the ESP32: no level shifter. Another table of the same document gives 1.8 V without naming
+  the pins `[TO MEASURE: TXD, before the ESP32 drives anything]`, see [First power-up](#first-power-up).
 - SIM signals on pins 8, 10, 12 and 14.
 - **LTE sleep: 1.3 to 1.8 mA at 3.3 V**, USB disconnected, while still receiving SMS, TCP and UDP.
   Idle without sleep: 8.7 mA.
 - Debug UART on pins 28 and 48 (**1.8 V**) and USB on 36 and 38 go to the recovery header J8 ([cellular-wake.md](cellular-wake.md#updates-and-recovery)).
 - Normal operation -35 to +75 °C, extended -40 °C to +80 or +85 °C (Quectel's documents differ).
+
+### First power-up
+
+On the bench, not in the car. Stop at the first wrong value.
+
+1. **No modem card**, no 12 V. With a multimeter, look for shorts between leads 1, 2, 3 and 4 of M67, each pair, and between 3.3 V (TP2) and
+   ground (TP5). Capacitors charge: wait for the reading to settle.
+2. **12 V with the current limited to 0.3 A**, plus on lead 1, minus on lead 2. Nothing should heat up.
+3. **3.3 V at TP2**: 3.22 to 3.39 V (calculated).
+4. Load the firmware through J4, with [pin 1 left open](cellular-wake.md#updates-and-recovery). Then ACC, IGN, CAN and the battery voltage reading.
+5. Remove the 12 V, fit the modem card and its antenna, raise the limit to about 1 A. **GPIO17, 48 and 12 stay floating**:
+   the firmware only turns the modem on. Check its supply at TP4, 3.0 to 3.6 V.
+6. **Measure the modem's TXD at R34**, idle. At 3.3 V, the firmware may drive the three pins. At 1.8 V, stop: the board then needs
+   level shifters.
+7. Go on with the [modem tests](modem.md#tests-on-the-first-board).
+
+Before the car:
+
+- **Fuse in the harness**: consider a 2 to 3 A in-line blade fuse on the 12 V wire (M67 lead 1). The board's resettable fuse F1 holds 2 A but is only rated
+  for a fault of **35 A at most** `[TO CONFIRM: Ruilon table for SMD1812P200TF/30, read in extracts only]`. A battery can give more, and the car's own fuse is
+  20 A ([pinout.md](pinout.md)).
+- **Conformal coating**: optional, against condensation. Only after all the tests. Mask the connectors, the modem socket, the SIM holder, the U.FL sockets, the
+  headers and the test points.
 
 ### Placement
 

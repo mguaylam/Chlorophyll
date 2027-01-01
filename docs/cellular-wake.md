@@ -56,8 +56,8 @@ A bell that is lost, repeated or early does no harm: the command is waiting in t
 | Part | State | Wakes up on |
 |---|---|---|
 | Modem | Registered on LTE, connected to the broker. **Awake** (8.7 mA at 3.3 V) or asleep (1.8 mA) `[VERIFIED: Quectel hardware design V1.2]` | Network paging, or DTR low |
-| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, CAN, ACC, IGN, timer |
-| CAN transceiver | Standby, still listening | Any traffic on the bus |
+| ESP32-S3 | Deep sleep, holding the modem supply on (GPIO10) | RI, WAKE#, perhaps TXD, CAN, ACC, IGN, timer |
+| CAN transceiver | Standby: shows nothing until it recognises a wake-up pattern, then a low level for each dominant level long enough | Any frame at 500 kbit/s contains the pattern `[VERIFIED: TI SLLSFS8A, 7.4.3.1]` |
 
 **Start with the modem awake.** The bell then depends on nothing unproven: about 5 mA for the whole board at 12 V
 (estimate). Modem sleep is an optimisation, turned on only after the
@@ -70,12 +70,22 @@ A bell that is lost, repeated or early does no harm: the command is waiting in t
 |---|---|---|---|
 | RI | 17 | GPIO11 | Bell, 120 ms low pulse |
 | WAKE# | 1 | GPIO9 | Same bell, second path |
-| TXD / RXD | 13 / 11 | GPIO18 / GPIO17 | Commands and data, 3.3 V |
+| TXD / RXD | 13 / 11 | GPIO18 / GPIO17 | Commands and data, 3.3 V. TXD is also a possible third bell |
 | DTR | 31 | GPIO12 | Low: wakes the modem |
 | PERST# | 22 | GPIO13, through Q6 | Hardware reset |
 | 3.3 V supply | 2, 39, 41, 52 | GPIO10, through Q3, Q1 and Q2 | Cuts the modem completely |
 
 RI and WAKE# pulse only after `AT+QCFG="risignaltype","physical"` `[VERIFIED: Quectel hardware design V1.2]`.
+Quectel describes this pulse for the modem's own messages (URC), such as those of its MQTT client. For incoming PPP data, one user
+of an EG915 found none ([14166](https://forums.quectel.com/t/14166)).
+
+**TXD as an extra bell** `[TO MEASURE]`: any text the modem sends makes TXD go low, and GPIO18 can wake the ESP32 from deep sleep. That user did
+the same with another microcontroller. No change to the board:
+
+- at 115,200 bit/s, each CR or LF holds the line low for about 35 µs, against the 22 µs the ESP32 needs to record the pin (calculated). At 460,800 bit/s it is too short;
+- the first bytes are lost. That is fine for a bell: the command waits in the broker;
+- the messages must go to the UART ([modem.md](modem.md#what-is-known-about-the-eg916q-gl));
+- if flow control is on, GPIO48 must stay low during sleep, or the modem keeps its bytes.
 
 ## Life of a parked TCU
 
@@ -117,7 +127,7 @@ If the TCU has found no network since the 12 V was connected, it tries less and 
 While the car is not used, the TCU stays awake for 3 min at most (proposal), whatever the network and the server do.
 
 Before each deep sleep, in this order: publish `state`, `battery` and `link`, confirm that the doorbell is connected and subscribed,
-check that RI and WAKE# are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
+check that the bell lines in use (RI, WAKE#, TXD) are high, arm the timer. A message that arrives in between keeps the ESP32 awake.
 
 ## When something fails
 
@@ -127,7 +137,7 @@ check that RI and WAKE# are high, arm the timer. A message that arrives in betwe
 | Doorbell disconnected, and the modem knows it | It tells the ESP32, which reconnects it, waiting longer after each failure |
 | Connection dead, nobody knows | Seen at the next keepalive or check-in |
 | Modem does not answer | DTR low, then PERST#, then supply cut for some seconds |
-| Modem TLS broken (error 579 on old firmware) | Update the modem, or use plan B below |
+| Modem TLS broken (error 579, [several firmware versions](modem.md#what-is-known-about-the-eg916q-gl)) | Update the modem, or use plan B below |
 | Broker down | Longer and longer waits, so the 12 V battery is not drained |
 | ESP32 firmware stuck | Hardware watchdog |
 | Failed update | See [Updates and recovery](#updates-and-recovery) |
@@ -142,6 +152,7 @@ modem is then only a radio that holds one TCP connection. One client instead of 
 | ESP32 while parked | Deep sleep | Light sleep: the TLS session must stay in memory |
 | Keepalive | Sent by the modem alone | ESP32 wakes for each one |
 | Delay after the message arrives | A new connection, 3 to 7 s (estimate) | Almost none |
+| Bell | RI and WAKE# on a URC | Not RI with PPP, according to one user: TXD `[TO MEASURE]` |
 | Extra current | None | About 0.1 to 0.2 mA at 12 V (estimate) |
 | Depends on the modem's MQTT and TLS | Yes | **No** |
 
@@ -165,6 +176,17 @@ About the modem:
 - A complete image is loaded over USB, from a computer. The ESP32 cannot do that on this board.
 - **Limit**: the module's forced download pin (`USB_BOOT`) is not on the mini PCIe connector
   `[VERIFIED: hardware design V1.2, table 5]`. If the modem no longer starts far enough to be seen on USB, replace the card.
+
+**J4**, a six-pin header for a 3.3 V USB to serial adapter:
+
+| J4 | Signal | |
+|---|---|---|
+| 1 | The board's own 3.3 V | **Leave it open while 12 V is present**: the adapter's 3.3 V would fight the board's converter |
+| 2 | GND | |
+| 3 / 4 | Board TX / RX | To the adapter's RX / TX, 3.3 V |
+| 5 / 6 | EN / IO0 | Reset / boot mode |
+
+The simplest rule: power the board from 12 V and never connect pin 1.
 
 **J8**, a five-pin header on the top edge of the board, soldered by hand, reachable with the card in place:
 
