@@ -10,19 +10,19 @@ The original TCU (type GNOV1N, SW 06.42R, HW 95048, made by Continental)
 - the 2G cellular link to the CARWINGS/NissanConnect servers — always the
   TCP client, logon first, a command is executed only when the response's
   command byte has bit 7 set (update 2026-12) `[VERIFIED: decomp — see
-  [stock-tcu-session.md](stock-tcu-session.md)]`;
+  [stock-tcu-session.md](original-tcu/stock-tcu-session.md)]`;
 - telemetry upload (SOC, charging, position) `[VERIFIED: decomp — report
   bodies and EV block layout in
-  [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)]`;
+  [stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md)]`;
 - reception of remote commands (pre-heating/cooling, charge start) and their
   execution through the S12 on the vehicle bus `[VERIFIED: decomp — see
-  [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)]`;
+  [stock-tcu-ev-apps.md](original-tcu/stock-tcu-ev-apps.md)]`;
 - services shown on the navigation unit through an internal USB link
-  `[VERIFIED: decomp — see [protocol-navi-usb.md](protocol-navi-usb.md)]`.
+  `[VERIFIED: decomp — see [protocol-navi-usb.md](original-tcu/protocol-navi-usb.md)]`.
 
 A full reference of the original unit — platform, configuration, power and
-wake-up, server session, EV applications, SMS — is in the `docs/stock-tcu-*.md`
-pages; entry point [stock-tcu-platform.md](stock-tcu-platform.md).
+wake-up, server session, EV applications, SMS — is in the `docs/original-tcu/stock-tcu-*.md`
+pages; entry point [stock-tcu-platform.md](original-tcu/stock-tcu-platform.md).
 
 ## Chosen architecture (update 2026-12-29)
 
@@ -79,14 +79,14 @@ The 2G modem is replaced by an LTE modem on a plug-in mini PCIe card (see [hardw
 The chosen card is the Quectel EG916Q-GL ([modem.md](modem.md)). It carries MQTT over TLS, stays connected while parked and
 wakes the ESP32 when a message arrives ([cellular-wake.md](cellular-wake.md)). It also carries
 the navigation unit's HTTPS ([radio-gateway.md](radio-gateway.md)). The original protocol used port 55230
-`[TO CONFIRM: opencarwings code]`. Protocol: [protocol-server.md](protocol-server.md).
+`[TO CONFIRM: opencarwings code]`. Protocol: [protocol-server.md](original-tcu/protocol-server.md).
 The original roof antenna (M113) is the main one, with a small LTE antenna in the case as the
 second. Reception in LTE is `[TO MEASURE]`.
 
 ### 4. Navigation unit (USB, M68 connector)
 
 USB 1.0 link between the TCU and the AV unit, driven by AT `+XNAD_*` commands
-`[TO CONFIRM: nissan-leaf-tcu repo]`. Details: [protocol-navi-usb.md](protocol-navi-usb.md).
+`[TO CONFIRM: nissan-leaf-tcu repo]`. Details: [protocol-navi-usb.md](original-tcu/protocol-navi-usb.md).
 The command layer (`+XNAD` grammar, indications, the navi's info message) was
 recovered from the firmware in 2026-12; what remains open is physical (USB
 descriptors, which CDC port) plus one design consequence: the original unit

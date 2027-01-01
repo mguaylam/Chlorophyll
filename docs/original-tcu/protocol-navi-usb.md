@@ -5,8 +5,8 @@ AT family over a USB CDC serial port. This page describes the **stock TCU
 behaviour** so the replacement (ESP32-S3 as USB **device**) can keep the
 original AV unit working. Platform context: [stock-tcu-platform.md](stock-tcu-platform.md),
 coding reference: [stock-tcu-coding.md](stock-tcu-coding.md), EV application
-side: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md), connector: [pinout.md](pinout.md),
-[hardware.md](hardware.md), general RE method: [firmware-findings.md](firmware-findings.md).
+side: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md), connector: [pinout.md](../pinout.md),
+[hardware.md](../hardware.md), general RE method: [firmware-findings.md](firmware-findings.md).
 
 > **Update 2026-12.** The command layer is now fully recovered from the
 > decompilation (SW 06.42R): dispatch structure, every `+XNAD` handler with
@@ -21,7 +21,7 @@ side: [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md), connector: [pinout.md](pinou
 ## 1 Physical layer
 
 - USB through the M68 connector `[TO CONFIRM: service manual]` — pinout in
-  [pinout.md](pinout.md). Link speed: full speed, inferred from the endpoint sizes (§10)
+  [pinout.md](../pinout.md). Link speed: full speed, inferred from the endpoint sizes (§10)
   `[TO CONFIRM]`.
 - **The USB peripheral is integral to the TCU's baseband SoC** (Infineon
   PMB8876 / SGOLD2): the firmware carries the full Comneon/Infineon USB

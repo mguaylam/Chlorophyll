@@ -4,7 +4,7 @@ Host-side tooling. Python ≥ 3.11, code and comments in English.
 
 ## `tcu_re_scripts/` — original firmware-analysis scripts
 
-The dependency-free scripts behind `docs/stock-tcu-*.md`: image forensics,
+The dependency-free scripts behind `docs/original-tcu/stock-tcu-*.md`: image forensics,
 Zword pipeline (ELF wrapper, function discovery, sweep export, naming from
 trace strings, navigable index), navigation helpers, the targeted decoders
 (coding parameters, diagnostic write/read paths, factory defaults, DBC
@@ -19,7 +19,7 @@ An original Python implementation of the **TCU side** of the CARWINGS
 protocol, derived from reading the OpenCARWINGS server source
 (opencarwings@3927dad). It builds the binary packets a TCU sends and parses
 the server's responses. See
-[docs/protocol-server.md](../docs/protocol-server.md) for the byte layout and
+[docs/original-tcu/protocol-server.md](../docs/original-tcu/protocol-server.md) for the byte layout and
 its verification status.
 
 ```
@@ -91,7 +91,7 @@ car's identity to see telemetry appear in its UI.
 - `ServerResponse.accepted` (bit 7 of the command byte) means "authenticated,
   execute" — the meaning the stock TCU implements. It was called `success`
   with the opposite sense until 2026-12; see "Command byte" in
-  [docs/protocol-server.md](../docs/protocol-server.md).
+  [docs/original-tcu/protocol-server.md](../docs/original-tcu/protocol-server.md).
 - `pip install -e '.[dev]'` currently fails on package discovery with recent
   setuptools; `pip install pytest` in the venv and `PYTHONPATH=. python -m
   pytest` from `tools/` works.

@@ -4,7 +4,7 @@ This project writes **no proprietary firmware to disk in this repository** and
 redistributes none. The analysis work below either references third-party
 publications, or describes methodology applied locally by the project owner on
 firmware extracted from their own unit (or on the public dump referenced in
-[references/](../references/README.md)).
+[references/](../../references/README.md)).
 
 ## Prior work (credits)
 
@@ -20,7 +20,7 @@ firmware extracted from their own unit (or on the public dump referenced in
   (OVMS) and **[leaf_can_bus_messages](https://github.com/dalathegreat/leaf_can_bus_messages)**
   — public Leaf CAN-bus documentation used for the vehicle-bus side.
 
-See [references/](../references/README.md) for the full link list.
+See [references/](../../references/README.md) for the full link list.
 
 ## Methodology
 
@@ -61,7 +61,7 @@ function of the real `ConnSrv` class, not a guess.
   is built locally. **Decompiled output and the proprietary image never enter
   this repository** (`.gitignore`); only the original scripts that produce the
   analysis are tracked, under `tools/tcu_re_scripts/` — see
-  [tools/README.md](../tools/README.md).
+  [tools/README.md](../../tools/README.md).
 
 ### 3. Server-side reading
 
@@ -82,7 +82,7 @@ function of the real `ConnSrv` class, not a guess.
   code and the `leaf_can_bus_messages` DBC files) and cross-checked between
   the two: `[VERIFIED: OVMS … ]`, `[TO CONFIRM: …]` when only one source has
   it. The firmware still contributes the authoritative list of *signals* the
-  factory TCU consumes — see [evcan-telemetry.md](evcan-telemetry.md).
+  factory TCU consumes — see [evcan-telemetry.md](../evcan-telemetry.md).
 
 ### 5. Live capture (when hardware is available)
 

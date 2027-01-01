@@ -65,42 +65,22 @@ Details: [docs/architecture.md](docs/architecture.md)
 | 🟢 | **Parts and checks** (now) | Buy and check the modem, try the connectors in the car, last review, then order the board |
 | ⬜ | **First board** | Drivers for CAN, modem, MQTT, Wi-Fi and sleep. Measurements on a desk |
 | ⬜ | **Version 1** (phase 1) | In the car: remote climate, charge control, battery state and range over LTE |
-| ⬜ | **Radio online** (phase 2, research) | The navigation unit's services through the [HTTPS gateway](docs/radio-gateway.md), by emulating the original [USB link](docs/protocol-navi-usb.md). Not yet shown to work on hardware |
+| ⬜ | **Radio online** (phase 2, research) | The navigation unit's services through the [HTTPS gateway](docs/radio-gateway.md), by emulating the original [USB link](docs/original-tcu/protocol-navi-usb.md). Not yet shown to work on hardware |
 | ⬜ | **Version 2** (idea) | Pictures and live video, on a new board: [roadmap-v2.md](docs/roadmap-v2.md) |
 
-## Documentation
+## Find your way
 
-Two families of pages: **how Chlorophyll works** (architecture, protocols,
-hardware) and **what the original TCU does** (`stock-tcu-*`,
-`firmware-findings`, `evcan-telemetry`, `protocol-navi-usb`) — the reference
-behaviour the replacement is designed against, recovered from the published
-firmware dump by full-image decompilation and from public Leaf CAN sources.
-
-| Document | Contents |
+| Folder | Contents |
 |---|---|
-| [architecture.md](docs/architecture.md) | System overview |
-| [mqtt.md](docs/mqtt.md) | **How Chlorophyll talks to the outside**: MQTT topics, messages, waking the parked car |
-| [cellular-wake.md](docs/cellular-wake.md) | **How a message wakes the parked car**: doorbell, states, failures, plan B, updates and recovery |
-| [modem.md](docs/modem.md) | LTE modem: why the Quectel EG916Q-GL, where to buy it, tests on the first board |
-| [radio-gateway.md](docs/radio-gateway.md) | Navigation unit online: CARWINGS and new software over HTTPS |
-| [protocol-server.md](docs/protocol-server.md) | Original TCU ↔ server protocol (port 55230), reference |
-| [protocol-navi-usb.md](docs/protocol-navi-usb.md) | TCU ↔ AV unit USB link (AT +XNAD) |
-| [leaf-2015.md](docs/leaf-2015.md) | **Start here for the car**: what is certain, probable and unknown on a 2015 Leaf |
-| [evcan-telemetry.md](docs/evcan-telemetry.md) | EV-CAN frames to read and command frames to send, with sources |
-| [pinout.md](docs/pinout.md) | M67 / M68 / M113 connectors |
-| [esp32-pins.md](docs/esp32-pins.md) | ESP32-S3 pins of our board, checked one by one, and **circuit problems to settle before ordering** |
-| [hardware.md](docs/hardware.md) | Proposed BOM, power budget |
-| [roadmap-v2.md](docs/roadmap-v2.md) | Idea for later: pictures and live video, with an ESP32-P4 and Wi-Fi 6 |
-| [stock-tcu-platform.md](docs/stock-tcu-platform.md) | Original TCU: hardware platform, flash layout, software map |
-| [stock-tcu-coding.md](docs/stock-tcu-coding.md) | Original TCU: configuration parameters, factory defaults, provisioning over UDS |
-| [stock-tcu-power-wake.md](docs/stock-tcu-power-wake.md) | Original TCU: power/wake state machine, wake budget, timers |
-| [stock-tcu-session.md](docs/stock-tcu-session.md) | Original TCU: server session — triggers, timers, reporting, packet fields |
-| [stock-tcu-ev-apps.md](docs/stock-tcu-ev-apps.md) | Original TCU: EV applications, event → report, EV block bit layout |
-| [stock-tcu-sms.md](docs/stock-tcu-sms.md) | Original TCU: SMS wake-up trigger and provisioning messages |
-| [tcu-board.md](docs/tcu-board.md) | Original board: parts, dimensions, open measurements |
-| [firmware-findings.md](docs/firmware-findings.md) | What the firmware dump reveals (strings + decompilation log) |
-| [reverse-engineering.md](docs/reverse-engineering.md) | Methodology and credits |
+| [docs/](docs/README.md) | **All the documentation, sorted**: our design, the car, the original TCU |
+| [hardware/](hardware/README.md) | Circuit board (KiCad), parts list, 3D case |
+| [firmware/](firmware/README.md) | ESP32-S3 firmware and its tests |
+| [tools/](tools/README.md) | Python client for the old protocol, analysis scripts |
+| [references/](references/README.md) | Links to outside sources |
 | [brand/](brand/README.md) | Logo, colours and typeface, ready to reuse |
+
+Good starting points: [architecture](docs/architecture.md), [the 2015 Leaf](docs/leaf-2015.md), [MQTT messages](docs/mqtt.md) and
+[how the parked car wakes up](docs/cellular-wake.md).
 
 **Epistemic stance**: every technical claim in this documentation carries a
 status marker — `[VERIFIED: source]`, `[TO CONFIRM: source]`, `[TO MEASURE]`

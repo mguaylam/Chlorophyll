@@ -133,7 +133,7 @@ USER_COLLATION (NAVI_ID, DCM_ID prefix, ECU serial, SIM_ID, MSN), VIN, System ID
 Factory template (flash upper bank +0x71D724): eep_con sector is blank (zeros ≤0xD8, 0xFF beyond) ⇒ server/APN/port are NOT
 defaults in flash; they are written by the dealer/diag coding session. eep_cod holds the VIN placeholder at +0x36.
 
-## 8. ACP/GDC wire format from the TCU encoder (0xA02D0F5C–0xA02D225C, all [D]) — compare with docs/protocol-server.md
+## 8. ACP/GDC wire format from the TCU encoder (0xA02D0F5C–0xA02D225C, all [D]) — compare with docs/original-tcu/protocol-server.md
 Header (AcpMsg__fillHeader 0xA02D2128): [0]=msgType (u8@+0xF: 1 INIT / 3 DATA / 5 CONFIG per OpenCARWINGS),
 [1]=vehicle descriptor = (u8@+0x1B << 7) | (u8@+0x1A << 4) | u8@+0xE  → AZE0 = 0x80 | 0x10 | 0x02 = 0x92
 (flag bit7 = AZE0, model nibble = 1, base = 2), [2..3]=payload length big-endian (u16@+0xC).
@@ -264,7 +264,7 @@ findings into the Chlorophyll repo (respecting its marker discipline; no firmwar
 no personal identifiers from the data zone). Goal = a new TCU that interfaces with the car; telematics
 rebuilt on another backend but everything relevant documented.
 - Branch `docs/stock-tcu-firmware-analysis` in `_ref/chlorophyll_repo` (from origin/main 106e479):
-  commit 2701b84 pushed 2026-12-29 with docs/stock-tcu-platform.md (new), docs/reverse-engineering.md
+  commit 2701b84 pushed 2026-12-29 with docs/original-tcu/stock-tcu-platform.md (new), docs/original-tcu/reverse-engineering.md
   (Zword methodology, marker mapping, data hygiene), docs/evcan-telemetry.md (rewritten: firmware signal
   catalogue → OVMS + AZE0 DBC cross-check, 0x56E commands), docs/pinout.md (second M67 conflict note:
   car-hacking-wiki table is for the "4G TCU variant"), references/README.md.

@@ -8,7 +8,7 @@ repository.
 
 | Resource | Link | Notes |
 |---|---|---|
-| nissan-leaf-tcu | https://github.com/developerfromjokela/nissan-leaf-tcu | TCU reverse engineering, firmware analysis. Primary upstream reference. Proprietary binaries live there, not here. Full-image analysis used commit `0839d9de` (2026-10-15): `firmware-06.42/` 16 MB dump, SHA-256 `9be9a1a00145c98793cd4ef61df2886f0b1fc467510a22c28a1b13d581ea420a` (MY2013 EU unit, SW 06.42R). Its `CAN.md` and the configurator profile `configapp-android/…/nissanleaftelematics/profiles/Continental2012.kt` document the UDS service used to configure a stock TCU (see docs/stock-tcu-coding.md). |
+| nissan-leaf-tcu | https://github.com/developerfromjokela/nissan-leaf-tcu | TCU reverse engineering, firmware analysis. Primary upstream reference. Proprietary binaries live there, not here. Full-image analysis used commit `0839d9de` (2026-10-15): `firmware-06.42/` 16 MB dump, SHA-256 `9be9a1a00145c98793cd4ef61df2886f0b1fc467510a22c28a1b13d581ea420a` (MY2013 EU unit, SW 06.42R). Its `CAN.md` and the configurator profile `configapp-android/…/nissanleaftelematics/profiles/Continental2012.kt` document the UDS service used to configure a stock TCU (see docs/original-tcu/stock-tcu-coding.md). |
 | OpenCARWINGS | https://github.com/developerfromjokela/opencarwings | Self-hosted CARWINGS-compatible server. Source of truth for the server protocol. Includes `test_server.py` (Phase 0 oracle). |
 
 ## Vehicle documentation
@@ -28,7 +28,7 @@ repository.
 
 | Resource | Link | Notes |
 |---|---|---|
-| FCC filing LHJGNOV1N | https://fcc.report/FCC-ID/LHJGNOV1N | 2G TCU (GNOV1N), Continental NOVANTO platform. Upstream notes: Freescale MC9S12XEQ512 (CAN) + Infineon PMB8876 (baseband/app), Nucleus RTOS `[TO CONFIRM: nissan-leaf-tcu device/README.md]` — confirmed by the firmware analysis, see docs/stock-tcu-platform.md |
+| FCC filing LHJGNOV1N | https://fcc.report/FCC-ID/LHJGNOV1N | 2G TCU (GNOV1N), Continental NOVANTO platform. Upstream notes: Freescale MC9S12XEQ512 (CAN) + Infineon PMB8876 (baseband/app), Nucleus RTOS `[TO CONFIRM: nissan-leaf-tcu device/README.md]` — confirmed by the firmware analysis, see docs/original-tcu/stock-tcu-platform.md |
 | TCU teardown thread | https://mynissanleaf.com/threads/tcu-teardown.34309/ | UART pinout (majbthrd, 2023); MCU marked MC9S12XEQ512VAL with a standard BDM header `[TO CONFIRM: forum post]` |
 
 ## Security research
@@ -74,7 +74,7 @@ the links below. Back the folder up separately.
 
 Every fact imported into `docs/` must cite its source here (or inline) and
 carry a status marker — see
-[docs/reverse-engineering.md](../docs/reverse-engineering.md). For facts read
+[docs/original-tcu/reverse-engineering.md](../docs/original-tcu/reverse-engineering.md). For facts read
 in the firmware, the inline marker names the function address
 (`[VERIFIED: decomp @0xA0xxxxxx]`, SW 06.42R) and the dump is the one pinned
 above.

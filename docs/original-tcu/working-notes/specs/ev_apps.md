@@ -130,7 +130,7 @@ wait" 0xA026FB10).
 OpenCARWINGS' `(failure<<7)|(command<<4)` is inverted w.r.t. this firmware** —
 with failure=0 the real TCU refuses the command (prints auth NG), and with the
 no-command response (`02 00 00 08 28 02 00 90`) it would treat it as a valid
-command 1. [D vs. docs/protocol-server.md]
+command 1. [D vs. docs/original-tcu/protocol-server.md]
 
 Known pairs (server doc + app traces): `(0x28,1)` charge status,
 `(0x2B,2)` start charge, `(0x2C,3)` A/C on, `(0x2C,4)` A/C off.
@@ -262,7 +262,7 @@ block; they are the mileage block's acon/acoff (§3.2). `heatingExist`
 ## 6 Comparison with the open-source server parser
 
 Against `tools/carwings/protocol.py` (`EvInfo.encode`, model of
-opencarwings@3927dad `parse_evinfo`) and `docs/protocol-server.md`:
+opencarwings@3927dad `parse_evinfo`) and `docs/original-tcu/protocol-server.md`:
 
 1. **GIDs** — identical packing (body[14] = gid>>2, body[15] bits 7-6 = gid&3).
    [D match]

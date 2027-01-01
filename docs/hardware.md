@@ -166,7 +166,7 @@ and an exchange every 10 min. All `[TO MEASURE]`.
 - **Low 12 V battery or long parking**: the firmware switches the modem off between check-ins (threshold `[TBD]`).
 
 For reference, the original TCU keeps its baseband asleep and lets a small always-on
-controller wake it: [stock-tcu-power-wake.md](stock-tcu-power-wake.md).
+controller wake it: [stock-tcu-power-wake.md](original-tcu/stock-tcu-power-wake.md).
 
 Every figure in this section is `[TO MEASURE: bench ammeter / µCurrent]` once
 a prototype exists.

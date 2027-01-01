@@ -10,7 +10,7 @@ over [MQTT](mqtt.md).
 - The navigation unit cannot do SSL: its CARWINGS requests are plain HTTP
   `[TO CONFIRM: OpenCARWINGS self-hosting docs, commit 0307653]`. They carry the VIN,
   the login and often the position.
-- The original TCU was its modem ([protocol-navi-usb.md](protocol-navi-usb.md) §8), so
+- The original TCU was its modem ([protocol-navi-usb.md](original-tcu/protocol-navi-usb.md) §8), so
   all of this traffic already goes through us.
 - New software written for the Clarion gets encryption without having to do TLS itself.
 

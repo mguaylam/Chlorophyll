@@ -3,7 +3,7 @@
 How the stock TCU (Continental "Novanto", SW 06.42R) keeps its 2G baseband
 powered off most of the time, what wakes it, and how often it is *allowed* to
 wake — the behaviour baseline for Chlorophyll's ESP32-S3 + LTE standby model
-(target: **< 5 mA average** with the car asleep, see [hardware.md](hardware.md)).
+(target: **< 5 mA average** with the car asleep, see [hardware.md](../hardware.md)).
 
 > **Provenance.** Same full-image static analysis as
 > [stock-tcu-platform.md](stock-tcu-platform.md): decompiled code and
@@ -39,7 +39,7 @@ Related pages: [stock-tcu-platform.md](stock-tcu-platform.md) (hardware,
 IPC framing) · [stock-tcu-coding.md](stock-tcu-coding.md) (parameter defaults)
 · [stock-tcu-session.md](stock-tcu-session.md) (server session) ·
 [stock-tcu-sms.md](stock-tcu-sms.md) · [stock-tcu-ev-apps.md](stock-tcu-ev-apps.md)
-· [evcan-telemetry.md](evcan-telemetry.md) · [hardware.md](hardware.md) ·
+· [evcan-telemetry.md](../evcan-telemetry.md) · [hardware.md](../hardware.md) ·
 [firmware-findings.md](firmware-findings.md).
 
 ## 1. Architecture — who sleeps, who wakes
@@ -311,7 +311,7 @@ RTC wake. The pre-sleep programming of the S12 (wake masks, tick timers) is
 ## 9. What the replacement must implement
 
 Standby budget checklist for the ESP32-S3 + LTE design
-([hardware.md](hardware.md)):
+([hardware.md](../hardware.md)):
 
 1. Sleep by default; wake on ACC/IGN GPIO edge (debounced, delayed-off),
    periodic RTC tick, modem RI (SMS), and a diagnostic/server trigger.
