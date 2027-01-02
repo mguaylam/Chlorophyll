@@ -41,3 +41,18 @@ TEST_CASE("alerts about the 12 V battery") {
           R"({"v":1,"type":"battery_12v_low","at":"2026-12-29T19:12:41Z","battery_12v":11.8})");
     CHECK(alert_message(Alert::kBatteryEmpty, {}, {}) == R"({"v":1,"type":"battery_12v_empty"})");
 }
+
+TEST_CASE("what the factory TCU reported about the charge") {
+    CarState car;
+    car.quick_charging = false;
+    car.line_voltage = 100;
+    car.minutes_to_full = {630, 240, {}};
+    car.ready = true;
+    car.gear = 'D';
+    CHECK(state_message(car, {}, kAt) ==
+          R"({"v":1,"at":"2026-12-29T19:12:41Z","quick_charging":false,"line_voltage":100,)"
+          R"("minutes_to_full":{"100v":630,"200v":240},"ready":true,"gear":"D"})");
+    CHECK(notice_message(Notice::kChargeFinished, false, 886, kAt) ==
+          R"({"v":1,"type":"charge_finished","at":"2026-12-29T19:12:41Z","soc":88.6,"quick":false})");
+    CHECK(notice_message(Notice::kNotPluggedIn, false, {}, {}) == R"({"v":1,"type":"not_plugged_in"})");
+}

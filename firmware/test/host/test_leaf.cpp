@@ -140,3 +140,53 @@ TEST_CASE("a car not heard yet is neither awake nor asleep, until the TCU has li
     CHECK_FALSE(Car{}.asleep(999ms));
     CHECK(Car{}.asleep(1s));
 }
+
+TEST_CASE_FIXTURE(Awake, "cable pulled out: status 8, without cable nor voltage") {
+    receive({0x390, 8, {0, 0, 0, 0x28, 0, 2 << 1}});
+    CHECK(car.state().plugged == true);
+    receive({0x390, 8, {0, 0, 0, 0, 0, 0}});
+    CHECK_FALSE(car.state().plugged);
+    receive({0x390, 8, {0, 0, 0, 0, 0, 8 << 1}});
+    CHECK(car.state().plugged == false);
+    CHECK(car.state().line_voltage == 0);
+    receive({0x390, 8, {0, 0, 0, 0x28, 0, 4 << 1}});
+    CHECK(car.state().line_voltage == 100);
+    receive({0x390, 8, {0, 0, 0, 0x38, 0, 4 << 1}});  // abnormal
+    CHECK_FALSE(car.state().line_voltage);
+}
+
+TEST_CASE_FIXTURE(Awake, "quick charger") {
+    receive({0x390, 8, {0, 0, 0, 0, 0x40, 1 << 1}});
+    CHECK(car.state().quick_charging == true);
+    CHECK(car.state().charging == true);
+    CHECK(car.state().plugged == true);
+}
+
+TEST_CASE_FIXTURE(Awake, "minutes to a full charge, one kind of outlet per frame") {
+    const auto time = [&](int kind, int minutes) {
+        receive({0x5BC, 8, {0x1D, 0x80, 0, 0, 82 << 1, static_cast<std::uint8_t>(kind >> 3),
+                            static_cast<std::uint8_t>((kind & 7) << 5 | minutes >> 8), static_cast<std::uint8_t>(minutes)}});
+    };
+    time(5, 180);
+    time(8, 240);
+    time(11, 630);
+    time(18, 90);  // to 80 %: not reported by the factory TCU
+    CHECK(car.state().minutes_to_full == ChargeTimes{630, 240, 180});
+    time(8, 0x1FFF);
+    CHECK(car.state().minutes_to_full == ChargeTimes{630, {}, 180});
+}
+
+TEST_CASE_FIXTURE(Awake, "ready to drive, and gear") {
+    receive({0x50B, 7, {0, 0, 2, 0xC0}});
+    CHECK(car.state().ready == true);
+    receive({0x50B, 7, {0, 0, 0, 0xC0}});
+    CHECK(car.state().ready == false);
+    CHECK_FALSE(car.state().gear);
+    const std::string_view gears = "PRND";
+    for (int i = 0; i < 4; ++i) {
+        receive({0x11A, 8, {static_cast<std::uint8_t>((i + 1) << 4)}});
+        CHECK(car.state().gear == gears[i]);
+    }
+    receive({0x11A, 8, {}});
+    CHECK_FALSE(car.state().gear);
+}

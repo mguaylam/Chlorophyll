@@ -13,6 +13,9 @@ constexpr Uptime kQuietConnected = 5s;      // for the broker to deliver the nex
 constexpr Uptime kQuietDisconnected = 90s;  // to try cellular, then Wi-Fi [TO MEASURE]
 constexpr Uptime kLongestAwake = 3min;      // car and configuration unused, whatever the network and the broker do
 constexpr Uptime kBatterySteady = 2s;       // a short dip is not an empty battery
+constexpr Uptime kChargeSettles = 10s;      // in 2015 and 2017 captures, a pulled cable shows within 5 s
+constexpr Uptime kParkingSettles = 30s;     // the car sleeps about 11 s after it is switched off
+constexpr int kNearlyFull = 900;            // per mille [TO MEASURE: what the charger says once full]
 constexpr int kWarningTries = 3;            // one a day, before the TCU stops without having told anyone
 constexpr std::size_t kMaxResults = 24;
 
@@ -64,6 +67,11 @@ void Tcu::on_published(int number) {
         battery_told_ = true;
         return;
     }
+    if (notice_number_ == number) {
+        notice_number_.reset();
+        memory_.unsent_notice.reset();
+        return;
+    }
     if (warning_number_ == number) {
         warning_number_.reset();
         memory_.unsent_warning.reset();
@@ -92,6 +100,8 @@ void Tcu::poll(const Inputs& inputs) {
     if (running_) advance(inputs);
     answer_car(inputs);
     watch_state(inputs);
+    watch_charge(inputs);
+    watch_parking(inputs);
 
     const bool in_use = inputs.ignition || car_.awake(inputs.now);
     if (inputs.time && (in_use || !memory_.last_use)) memory_.last_use = inputs.time;
@@ -229,9 +239,48 @@ void Tcu::watch_state(const Inputs& inputs) {
     if (inputs.now - *battery_known_at_ < kFirstState) return;
 
     const bool switched = state.charging != reported_.charging || state.climate != reported_.climate ||
-                          state.plugged != reported_.plugged;
+                          state.plugged != reported_.plugged || state.ready != reported_.ready;
     const bool due = !reported_at_ || (state != reported_ && (switched || inputs.now - *reported_at_ >= kStatePeriod));
     if (due) report(*inputs.time);
+}
+
+// The charger says the same thing, "finished", when the cable is pulled out in the middle of a charge. So wait: if the
+// cable is gone, the owner knows. A power cut, or the end of the car's own timer, looks like the end of a charge.
+void Tcu::watch_charge(const Inputs& inputs) {
+    const CarState& car = car_.state();
+    const bool awake = car_.awake(inputs.now);
+    if (awake && car.charging == true) {
+        charge_ = Charge{car.quick_charging == true};
+        return;
+    }
+    if (!charge_) return;
+    if (car.charging != false) return charge_.reset();  // the car went silent in the middle of a charge
+
+    if (!charge_->stopped_at) charge_->stopped_at = inputs.now;
+    const bool nearly_full = car.soc_permille.value_or(0) >= kNearlyFull;
+    if (car.plugged == false && !charge_->quick && !nearly_full) return charge_.reset();
+    if (awake && inputs.now - *charge_->stopped_at < kChargeSettles) return;
+    notify(Notice::kChargeFinished, charge_->quick, inputs);
+    charge_.reset();
+}
+
+// Once after each use of the car, when it goes to sleep. Whether it matters there and then is for the client to say.
+void Tcu::watch_parking(const Inputs& inputs) {
+    if (inputs.ignition) {
+        driven_ = true;
+        parked_at_.reset();
+        return;
+    }
+    if (!driven_) return;
+    if (!parked_at_) parked_at_ = inputs.now;
+    if (car_.awake(inputs.now) && inputs.now - *parked_at_ < kParkingSettles) return;
+    driven_ = false;
+    if (car_.state().plugged == false) notify(Notice::kNotPluggedIn, false, inputs);
+}
+
+void Tcu::notify(Notice notice, bool quick, const Inputs& inputs) {
+    memory_.unsent_notice = {notice, quick, car_.state().soc_permille, inputs.time};
+    notice_number_.reset();
 }
 
 void Tcu::add_result(std::string_view id, Status status, std::optional<Reason> reason, std::optional<WallTime> time) {
@@ -244,12 +293,17 @@ void Tcu::publish_waiting(const Inputs& inputs) {
         for (Message& message : results_) message.number.reset();
         state_number_.reset();
         warning_number_.reset();
+        notice_number_.reset();
         battery_number_.reset();
         return;
     }
     if (const auto& warning = memory_.unsent_warning; warning && !warning_number_) {
         warning_number_ = outside_.publish(Outside::Topic::kAlert,
                                            alert_message(warning->alert, warning->battery_mv, warning->at));
+    }
+    if (const auto& kept = memory_.unsent_notice; kept && !notice_number_) {
+        notice_number_ = outside_.publish(Outside::Topic::kAlert,
+                                          notice_message(kept->notice, kept->quick, kept->soc_permille, kept->at));
     }
     for (Message& message : results_) {
         if (!message.number) message.number = outside_.publish(Outside::Topic::kResult, message.text);
@@ -275,7 +329,8 @@ bool Tcu::may_sleep(const Inputs& inputs) const {
     if (inputs.now - used_at_ >= kLongestAwake) return true;
 
     if (inputs.connected) {
-        if (!results_.empty() || memory_.unsent_state || memory_.unsent_warning || battery_number_) return false;
+        if (!results_.empty() || memory_.unsent_state || battery_number_) return false;
+        if (memory_.unsent_warning || memory_.unsent_notice) return false;
         if (!inputs.time && inputs.now - connected_at_ < kClockPatience) return false;
     }
     return inputs.now - busy_at_ >= (inputs.connected ? kQuietConnected : kQuietDisconnected);

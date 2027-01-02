@@ -17,14 +17,28 @@ struct CanFrame {
     bool operator==(const CanFrame&) const = default;
 };
 
+// Minutes to a full charge, for each kind of outlet. The car gives them even when it is not plugged in.
+struct ChargeTimes {
+    std::optional<int> at_100v;
+    std::optional<int> at_200v;
+    std::optional<int> at_200v_6kw;
+
+    bool operator==(const ChargeTimes&) const = default;
+};
+
 // A missing value is unknown: never received since the car woke up, or marked invalid by the car.
 struct CarState {
-    std::optional<int> soc_permille;
-    std::optional<int> gids;  // 1 GID = 80 Wh
-    std::optional<int> soh_percent;
-    std::optional<bool> charging;
-    std::optional<bool> climate;
-    std::optional<bool> plugged;  // only ever true: the frames we know do not prove the opposite
+    std::optional<int> soc_permille{};
+    std::optional<int> gids{};  // 1 GID = 80 Wh
+    std::optional<int> soh_percent{};
+    std::optional<bool> charging{};
+    std::optional<bool> climate{};
+    std::optional<bool> plugged{};
+    std::optional<bool> quick_charging{};  // [TO CONFIRM: two public sources, never seen in a capture]
+    std::optional<int> line_voltage{};     // 0, 100 or 200: the kind of outlet, not a measurement
+    ChargeTimes minutes_to_full{};
+    std::optional<bool> ready{};  // to drive
+    std::optional<char> gear{};   // P, R, N or D, only while the car is on
 
     bool operator==(const CarState&) const = default;
 };

@@ -1,5 +1,7 @@
 #include "core/leaf.hpp"
 
+#include <string_view>
+
 namespace chlorophyll {
 namespace {
 
@@ -46,6 +48,16 @@ void Car::on_frame(const CanFrame& frame, Uptime now) {
 void Car::decode(const CanFrame& frame, Uptime now) {
     const auto& d = frame.data;
     switch (frame.id) {
+        case 0x11A: {
+            if (frame.size < 1) break;
+            constexpr std::string_view kGears = "PRND";  // from 1. 0: car off, or lever between two positions
+            const int lever = d[0] >> 4;
+            state_.gear = lever >= 1 && lever <= 4 ? std::optional(kGears[lever - 1]) : std::nullopt;
+            break;
+        }
+        case 0x50B:
+            if (frame.size >= 3) state_.ready = (d[2] & 3) == 2;
+            break;
         case 0x55B:
             if (frame.size < 2) break;
             state_.soc_permille = up_to(1000, ten_bits(frame));
@@ -54,6 +66,13 @@ void Car::decode(const CanFrame& frame, Uptime now) {
             if (frame.size < 5) break;
             state_.gids = up_to(kInvalid10Bits - 1, ten_bits(frame));
             state_.soh_percent = up_to(100, d[4] >> 1);
+            if (frame.size == 8) {
+                const auto minutes = up_to(0x7FE, (d[6] << 8 | d[7]) & 0x1FFF);
+                const int kind = (d[5] << 3 | d[6] >> 5) & 0x1F;
+                if (kind == 5) state_.minutes_to_full.at_200v_6kw = minutes;
+                if (kind == 8) state_.minutes_to_full.at_200v = minutes;
+                if (kind == 11) state_.minutes_to_full.at_100v = minutes;
+            }
             break;
         case 0x390: {
             if (frame.size < 6) break;
@@ -62,10 +81,15 @@ void Car::decode(const CanFrame& frame, Uptime now) {
             const bool cable = d[3] & 0x20;       // OVMS calls it the AC relay; also set while waiting for the timer
             // Status 4 alone also shows up before any current flows. In the 2015 captures, all at 120 V, the
             // battery only charges with a voltage too: docs/leaf-2015.md.
-            state_.charging = status == 4 && cable && voltage != 0;
+            const bool quick = d[4] & 0x40;
+            state_.charging = (status == 4 && cable && voltage != 0) || quick;
+            state_.quick_charging = quick;
+            state_.line_voltage = voltage < 3 ? std::optional(voltage * 100) : std::nullopt;
             charging_seen_ = now;
-            const bool plugged = cable || status == 2 || status == 12 || voltage != 0;
-            state_.plugged = plugged ? std::optional(true) : std::nullopt;
+            // 8 without cable nor voltage: a few seconds after the cable is pulled out, or the car switched off
+            // without one. Status 0 comes in between, and says nothing.
+            const bool plugged = cable || status == 2 || status == 12 || voltage != 0 || quick;
+            state_.plugged = plugged ? std::optional(true) : status == 8 ? std::optional(false) : std::nullopt;
             break;
         }
         case 0x54B:

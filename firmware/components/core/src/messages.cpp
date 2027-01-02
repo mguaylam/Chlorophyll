@@ -56,7 +56,15 @@ std::string state_message(const CarState& state, std::optional<int> battery_mv, 
         if (state.soh_percent) json["soh"] = *state.soh_percent;
         if (state.plugged) json["plugged"] = *state.plugged;
         if (state.charging) json["charging"] = *state.charging;
+        if (state.quick_charging) json["quick_charging"] = *state.quick_charging;
+        if (state.line_voltage) json["line_voltage"] = *state.line_voltage;
+        const ChargeTimes& times = state.minutes_to_full;
+        if (times.at_100v) json["minutes_to_full"]["100v"] = *times.at_100v;
+        if (times.at_200v) json["minutes_to_full"]["200v"] = *times.at_200v;
+        if (times.at_200v_6kw) json["minutes_to_full"]["200v_6kw"] = *times.at_200v_6kw;
         if (state.climate) json["climate"] = *state.climate;
+        if (state.ready) json["ready"] = *state.ready;
+        if (state.gear) json["gear"] = std::string(1, *state.gear);
         if (battery_mv) json["battery_12v"] = tenths((*battery_mv + 50) / 100);
     });
 }
@@ -73,6 +81,15 @@ std::string alert_message(Alert alert, std::optional<int> battery_mv, std::optio
         json["type"] = alert == Alert::kBatteryEmpty ? "battery_12v_empty" : "battery_12v_low";
         if (at) json["at"] = format_time(*at);
         if (battery_mv) json["battery_12v"] = tenths((*battery_mv + 50) / 100);
+    });
+}
+
+std::string notice_message(Notice notice, bool quick, std::optional<int> soc_permille, std::optional<WallTime> at) {
+    return message([&](JsonDocument& json) {
+        json["type"] = notice == Notice::kChargeFinished ? "charge_finished" : "not_plugged_in";
+        if (at) json["at"] = format_time(*at);
+        if (soc_permille) json["soc"] = tenths(*soc_permille);
+        if (notice == Notice::kChargeFinished) json["quick"] = quick;
     });
 }
 
