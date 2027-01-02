@@ -161,7 +161,7 @@ The tests check, among others:
 
 The simulated car does what the docs say. What they mark as unknown, such as the frame that wakes a 2015 car, stays to be tested on the car.
 
-Not written yet: the `alert` topic, except the two alerts about the 12 V battery.
+Not written yet: the `location` topic.
 
 ## Rules
 

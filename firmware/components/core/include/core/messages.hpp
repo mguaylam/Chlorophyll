@@ -27,6 +27,11 @@ enum class Alert : std::uint8_t {
     kBatteryEmpty,  // last message: the TCU stops until the car is used
 };
 
+// What the factory TCU told the owner about the charge.
+enum class Notice : std::uint8_t { kChargeFinished, kNotPluggedIn };
+
+std::string notice_message(Notice notice, bool quick, std::optional<int> soc_permille, std::optional<WallTime> at);
+
 std::string alert_message(Alert alert, std::optional<int> battery_mv, std::optional<WallTime> at);
 
 std::string online_message();

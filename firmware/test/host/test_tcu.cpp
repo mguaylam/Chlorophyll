@@ -660,3 +660,115 @@ TEST_CASE_FIXTURE(Desk, "the voltage is sent again after a disconnection, and aw
     run(5s);
     CHECK(tcu.may_sleep(inputs));
 }
+
+namespace {
+
+// Charger frames seen in the 2015 and 2017 captures.
+constexpr CanFrame kStopping{0x390, 8, {0, 0, 0, 0x28, 0, 2 << 1}};
+constexpr CanFrame kTimerWaits{0x390, 8, {0, 0, 0, 0x20, 0, 12 << 1}};
+constexpr CanFrame kUnplugged{0x390, 8, {0, 0, 0, 0, 0, 8 << 1}};
+constexpr CanFrame kQuick{0x390, 8, {0, 0, 0, 0, 0x40, 1 << 1}};
+constexpr CanFrame kFullSoc{0x55B, 8, {960 >> 2, 0}};
+
+}  // namespace
+
+TEST_CASE_FIXTURE(Desk, "a charge that ends by itself is told once") {
+    run(5s, {kKeepAwake, kSoc, kGids, kCharging});
+    run(1s, {kKeepAwake, kSoc, kGids, kStopping});
+    run(5s, {kKeepAwake, kSoc, kGids, kTimerWaits});
+    CHECK(alerts.empty());  // the cable may be on its way out
+    run(1min, {kKeepAwake, kSoc, kGids, kTimerWaits});
+    REQUIRE(alerts.size() == 1);
+    CHECK(alerts[0].contains(R"("type":"charge_finished")"));
+    CHECK(alerts[0].contains(R"("soc":53.4)"));
+    CHECK(alerts[0].contains(R"("quick":false)"));
+    run(1min);
+    CHECK(alerts.size() == 1);
+}
+
+TEST_CASE_FIXTURE(Desk, "a cable pulled out in the middle of a charge is not the end of it") {
+    run(5s, {kKeepAwake, kSoc, kGids, kCharging});
+    run(4s, {kKeepAwake, kSoc, kGids, kStopping});
+    run(1min, {kKeepAwake, kSoc, kGids, kUnplugged});
+    run(1min);
+    CHECK(alerts.empty());
+    CHECK(states.back().contains(R"("plugged":false)"));
+}
+
+TEST_CASE_FIXTURE(Desk, "the end of a charge is told even if the charger no longer sees the cable, or the car sleeps at once") {
+    SUBCASE("full") {
+        run(5s, {kKeepAwake, kFullSoc, kGids, kCharging});
+        run(15s, {kKeepAwake, kFullSoc, kGids, kUnplugged});
+    }
+    SUBCASE("asleep") {
+        run(5s, {kKeepAwake, kSoc, kGids, kCharging});
+        run(1s, {kKeepAwake, kSoc, kGids, kStopping});
+        run(3s);
+    }
+    SUBCASE("quick charger") {
+        run(5s, {kKeepAwake, kSoc, kGids, kQuick});
+        run(15s, {kKeepAwake, kSoc, kGids, kUnplugged});
+        REQUIRE(alerts.size() == 1);
+        CHECK(alerts[0].contains(R"("quick":true)"));
+    }
+    CHECK(alerts.size() == 1);
+}
+
+TEST_CASE_FIXTURE(Desk, "a charge that pauses, or a car that goes silent, says nothing") {
+    run(5s, {kKeepAwake, kSoc, kGids, kCharging});
+    SUBCASE("pause") {
+        run(8s, {kKeepAwake, kSoc, kGids, kStopping});
+        run(1min, {kKeepAwake, kSoc, kGids, kCharging});
+    }
+    SUBCASE("silence") { run(1min); }
+    CHECK(alerts.empty());
+}
+
+TEST_CASE_FIXTURE(Desk, "a car parked without its cable is told once, after each use") {
+    run(1min, {kKeepAwake, kSoc, kGids, kUnplugged});
+    CHECK(alerts.empty());  // not used
+    for (std::size_t use = 1; use <= 2; ++use) {
+        inputs.ignition = true;
+        run(1min, {kKeepAwake, kSoc, kGids, kUnplugged});
+        inputs.ignition = false;
+        run(10s, {kKeepAwake, kSoc, kGids, kUnplugged});
+        CHECK(alerts.size() == use - 1);
+        run(1min);
+        REQUIRE(alerts.size() == use);
+        CHECK(alerts.back().contains(R"("type":"not_plugged_in")"));
+    }
+}
+
+TEST_CASE_FIXTURE(Desk, "no reminder if the cable is in, or not known") {
+    inputs.ignition = true;
+    run(10s, {kKeepAwake, kSoc, kGids, kUnplugged});
+    inputs.ignition = false;
+    SUBCASE("in") { run(10s, {kKeepAwake, kSoc, kGids, kTimerWaits}); }
+    SUBCASE("not known") { run(10s, {kKeepAwake, kSoc, kGids, {0x390, 8, {}}}); }
+    run(1min);
+    CHECK(alerts.empty());
+}
+
+TEST_CASE_FIXTURE(Desk, "a reminder waits for the broker, and does not take the place of a battery alert") {
+    inputs.connected = false;
+    inputs.ignition = true;
+    run(10s, {kKeepAwake, kSoc, kGids, kUnplugged});
+    inputs.ignition = false;
+    run(10s, {kKeepAwake, kSoc, kGids, kUnplugged});
+    inputs.battery_mv = 11700;
+    run(10s);
+    CHECK(alerts.empty());
+
+    Tcu next(*this, memory, flash);  // after deep sleep
+    const Tcu::Inputs later{10ms, kStart, 11700, false, true};
+    next.poll(later);
+    REQUIRE(alerts.size() == 2);
+    CHECK(alerts[0].contains("battery_12v_low"));
+    CHECK(alerts[1].contains("not_plugged_in"));
+    const int notice = number_of[Topic::kAlert];
+    next.on_published(notice);
+    CHECK_FALSE(memory.unsent_notice);
+    CHECK(memory.unsent_warning);
+    next.on_published(notice - 1);
+    CHECK_FALSE(memory.unsent_warning);
+}

@@ -65,7 +65,7 @@ public:
             {0x50B, 7, {0, 0, 0, static_cast<std::uint8_t>(keep ? 0xC0 : 0x00)}},
             {0x55B, 8, {high(534), low(534)}},
             {0x5BC, 8, {high(118), low(118), 0, 0, 82 << 1}},
-            {0x390, 8, {0, 0, 0, static_cast<std::uint8_t>(charging_ ? 0x28 : 0), 0, static_cast<std::uint8_t>(charging_ ? 4 << 1 : 0)}},
+            {0x390, 8, {0, 0, 0, static_cast<std::uint8_t>(charging_ ? 0x28 : 0), 0, static_cast<std::uint8_t>(charging_ ? 4 << 1 : 8 << 1)}},
             {0x54B, 8, {0x10, static_cast<std::uint8_t>(heating_ ? 0x4B : 0x08)}},
         }};
         // Each one every 100 ms, but not at the same time.

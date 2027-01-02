@@ -155,12 +155,31 @@ not only that the command was sent.
 
 ```json
 {"v": 1, "at": "2026-12-29T19:12:41Z", "soc": 53.4, "gids": 118, "soh": 82,
- "plugged": true, "charging": false, "climate": true, "battery_12v": 12.6}
+ "plugged": true, "charging": true, "quick_charging": false, "line_voltage": 100,
+ "minutes_to_full": {"100v": 630, "200v": 240, "200v_6kw": 180},
+ "climate": false, "ready": false, "battery_12v": 12.6}
 ```
 
 `at` is when the values were **read from the car**, not when they were published. A
 missing field means unknown. The bus sources are in
-[evcan-telemetry.md](evcan-telemetry.md). Range, outside temperature and odometer can be
+[evcan-telemetry.md](evcan-telemetry.md).
+
+These are the values that the factory TCU sent to Nissan:
+
+| Field | Meaning |
+|---|---|
+| `soc`, `gids`, `soh` | Charge in %, energy left (1 GID = 80 Wh), health of the battery in % |
+| `plugged` | `false` needs a charger that says so: a few seconds after the cable is pulled out, or the car switched off |
+| `charging`, `quick_charging` | `quick_charging` comes from two public sources, and was never seen in a capture `[TO CONFIRM]` |
+| `line_voltage` | 0, 100 or 200: the kind of outlet, not a measurement. 120 V gives 100 |
+| `minutes_to_full` | For each kind of outlet, whether or not the car is plugged in |
+| `climate` | Remote heating or cooling |
+| `ready`, `gear` | Ready to drive; `P`, `R`, `N` or `D`, absent when the car is off |
+
+Not published, because their place on the bus is not known: expected consumption of the air conditioning, average consumption with and without it,
+6 kW charger fitted. Capacity bars are left out: they are `soc` and `soh` in coarser steps. The position has [its own topic](#location), not written yet.
+
+Range, outside temperature and odometer can be
 added once confirmed on the car.
 
 ### `link`
@@ -189,8 +208,14 @@ which is retained: a message with only the voltage would erase the last known ch
 {"v": 1, "type": "charge_finished", "at": "2026-12-29T23:05:10Z"}
 ```
 
-`charge_finished`, `charge_interrupted`, `not_plugged_in` (the reminder of the original
-TCU), `battery_12v_low` (below 11.8 V) or `battery_12v_empty` (below 11.6 V: last message before the TCU stops). The last two carry
+The two messages of the factory TCU, with `soc` if it is known:
+
+- **`charge_finished`**, about 10 s after the charge stops, with `quick` for a quick charger. Not sent when the cable is pulled out below 90 %
+  (proposal). A power cut, or the end of the car's own timer, looks the same to the TCU: check `soc`.
+- **`not_plugged_in`**, once after each use of the car, when it goes to sleep without a cable. The factory TCU waited for a time set by the
+  owner; here the client decides, for example "at home, after 9 pm, and `plugged` is still false".
+
+And two about the 12 V battery: `battery_12v_low` (below 11.8 V) or `battery_12v_empty` (below 11.6 V: last message before the TCU stops). The last two carry
 `battery_12v` in volts, and are sent once each time the level is reached, with the car at rest.
 
 ### `location`

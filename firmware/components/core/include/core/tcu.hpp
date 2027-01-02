@@ -60,11 +60,19 @@ struct Memory {
         std::optional<WallTime> at;
     };
 
+    struct Notification {
+        Notice notice;
+        bool quick;
+        std::optional<int> soc_permille;
+        std::optional<WallTime> at;
+    };
+
     RateLimiter commands;
     RateLimiter bells;
     std::optional<WallTime> last_use{};   // of the car, or of a command
     std::optional<State> unsent_state{};  // the latest one, until the broker has it
     std::optional<Warning> unsent_warning{};
+    std::optional<Notification> unsent_notice{};  // the latest one
     int warning_tries = 0;  // sleeps with an empty battery and this warning still unsent
     Battery battery = Battery::kGood;
     DataBudget unit_data{};  // of the navigation unit
@@ -142,6 +150,9 @@ private:
     void watch_battery(const Inputs& inputs);
     bool battery_unsure(const Inputs& inputs) const;
     void watch_state(const Inputs& inputs);
+    void watch_charge(const Inputs& inputs);
+    void watch_parking(const Inputs& inputs);
+    void notify(Notice notice, bool quick, const Inputs& inputs);
     void publish_waiting(const Inputs& inputs);
     void add_result(std::string_view id, Status status, std::optional<Reason> reason, std::optional<WallTime> time);
     bool save();
@@ -160,6 +171,7 @@ private:
     std::vector<Message> results_;  // not known to the broker yet, oldest first
     std::optional<int> state_number_;
     std::optional<int> warning_number_;
+    std::optional<int> notice_number_;
 
     ConfigurationWindow configuration_;
     // The voltage shows another level than the one in memory.
@@ -176,6 +188,14 @@ private:
     CarState reported_;
     std::optional<Uptime> reported_at_;
     std::optional<Uptime> battery_known_at_;
+
+    struct Charge {
+        bool quick;
+        std::optional<Uptime> stopped_at{};
+    };
+    std::optional<Charge> charge_;       // seen since the car woke up, until its end is understood
+    bool driven_ = false;                // switched on, and not parked yet
+    std::optional<Uptime> parked_at_{};
 
     Uptime used_at_{};       // car awake or on, or command running
     Uptime busy_at_{};       // the same, or something from the broker
